@@ -1,13 +1,14 @@
 import React, { useMemo, useState } from 'react';
-import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { FontAwesome6, MaterialIcons } from '@expo/vector-icons';
-import { useRouter } from 'expo-router';
+import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { MaterialIcons } from '@expo/vector-icons';
 
 import { useThemeContext } from '@/contexts/ThemedContext';
 import { useGetUserData } from '@/hooks/useUserStore';
 import ModalCard from '@/components/ModalCard';
 import ChipSelect from '@/components/ChipSelect';
 import GroupingModal from '@/components/GroupingModal';
+import UserAvatar from '@/components/UserAvatar';
+import ProfileQuickSheet from '@/components/ProfileQuickSheet';
 import { BankAccount } from '@/types';
 
 const AVATAR_SIZE = 36;
@@ -39,12 +40,12 @@ export default function HomeHeader({
   updateGrouping,
 }: Props) {
   const { colors } = useThemeContext();
-  const router = useRouter();
   const { user } = useGetUserData();
   const [pickerVisible, setPickerVisible] = useState(false);
+  const [quickVisible, setQuickVisible] = useState(false);
   const [accountPillWidth, setAccountPillWidth] = useState<number>();
 
-  const greeting = useMemo(getGreeting, []);
+  const greeting = useMemo(() => getGreeting(), []);
   const firstName = user?.exp_us_name?.trim().split(' ')[0] || 'there';
 
   const selectedAccount =
@@ -74,15 +75,12 @@ export default function HomeHeader({
   return (
     <View style={styles.container}>
       <View style={styles.left}>
-        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Profile" onPress={() => router.push('/(root)/dashboard/profile')} hitSlop={4}>
-          {user?.exp_us_profile_url ? (
-            <Image source={{ uri: user.exp_us_profile_url }} style={styles.avatar} />
-          ) : (
-            <View
-              style={[styles.avatar, styles.avatarFallback, { backgroundColor: colors.primary }]}>
-              <FontAwesome6 name="user" size={14} color={colors.onPrimary} />
-            </View>
-          )}
+        <TouchableOpacity
+          accessibilityRole="button"
+          accessibilityLabel="Profile and quick options"
+          onPress={() => setQuickVisible(true)}
+          hitSlop={4}>
+          <UserAvatar size={AVATAR_SIZE} />
         </TouchableOpacity>
         <View style={styles.textBlock}>
           <View style={styles.nameRow}>
@@ -115,6 +113,8 @@ export default function HomeHeader({
         />
       </View>
 
+      <ProfileQuickSheet visible={quickVisible} onClose={() => setQuickVisible(false)} />
+
       <ModalCard
         visible={pickerVisible}
         onClose={() => setPickerVisible(false)}
@@ -145,15 +145,6 @@ const styles = StyleSheet.create({
     flex: 1,
     minWidth: 0,
     gap: 10,
-  },
-  avatar: {
-    width: AVATAR_SIZE,
-    height: AVATAR_SIZE,
-    borderRadius: AVATAR_SIZE / 2,
-  },
-  avatarFallback: {
-    alignItems: 'center',
-    justifyContent: 'center',
   },
   textBlock: {
     flexShrink: 1,

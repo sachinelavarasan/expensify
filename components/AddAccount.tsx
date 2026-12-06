@@ -43,7 +43,16 @@ const schema = z.object({
 
 type BankAccount = z.infer<typeof schema>;
 
-const AddAccount = ({ account, exp_ba_id }: { account?: BankAccount; exp_ba_id?: string }) => {
+type AddAccountProps = {
+  account?: BankAccount;
+  exp_ba_id?: string;
+  // Opt-in: replaces the default "Add New" / edit-icon trigger with a custom
+  // one (e.g. the translucent pill on the Profile net worth card). Receives
+  // the function that opens the add/edit modal.
+  renderTrigger?: (open: () => void) => React.ReactNode;
+};
+
+const AddAccount = ({ account, exp_ba_id, renderTrigger }: AddAccountProps) => {
   const { colors } = useThemeContext();
   const [show, setShow] = useState(false);
   const { mutateAsync: addBankAccount, isPending: isLoading } = useAddBankAccount();
@@ -154,21 +163,25 @@ const AddAccount = ({ account, exp_ba_id }: { account?: BankAccount; exp_ba_id?:
   };
   return (
     <>
-      <Pressable onPress={toggleModal} style={{ borderRadius: 40, overflow: 'hidden' }}>
-        {exp_ba_id ? (
-          <View style={[styles.iconWrapper, { backgroundColor: `${colors.primary}1A` }]}>
-            <MaterialCommunityIcons name="circle-edit-outline" size={20} color={colors.primary} />
-          </View>
-        ) : (
-          <View
-            style={[
-              styles.addbutton,
-              { backgroundColor: colors.primary, shadowColor: colors.primary },
-            ]}>
-            <Text style={[styles.text, { color: colors.onPrimary }]}>Add New</Text>
-          </View>
-        )}
-      </Pressable>
+      {renderTrigger ? (
+        renderTrigger(toggleModal)
+      ) : (
+        <Pressable onPress={toggleModal} style={{ borderRadius: 40, overflow: 'hidden' }}>
+          {exp_ba_id ? (
+            <View style={[styles.iconWrapper, { backgroundColor: `${colors.primary}1A` }]}>
+              <MaterialCommunityIcons name="circle-edit-outline" size={20} color={colors.primary} />
+            </View>
+          ) : (
+            <View
+              style={[
+                styles.addbutton,
+                { backgroundColor: colors.primary, shadowColor: colors.primary },
+              ]}>
+              <Text style={[styles.text, { color: colors.onPrimary }]}>Add New</Text>
+            </View>
+          )}
+        </Pressable>
+      )}
 
       <ModalCard
         visible={show}

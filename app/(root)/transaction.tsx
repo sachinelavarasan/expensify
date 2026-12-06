@@ -405,9 +405,9 @@ export default function Transaction() {
           );
           finalAttachmentUrl = uploaded.url;
         } catch (err) {
-          console.error('Attachment upload failed', err);
           showToast({
-            text1: 'Failed to upload attachment. Please try again.',
+            text1: 'Couldn’t upload the attachment',
+            text2: getApiErrorMessage(err, 'Please check your connection and try again.'),
             type: 'error',
             position: 'bottom',
           });
@@ -496,7 +496,11 @@ export default function Transaction() {
           });
         });
     } catch (error) {
-      console.error('Error saving transaction:', error);
+      showToast({
+        text1: getApiErrorMessage(error, 'Couldn’t save the transaction'),
+        type: 'error',
+        position: 'bottom',
+      });
     }
   };
 
@@ -520,7 +524,11 @@ export default function Transaction() {
             });
           });
     } catch (error) {
-      console.error('Error deleting transaction:', error);
+      showToast({
+        text1: getApiErrorMessage(error, 'Couldn’t delete the transaction'),
+        type: 'error',
+        position: 'bottom',
+      });
     }
   };
 

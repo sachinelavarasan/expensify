@@ -177,7 +177,11 @@ export default function Index() {
             });
           });
     } catch (error) {
-      console.error('Error deleting transaction:', error);
+      showToast({
+        text1: getApiErrorMessage(error, 'Couldn’t delete the transaction'),
+        type: 'error',
+        position: 'bottom',
+      });
     }
   };
 
@@ -737,7 +741,8 @@ const styles = StyleSheet.create({
   floatingButton: {
     width: 45,
     height: 45,
-    borderRadius: 24,
+    // Original rounded-square shape - keep below half the size (22.5), or it becomes a circle.
+    borderRadius: 20,
     justifyContent: 'center',
     alignItems: 'center',
     position: 'absolute',

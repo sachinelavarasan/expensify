@@ -68,36 +68,44 @@ export default function QuickAddCard() {
 
   return (
     <View style={[styles.card, cardSurface(colors)]}>
-      <View style={styles.headerRow}>
-        <View style={[styles.badge, { backgroundColor: `${colors.primary}1A` }]}>
-          <Ionicons name="chatbubble-ellipses-outline" size={16} color={colors.primary} />
-        </View>
-        <View style={{ flex: 1 }}>
-          <Text style={[styles.title, { color: colors.title }]}>Quick add</Text>
-          <Text style={[styles.hint, { color: colors.description }]}>
-            Describe it in your own words. You’ll review it before saving.
-          </Text>
-        </View>
-      </View>
+      <Text style={[styles.title, { color: colors.title }]}>Quick add</Text>
+      <Text style={[styles.hint, { color: colors.description }]}>
+        Type it the way you’d say it
+      </Text>
 
-      <TextInput
-        value={text}
-        onChangeText={(value) => {
-          setText(value);
-          if (error) reset();
-        }}
-        placeholder="e.g. Spent 450 on Swiggy yesterday"
-        placeholderTextColor={colors.lighterTitle}
-        style={[
-          styles.input,
-          { color: colors.title, backgroundColor: colors.inputColor, borderColor: colors.inputBorder },
-        ]}
-        maxLength={200}
-        returnKeyType="go"
-        onSubmitEditing={submit}
-        editable={!isPending}
-        accessibilityLabel="Describe a transaction"
-      />
+      <View style={styles.inputRow}>
+        <TextInput
+          value={text}
+          onChangeText={(value) => {
+            setText(value);
+            if (error) reset();
+          }}
+          placeholder="e.g. Spent 450 on Swiggy yesterday"
+          placeholderTextColor={colors.lighterTitle}
+          style={[
+            styles.input,
+            { color: colors.title, backgroundColor: colors.inputColor, borderColor: colors.inputBorder },
+          ]}
+          maxLength={200}
+          returnKeyType="go"
+          onSubmitEditing={submit}
+          editable={!isPending}
+          accessibilityLabel="Describe a transaction"
+        />
+        <TouchableOpacity
+          style={[styles.send, { backgroundColor: colors.primary }, !canSubmit && { opacity: 0.5 }]}
+          disabled={!canSubmit}
+          onPress={submit}
+          accessibilityRole="button"
+          accessibilityLabel="Fill the form from this description"
+          accessibilityState={{ disabled: !canSubmit, busy: isPending }}>
+          {isPending ? (
+            <ActivityIndicator color={colors.onPrimary} />
+          ) : (
+            <Ionicons name="arrow-forward" size={20} color={colors.onPrimary} />
+          )}
+        </TouchableOpacity>
+      </View>
 
       <View style={styles.examples}>
         {EXAMPLES.map((example) => (
@@ -122,15 +130,11 @@ export default function QuickAddCard() {
       )}
 
       <TouchableOpacity
-        style={[styles.button, { backgroundColor: colors.primary }, !canSubmit && { opacity: 0.5 }]}
-        disabled={!canSubmit}
-        onPress={submit}
-        accessibilityRole="button">
-        {isPending ? (
-          <ActivityIndicator color={colors.onPrimary} />
-        ) : (
-          <Text style={[styles.buttonText, { color: colors.onPrimary }]}>Fill the form</Text>
-        )}
+        style={styles.link}
+        onPress={() => router.push('/transaction')}
+        accessibilityRole="link"
+        accessibilityLabel="Fill the form instead">
+        <Text style={[styles.linkText, { color: colors.primary }]}>Fill the form instead</Text>
       </TouchableOpacity>
     </View>
   );
@@ -138,25 +142,11 @@ export default function QuickAddCard() {
 
 const styles = StyleSheet.create({
   card: {
-    borderWidth: 1,
-    borderRadius: 14,
+    borderRadius: 24,
     padding: 16,
-    gap: 12,
-  },
-  headerRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-  },
-  badge: {
-    width: 30,
-    height: 30,
-    borderRadius: 8,
-    alignItems: 'center',
-    justifyContent: 'center',
   },
   title: {
-    fontSize: FontSize.md,
+    fontSize: 13,
     fontFamily: 'Inter-600',
   },
   hint: {
@@ -164,41 +154,59 @@ const styles = StyleSheet.create({
     fontFamily: 'Inter-500',
     marginTop: 2,
   },
+  inputRow: {
+    flexDirection: 'row',
+    gap: 8,
+    marginTop: 12,
+  },
   input: {
+    flex: 1,
+    minWidth: 0,
+    height: 44,
     borderWidth: 1,
     borderRadius: 14,
     paddingHorizontal: 14,
-    paddingVertical: 12,
-    fontSize: FontSize.base,
+    paddingVertical: 0,
+    fontSize: 13,
     fontFamily: 'Inter-500',
+  },
+  send: {
+    width: 44,
+    height: 44,
+    borderRadius: 14,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   examples: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 8,
+    gap: 6,
+    marginTop: 10,
   },
   example: {
-    borderWidth: 1,
-    borderRadius: 24,
-    paddingVertical: 6,
-    paddingHorizontal: 12,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderRadius: 999,
+    paddingVertical: 5,
+    paddingHorizontal: 10,
   },
   exampleText: {
-    fontSize: FontSize.sm,
+    fontSize: 11,
     fontFamily: 'Inter-500',
   },
   error: {
+    marginTop: 10,
     fontSize: FontSize.sm,
     fontFamily: 'Inter-500',
-    textAlign: 'center',
   },
-  button: {
-    borderRadius: 8,
-    paddingVertical: 12,
-    alignItems: 'center',
+  link: {
+    alignSelf: 'flex-start',
+    minHeight: 44,
+    justifyContent: 'center',
+    marginTop: -2,
+    marginBottom: -12,
   },
-  buttonText: {
-    fontSize: FontSize.md,
-    fontFamily: 'Inter-600',
+  linkText: {
+    fontSize: FontSize.sm,
+    fontFamily: 'Inter-500',
   },
 });

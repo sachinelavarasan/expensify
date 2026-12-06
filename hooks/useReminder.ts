@@ -4,6 +4,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { registerForPushNotificationsCheck } from '@/utils/registerForPushNotificationsAsync';
 import { format } from 'date-fns';
 import * as Notifications from 'expo-notifications';
+import { showToast } from '@/components/ToastMessage';
 
 export function useReminderSettings() {
   const [enabled, setEnabled] = useState(false);
@@ -18,11 +19,16 @@ export function useReminderSettings() {
     })();
   }, []);
 
+  /**
+   * Resolves 'scheduled', 'denied' (notifications are off for the app - the
+   * caller should offer to open phone settings) or 'failed'.
+   */
   const scheduleNotification = useCallback(async (times?: string) => {
     try {
-      const enabledNotification = await registerForPushNotificationsCheck(); 
+      const enabledNotification = await registerForPushNotificationsCheck({
+        alertOnDenied: false,
+      });
       if (!enabledNotification) {
-        setEnabled(true);
         setEnabled(false);
         await AsyncStorage.setItem('reminder-enable', JSON.stringify(false));
         await AsyncStorage.removeItem('reminder-time');
@@ -32,7 +38,7 @@ export function useReminderSettings() {
             await Notifications.cancelScheduledNotificationAsync(n.identifier);
           }
         }
-        return;
+        return 'denied' as const;
       }
       const date = new Date();
 
@@ -86,16 +92,24 @@ export function useReminderSettings() {
       await AsyncStorage.setItem('reminder-time', displayTime);
       await AsyncStorage.setItem('reminder-enable', JSON.stringify(true));
       setEnabled(true);
-      setTime(displayTime)
-    } catch (error) {
-      console.error('Failed to schedule reminder', error);
+      setTime(displayTime);
+      return 'scheduled' as const;
+    } catch {
+      showToast({
+        text1: 'Couldn’t set the daily reminder',
+        text2: 'Please try again.',
+        type: 'error',
+        position: 'bottom',
+      });
+      return 'failed' as const;
     }
   }, []);
 
   const disableNotification = useCallback(async () => {
     await setAsyncValue('reminder-enable', JSON.stringify(false));
     await AsyncStorage.removeItem('reminder-time');
-    await Notifications.cancelAllScheduledNotificationsAsync();
+    // Only this reminder - cancelAll would also wipe debt and payment reminders.
+    await Notifications.cancelScheduledNotificationAsync('Reminder');
     setEnabled(false);
     setTime('');
   }, []);

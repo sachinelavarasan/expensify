@@ -39,28 +39,24 @@ export default function Insights() {
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={styles.content}>
         <Text style={[styles.screenTitle, { color: colors.title }]}>Insights</Text>
-        <Text style={[styles.subtitle, { color: colors.description }]}>
-          AI-powered help with your money. Nothing runs until you ask.
-        </Text>
+        <Text style={[styles.subtitle, { color: colors.description }]}>Your money, explained</Text>
         <Spacer height={16} />
 
         <QuickAddCard />
-        <Spacer height={16} />
+        <Spacer height={12} />
         <AiMonthlySummaryCard />
 
-        <Spacer height={24} />
-        <Text style={[styles.sectionLabel, { color: colors.description }]}>Also working for you</Text>
-        <View
-          style={[styles.section, cardSurface(colors)]}>
+        <Text style={[styles.sectionLabel, { color: colors.lighterTitle }]}>
+          Also working for you
+        </Text>
+        <View style={[styles.section, cardSurface(colors)]}>
           {BUILT_IN.map((item, i) => (
             <View
               key={item.title}
-              style={[
-                styles.row,
-                i > 0 && { borderTopWidth: 1, borderTopColor: colors.borderColor },
-              ]}
+              style={styles.row}
               accessible
               accessibilityLabel={`${item.title}. ${item.where}`}>
+              {i > 0 && <View style={[styles.divider, { backgroundColor: colors.borderColor }]} />}
               <View style={[styles.rowIcon, { backgroundColor: `${colors.primary}1A` }]}>
                 <MaterialIcons name={item.icon} size={18} color={colors.primary} />
               </View>
@@ -71,7 +67,7 @@ export default function Insights() {
             </View>
           ))}
         </View>
-        <Spacer height={8} />
+        <Spacer height={12} />
         <Text style={[styles.footnote, { color: colors.lighterTitle }]}>
           AI can make mistakes. Your numbers in Stats and Budget are always exact.
         </Text>
@@ -82,47 +78,54 @@ export default function Insights() {
 
 const styles = StyleSheet.create({
   content: {
-    paddingHorizontal: 16,
+    paddingHorizontal: 20,
     paddingTop: 20,
     paddingBottom: 120,
   },
   screenTitle: {
-    fontSize: FontSize.xxl,
+    fontSize: 22,
     fontFamily: 'Inter-600',
+    letterSpacing: -0.3,
   },
   subtitle: {
-    marginTop: 4,
-    fontSize: FontSize.base,
+    marginTop: 2,
+    fontSize: 13,
     fontFamily: 'Inter-500',
   },
   sectionLabel: {
-    fontSize: FontSize.sm,
-    fontFamily: 'Inter-500',
+    marginTop: 20,
+    marginBottom: 8,
+    fontSize: 11,
+    fontFamily: 'Inter-600',
     textTransform: 'uppercase',
-    letterSpacing: 0.4,
-    marginBottom: 10,
+    letterSpacing: 0.8,
   },
   section: {
-    borderRadius: 14,
-    borderWidth: 1,
+    borderRadius: 24,
     overflow: 'hidden',
   },
   row: {
     flexDirection: 'row',
-    alignItems: 'center',
     gap: 12,
     paddingVertical: 14,
-    paddingHorizontal: 14,
+    paddingHorizontal: 16,
+  },
+  divider: {
+    position: 'absolute',
+    top: 0,
+    left: 60,
+    right: 16,
+    height: StyleSheet.hairlineWidth,
   },
   rowIcon: {
-    width: 34,
-    height: 34,
+    width: 32,
+    height: 32,
     borderRadius: 8,
     alignItems: 'center',
     justifyContent: 'center',
   },
   rowTitle: {
-    fontSize: FontSize.base,
+    fontSize: 13,
     fontFamily: 'Inter-600',
   },
   rowSub: {
@@ -132,7 +135,7 @@ const styles = StyleSheet.create({
     lineHeight: 17,
   },
   footnote: {
-    fontSize: FontSize.sm,
+    fontSize: 11,
     fontFamily: 'Inter-500',
     textAlign: 'center',
   },

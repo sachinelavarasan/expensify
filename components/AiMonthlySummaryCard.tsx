@@ -47,45 +47,43 @@ export default function AiMonthlySummaryCard() {
   const noData = data?.reason === 'no-data';
 
   return (
-    <View
-      style={[styles.card, cardSurface(colors)]}>
+    <View style={[styles.card, cardSurface(colors)]}>
       <View style={styles.headerRow}>
-        <View style={[styles.badge, { backgroundColor: `${colors.primary}1A` }]}>
-          <Ionicons name="sparkles" size={16} color={colors.primary} />
-        </View>
         <Text style={[styles.title, { color: colors.title }]}>Monthly summary</Text>
+        <View style={styles.monthRow}>
+          <TouchableOpacity
+            onPress={() => changeMonth(subMonths(month, 1))}
+            style={styles.chevron}
+            hitSlop={8}
+            accessibilityRole="button"
+            accessibilityLabel="Previous month">
+            <MaterialIcons name="chevron-left" size={20} color={colors.description} />
+          </TouchableOpacity>
+          <Text style={[styles.monthLabel, { color: colors.description }]}>
+            {format(month, 'MMMM yyyy')}
+            {isCurrentMonth ? ' (so far)' : ''}
+          </Text>
+          <TouchableOpacity
+            onPress={() => changeMonth(addMonths(month, 1))}
+            disabled={isCurrentMonth}
+            style={styles.chevron}
+            hitSlop={8}
+            accessibilityRole="button"
+            accessibilityLabel="Next month"
+            accessibilityState={{ disabled: isCurrentMonth }}>
+            <MaterialIcons
+              name="chevron-right"
+              size={20}
+              color={colors.description}
+              style={isCurrentMonth ? { opacity: 0.3 } : undefined}
+            />
+          </TouchableOpacity>
+        </View>
       </View>
 
-      <View style={styles.monthRow}>
-        <TouchableOpacity
-          onPress={() => changeMonth(subMonths(month, 1))}
-          hitSlop={10}
-          accessibilityRole="button"
-          accessibilityLabel="Previous month">
-          <MaterialIcons name="chevron-left" size={26} color={colors.title} />
-        </TouchableOpacity>
-        <Text style={[styles.monthLabel, { color: colors.title }]}>
-          {format(month, 'MMMM yyyy')}
-          {isCurrentMonth ? '  (so far)' : ''}
-        </Text>
-        <TouchableOpacity
-          onPress={() => changeMonth(addMonths(month, 1))}
-          disabled={isCurrentMonth}
-          hitSlop={10}
-          accessibilityRole="button"
-          accessibilityLabel="Next month">
-          <MaterialIcons
-            name="chevron-right"
-            size={26}
-            color={colors.title}
-            style={isCurrentMonth ? { opacity: 0.3 } : undefined}
-          />
-        </TouchableOpacity>
-      </View>
-
-      <View style={[styles.body, { backgroundColor: colors.inputColor }]}>
+      <View style={styles.body}>
         {isLoading ? (
-          <ActivityIndicator color={colors.primary} />
+          <ActivityIndicator color={colors.primary} style={styles.loader} />
         ) : noData ? (
           <Text style={[styles.placeholder, { color: colors.description }]}>
             No transactions in this month yet.
@@ -150,7 +148,7 @@ export default function AiMonthlySummaryCard() {
           style={[
             styles.button,
             styles.shareButton,
-            { borderColor: colors.inputBorder },
+            { borderColor: colors.primary },
             isSharing && { opacity: 0.6 },
           ]}
           disabled={isSharing}
@@ -161,7 +159,7 @@ export default function AiMonthlySummaryCard() {
             <ActivityIndicator color={colors.primary} />
           ) : (
             <View style={styles.shareRow}>
-              <Ionicons name="share-outline" size={18} color={colors.primary} />
+              <Ionicons name="share-outline" size={16} color={colors.primary} />
               <Text style={[styles.buttonText, { color: colors.primary }]}>Share PDF report</Text>
             </View>
           )}
@@ -173,71 +171,70 @@ export default function AiMonthlySummaryCard() {
 
 const styles = StyleSheet.create({
   card: {
-    borderWidth: 1,
-    borderRadius: 14,
+    borderRadius: 24,
     padding: 16,
-    gap: 12,
   },
   headerRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
-  },
-  badge: {
-    width: 30,
-    height: 30,
-    borderRadius: 8,
-    alignItems: 'center',
-    justifyContent: 'center',
+    justifyContent: 'space-between',
+    gap: 8,
   },
   title: {
-    fontSize: FontSize.md,
+    fontSize: 13,
     fontFamily: 'Inter-600',
   },
   monthRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
+    marginRight: -6,
+  },
+  chevron: {
+    width: 28,
+    height: 28,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   monthLabel: {
-    fontSize: FontSize.base,
+    fontSize: FontSize.sm,
     fontFamily: 'Inter-500',
   },
   body: {
-    borderRadius: 14,
-    padding: 14,
-    minHeight: 80,
-    justifyContent: 'center',
+    marginTop: 10,
+  },
+  loader: {
+    paddingVertical: 20,
   },
   summary: {
     fontSize: FontSize.base,
-    fontFamily: 'Inter-500',
+    fontFamily: 'Inter-400',
     lineHeight: 21,
   },
   placeholder: {
-    fontSize: FontSize.base,
+    fontSize: 13,
     fontFamily: 'Inter-500',
-    lineHeight: 20,
-    textAlign: 'center',
+    lineHeight: 19,
   },
   meta: {
     marginTop: 10,
-    fontSize: FontSize.xs,
+    fontSize: 11,
     fontFamily: 'Inter-500',
   },
   error: {
+    marginTop: 10,
     fontSize: FontSize.sm,
     fontFamily: 'Inter-500',
-    textAlign: 'center',
   },
   button: {
-    borderRadius: 8,
-    paddingVertical: 12,
+    marginTop: 12,
+    height: 44,
+    borderRadius: 14,
     alignItems: 'center',
+    justifyContent: 'center',
   },
   shareButton: {
     borderWidth: 1,
-    marginTop: -4,
+    marginTop: 8,
   },
   shareRow: {
     flexDirection: 'row',
@@ -245,7 +242,7 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   buttonText: {
-    fontSize: FontSize.md,
+    fontSize: 13,
     fontFamily: 'Inter-600',
   },
 });

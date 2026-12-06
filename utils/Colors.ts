@@ -38,7 +38,15 @@ export const LightColors = {
   // colour alone separates it from the background.
   cardShadowOpacity: 0.04,
   cardBorderWidth: 0,
+  // Capsule tab bar: white bar, active tab in a solid navy oval.
+  tabBar: '#FFFFFF',
+  tabBarHighlight: '#2A3B8F',
+  tabBarActive: '#FFFFFF',
+  tabBarInactive: '#5A607A',
   favorite: '#FFB347',
+  // Amber for TEXT ("90% used", "Due in 3 days"): favorite is too light to
+  // read on a white card. Bars and icons keep using favorite.
+  warningText: '#9A6100',
   sun: '#FFAA00',
   categoryFallbackBg: '#151933',
   categoryFallbackIcon: '#E5E8F4',
@@ -81,7 +89,12 @@ export const DarkColors = {
   // Shadows don't read on dark backgrounds; a faint edge keeps cards (and
   // cards inside sheets, which share the card colour) distinct.
   cardBorderWidth: 1,
+  tabBar: '#141833',
+  tabBarHighlight: '#5B6FE0',
+  tabBarActive: '#0B0E1C',
+  tabBarInactive: '#AEB3CC',
   favorite: '#FFB347',
+  warningText: '#FFB347',
   sun: '#FFAA00',
   categoryFallbackBg: '#151933',
   categoryFallbackIcon: '#E5E8F4',

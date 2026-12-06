@@ -183,8 +183,7 @@ export default function AttachmentPicker({ value, onChange, showDivider }: Props
         });
         return;
       }
-      Linking.openURL(displayUri).catch((err) => {
-        console.error('Failed to open PDF attachment', err);
+      Linking.openURL(displayUri).catch(() => {
         showToast({
           text1: 'Unable to open file. It may not be viewable yet.',
           type: 'error',

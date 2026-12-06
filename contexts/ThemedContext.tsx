@@ -1,13 +1,18 @@
 import React, { createContext, useContext, useEffect, useState, useMemo } from 'react';
-import { ColorSchemeName } from 'react-native';
+import { ColorSchemeName, useColorScheme } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as SystemUI from 'expo-system-ui';
 import { LightColors, DarkColors, ThemeColors } from '../utils/Colors';
 
 type Theme = 'light' | 'dark';
+/** What the user picked; 'system' follows the phone's light/dark setting. */
+export type ThemePreference = Theme | 'system';
 
 interface ThemeContextType {
+  /** The theme actually in use (a 'system' preference resolved). */
   theme: Theme;
+  preference: ThemePreference;
+  setThemePreference: (preference: ThemePreference) => void;
   toggleTheme: () => void;
   colorScheme: ColorSchemeName;
   colors: ThemeColors;
@@ -19,46 +24,44 @@ export const THEME_STORAGE_KEY = 'APP_THEME';
 const STORAGE_KEY = THEME_STORAGE_KEY;
 
 export const ThemeProvider = ({ children }: { children: React.ReactNode }) => {
-  const [theme, setTheme] = useState<Theme>('light');
-  const [themeColors, setThemeColors] = useState<ThemeColors>(LightColors);
+  // No saved choice keeps the app's long-standing default: light.
+  const [preference, setPreference] = useState<ThemePreference>('light');
+  const systemScheme = useColorScheme();
 
   useEffect(() => {
-    const loadTheme = async () => {
-      const storedTheme = await AsyncStorage.getItem(STORAGE_KEY);
-      if (storedTheme === 'dark') {
-        setTheme('dark');
-        setThemeColors(DarkColors);
-      } else {
-        setTheme('light');
-        setThemeColors(LightColors);
-      }
-    };
-    loadTheme();
+    AsyncStorage.getItem(STORAGE_KEY).then((stored) => {
+      if (stored === 'dark' || stored === 'light' || stored === 'system') setPreference(stored);
+    });
   }, []);
+
+  const theme: Theme =
+    preference === 'system' ? (systemScheme === 'dark' ? 'dark' : 'light') : preference;
+  const themeColors = theme === 'dark' ? DarkColors : LightColors;
 
   useEffect(() => {
     SystemUI.setBackgroundColorAsync(themeColors.bottomBarBackground);
   }, [themeColors]);
 
-  const toggleTheme = async () => {
-    const newTheme = theme === 'dark' ? 'light' : 'dark';
-    try {
-      await AsyncStorage.setItem(STORAGE_KEY, newTheme);
-      setTheme(newTheme);
-      setThemeColors(newTheme === 'light' ? LightColors : DarkColors);
-    } catch (error) {
-      console.error('Error saving theme to AsyncStorage:', error);
-    }
+  const setThemePreference = (next: ThemePreference) => {
+    setPreference(next);
+    AsyncStorage.setItem(STORAGE_KEY, next).catch((error) => {
+      console.warn('Error saving theme to AsyncStorage:', error);
+    });
   };
+
+  const toggleTheme = () => setThemePreference(theme === 'dark' ? 'light' : 'dark');
 
   const value = useMemo(
     () => ({
       theme,
+      preference,
+      setThemePreference,
       toggleTheme,
       colorScheme: theme,
       colors: themeColors,
     }),
-    [theme, themeColors],
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- setters only depend on state listed here
+    [theme, preference, themeColors],
   );
 
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;

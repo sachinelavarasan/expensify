@@ -77,7 +77,6 @@ const UpdateProfile = forwardRef<UpdateProfileHandle, Props>(({ refetch }, ref) 
         position: 'bottom',
       });
     } catch (error) {
-      console.error('Error updating profile:', error);
       showToast({
         text1: getApiErrorMessage(error, 'Server Error'),
         type: 'error',

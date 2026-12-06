@@ -1,133 +1,115 @@
-import React, { useMemo, useState } from 'react';
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
-import { BarChart, barDataItem } from 'react-native-gifted-charts';
+import React, { useEffect, useState } from 'react';
+import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
 import { useSpendTrend } from '@/hooks/useTransaction';
 import { useThemeContext } from '@/contexts/ThemedContext';
 import { formatToCurrency } from '@/utils/formatter';
-import { deviceWidth } from '@/utils/functions';
-import { Spacing } from '@/utils/Spacing';
 import { FontSize } from '@/utils/Typography';
-import { cardSurface } from '@/utils/cardSurface';
 
-const chartWidth = deviceWidth() - 30 - 40;
+const CHART_HEIGHT = 96;
+const LABEL_SPACE = 20; // label line + gap under each bar
+const MAX_BAR_HEIGHT = CHART_HEIGHT - LABEL_SPACE;
+const MIN_BAR_HEIGHT = 4; // so an empty month still shows as a stub
 
-// Y-axis needs short, fixed-width labels regardless of magnitude - unlike
-// formatToCurrency (used for on-screen amounts elsewhere), which switches to
-// full comma-grouped numbers in the 1,000-99,999 range and can overflow the
-// axis's label column.
-function compactAxisLabel(value: number): string {
-  const abs = Math.abs(value);
-  const prefix = value < 0 ? '-' : '';
-  if (abs >= 10000000) return `${prefix}${(abs / 10000000).toFixed(1)}Cr`;
-  if (abs >= 100000) return `${prefix}${(abs / 100000).toFixed(1)}L`;
-  if (abs >= 1000) return `${prefix}${(abs / 1000).toFixed(1)}K`;
-  return `${prefix}${abs.toFixed(0)}`;
+function AnimatedBar({ height, color }: { height: number; color: string }) {
+  const animated = useSharedValue(0);
+
+  useEffect(() => {
+    animated.value = withTiming(height, { duration: 400 });
+  }, [height, animated]);
+
+  const style = useAnimatedStyle(() => ({ height: animated.value }));
+
+  return <Animated.View style={[styles.bar, { backgroundColor: color }, style]} />;
 }
 
-export default function SpendTrendChart({ months = 6 }: { months?: number }) {
+interface Props {
+  /** Which side of the monthly trend to plot. */
+  type: 'income' | 'expense';
+  /** 'yyyy-MM' of the period being viewed - that month's bar is drawn in primary. */
+  highlightMonth?: string;
+  months?: number;
+}
+
+/**
+ * Simple month-by-month bar chart for one side (income or expense), meant to
+ * sit inside the Stats totals card. Tapping a bar shows its total in the
+ * caption row; tapping it again clears it.
+ */
+export default function SpendTrendChart({ type, highlightMonth, months = 6 }: Props) {
   const { colors } = useThemeContext();
   const { trend, loading } = useSpendTrend(months);
-  const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
+  const [selectedMonth, setSelectedMonth] = useState<string | null>(null);
 
-  const isEmpty = trend.length > 0 && trend.every((point) => !point.income && !point.expense);
-
-  const barData = useMemo(() => {
-    const data: barDataItem[] = [];
-    trend.forEach((point, index) => {
-      const isLastMonth = index === trend.length - 1;
-      const incomeIndex = index * 2;
-      const expenseIndex = index * 2 + 1;
-
-      data.push({
-        value: point.income,
-        frontColor: colors.income,
-        spacing: 2,
-        barBorderTopLeftRadius: 4,
-        barBorderTopRightRadius: 4,
-        onPress: () => setSelectedIndex(incomeIndex),
-        topLabelComponent: () =>
-          selectedIndex === incomeIndex ? (
-            <Text style={[styles.valueLabel, { color: colors.income }]}>
-              {formatToCurrency(point.income)}
-            </Text>
-          ) : null,
-      });
-      data.push({
-        value: point.expense,
-        frontColor: colors.expense,
-        spacing: isLastMonth ? 4 : 12,
-        barBorderTopLeftRadius: 4,
-        barBorderTopRightRadius: 4,
-        label: point.label,
-        labelTextStyle: { color: colors.description, fontSize: FontSize.sm },
-        onPress: () => setSelectedIndex(expenseIndex),
-        topLabelComponent: () =>
-          selectedIndex === expenseIndex ? (
-            <Text style={[styles.valueLabel, { color: colors.expense }]}>
-              {formatToCurrency(point.expense)}
-            </Text>
-          ) : null,
-      });
-    });
-    return data;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [trend, colors, selectedIndex]);
+  const values = trend.map((point) => Number(point[type]) || 0);
+  const max = Math.max(0, ...values);
+  const isEmpty = trend.length > 0 && max === 0;
+  const selected = trend.find((point) => point.month === selectedMonth);
+  const noun = type === 'expense' ? 'spending' : 'income';
 
   return (
     <View
-      style={[styles.container, cardSurface(colors)]}
-      accessibilityLabel={`Income and expense trend for the last ${months} months`}>
-      <View style={styles.headerRow}>
-        <View style={{ flexShrink: 1 }}>
-          <Text style={[styles.title, { color: colors.title }]} numberOfLines={1}>
-            Income vs Expense
-          </Text>
-          <Text style={[styles.subtitle, { color: colors.lighterTitle }]}>
-            Last {months} months
-          </Text>
-        </View>
-        <View style={styles.legend}>
-          <View style={styles.legendItem}>
-            <View style={[styles.legendDot, { backgroundColor: colors.income }]} />
-            <Text style={[styles.legendText, { color: colors.description }]}>Income</Text>
-          </View>
-          <View style={styles.legendItem}>
-            <View style={[styles.legendDot, { backgroundColor: colors.expense }]} />
-            <Text style={[styles.legendText, { color: colors.description }]}>Expense</Text>
-          </View>
-        </View>
-      </View>
+      style={styles.container}
+      accessibilityLabel={`Monthly ${noun} for the last ${months} months`}>
+      <Text
+        style={[styles.caption, { color: selected ? colors.title : colors.description }]}
+        numberOfLines={1}>
+        {selected
+          ? `${selected.label} · ${formatToCurrency(Number(selected[type]) || 0)}`
+          : `Last ${months} months`}
+      </Text>
 
       {loading ? (
-        <View style={styles.loaderContainer}>
+        <View style={styles.placeholder}>
           <ActivityIndicator animating color={colors.primary} />
         </View>
-      ) : isEmpty ? (
-        <Text style={[styles.emptyText, { color: colors.description }]}>
-          No transactions yet to show a trend.
-        </Text>
+      ) : isEmpty || trend.length === 0 ? (
+        <View style={styles.placeholder}>
+          <Text style={[styles.emptyText, { color: colors.description }]}>
+            No {noun} yet to show a trend.
+          </Text>
+        </View>
       ) : (
-        <BarChart
-          key={trend.map((point) => `${point.month}:${point.income}:${point.expense}`).join('|')}
-          data={barData}
-          width={chartWidth}
-          height={140}
-          barWidth={10}
-          initialSpacing={8}
-          endSpacing={8}
-          yAxisLabelWidth={38}
-          noOfSections={4}
-          isAnimated
-          animationDuration={400}
-          yAxisThickness={0}
-          xAxisThickness={0}
-          xAxisLabelTextStyle={{ color: colors.description, fontSize: FontSize.xs }}
-          yAxisTextStyle={{ color: colors.description, fontSize: FontSize.xs }}
-          rulesType="dashed"
-          rulesColor={colors.borderColor}
-          formatYLabel={(label) => compactAxisLabel(Number(label))}
-        />
+        <View style={styles.bars}>
+          {trend.map((point, index) => {
+            const value = values[index];
+            const isHighlighted = point.month === highlightMonth;
+            const isSelected = point.month === selectedMonth;
+            const height = Math.max(
+              MIN_BAR_HEIGHT,
+              max > 0 ? Math.round((value / max) * MAX_BAR_HEIGHT) : 0,
+            );
+            const color = isHighlighted
+              ? colors.primary
+              : isSelected
+                ? `${colors.primary}80`
+                : `${colors.primary}40`;
+
+            return (
+              <Pressable
+                key={point.month}
+                style={styles.column}
+                onPress={() => setSelectedMonth(isSelected ? null : point.month)}
+                accessibilityRole="button"
+                accessibilityState={{ selected: isSelected }}
+                accessibilityLabel={`${point.label}: ${formatToCurrency(value)}`}>
+                <AnimatedBar height={height} color={color} />
+                <Text
+                  style={[
+                    styles.barLabel,
+                    {
+                      color: isHighlighted ? colors.title : colors.description,
+                      fontFamily: isHighlighted ? 'Inter-600' : 'Inter-500',
+                    },
+                  ]}
+                  numberOfLines={1}>
+                  {point.label.toUpperCase()}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </View>
       )}
     </View>
   );
@@ -135,60 +117,42 @@ export default function SpendTrendChart({ months = 6 }: { months?: number }) {
 
 const styles = StyleSheet.create({
   container: {
-    borderWidth: 1,
-    borderRadius: 8,
-    padding: Spacing.md,
-    marginTop: 10,
+    marginTop: 14,
   },
-  headerRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'flex-start',
-    gap: Spacing.sm,
-    marginBottom: Spacing.md,
-  },
-  title: {
-    fontSize: FontSize.base,
-    fontFamily: 'Inter-600',
-  },
-  subtitle: {
-    fontSize: FontSize.xs,
+  caption: {
+    fontSize: 11,
     fontFamily: 'Inter-500',
-    marginTop: 1,
+    marginBottom: 6,
   },
-  legend: {
+  bars: {
     flexDirection: 'row',
-    gap: Spacing.md,
+    alignItems: 'flex-end',
+    gap: 6,
+    height: CHART_HEIGHT,
   },
-  legendItem: {
-    flexDirection: 'row',
+  column: {
+    flex: 1,
+    height: '100%',
     alignItems: 'center',
-    gap: 4,
+    justifyContent: 'flex-end',
+    gap: 6,
   },
-  legendDot: {
-    width: 8,
-    height: 8,
-    borderRadius: 8,
+  bar: {
+    width: '100%',
+    borderRadius: 6,
   },
-  legendText: {
-    fontSize: FontSize.sm,
-    fontFamily: 'Inter-400',
+  barLabel: {
+    fontSize: FontSize.xs,
+    letterSpacing: 0.3,
   },
-  valueLabel: {
-    fontSize: 10,
-    fontFamily: 'Inter-500',
-    marginBottom: 2,
-  },
-  loaderContainer: {
-    height: 140,
+  placeholder: {
+    height: CHART_HEIGHT,
     alignItems: 'center',
     justifyContent: 'center',
   },
   emptyText: {
-    height: 140,
-    textAlignVertical: 'center',
-    textAlign: 'center',
     fontSize: FontSize.sm,
     fontFamily: 'Inter-400',
+    textAlign: 'center',
   },
 });

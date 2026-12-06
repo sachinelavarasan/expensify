@@ -58,7 +58,7 @@ export default function DebtCard({ debt, onPress }: Props) {
                     urgent
                       ? { color: colors.expense, fontFamily: 'Inter-600' }
                       : dueStatus.kind === 'soon'
-                        ? { color: colors.favorite, fontFamily: 'Inter-600' }
+                        ? { color: colors.warningText, fontFamily: 'Inter-600' }
                         : undefined
                   }>
                   {` • ${describeDueStatus(dueStatus)}`}

@@ -265,8 +265,7 @@ export default function ImportTransactionsBody() {
         return;
       }
       setStep(1);
-    } catch (e) {
-      console.error('Error reading Excel:', e);
+    } catch {
       await confirm({ title: 'Error', message: 'Something went wrong while reading the file.' });
     } finally {
       setIsReadingFile(false);
@@ -392,13 +391,14 @@ export default function ImportTransactionsBody() {
     (props: BottomSheetBackdropProps) => (
       <BottomSheetBackdrop
         {...props}
-        pressBehavior="none"
+        // Tap outside to close, except while the import is running.
+        pressBehavior={isImporting ? 'none' : 'close'}
         disappearsOnIndex={-1}
         appearsOnIndex={1}
         style={{ backgroundColor: colors.scrim }}
       />
     ),
-    [colors],
+    [colors, isImporting],
   );
 
   const renderPreviewItem = useCallback(

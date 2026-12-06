@@ -1,16 +1,14 @@
 import React, { useState } from 'react';
 import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { Feather, MaterialIcons } from '@expo/vector-icons';
-import { addDays, format, isSameMonth } from 'date-fns';
+import { MaterialIcons } from '@expo/vector-icons';
 
 import { useThemeContext } from '@/contexts/ThemedContext';
 import { usePeriodComparison } from '@/hooks/usePeriodComparison';
 import { Itransaction } from '@/types';
 import { getCategoryIconName } from '@/utils/categoryIcon';
 import { formatToCurrency } from '@/utils/formatter';
-import { CategoryChange, DateWindow, RangeType } from '@/utils/periodComparison';
+import { CategoryChange, RangeType } from '@/utils/periodComparison';
 import { FontSize } from '@/utils/Typography';
-import SegmentedControl from './SegmentedControl';
 import { cardSurface } from '@/utils/cardSurface';
 
 const COLLAPSED_ROWS = 4;
@@ -28,127 +26,80 @@ function formatPercent(percent: number | null) {
   return `${percent > 0 ? '+' : '−'}${rounded}%`;
 }
 
-// "1–6 Dec" / "29 Nov–2 Dec" for an exclusive-end window.
-function formatWindow({ start, end }: DateWindow) {
-  const last = addDays(end, -1);
-  if (format(start, 'yyyy-MM-dd') === format(last, 'yyyy-MM-dd')) return format(start, 'd MMM');
-  return isSameMonth(start, last)
-    ? `${format(start, 'd')}–${format(last, 'd MMM')}`
-    : `${format(start, 'd MMM')}–${format(last, 'd MMM')}`;
-}
-
 interface Props {
   transactions: Itransaction[];
   viewedDate: Date;
   rangeType: RangeType;
+  /** 1 = expense, 2 = income. Driven by the Stats header switch. */
+  type: 1 | 2;
 }
 
-export default function PeriodComparisonCard({ transactions, viewedDate, rangeType }: Props) {
+/**
+ * Per-category change against the previous period (biggest mover first), with
+ * its own section label. The overall total/percentage lives in the Stats
+ * totals card; this renders nothing when no category has data in either period.
+ */
+export default function PeriodComparisonCard({ transactions, viewedDate, rangeType, type }: Props) {
   const { colors } = useThemeContext();
-  const [type, setType] = useState<1 | 2>(1);
   const [expanded, setExpanded] = useState(false);
-  const { comparison, windows, isPartial, loading } = usePeriodComparison(
-    transactions,
-    viewedDate,
-    rangeType,
-    type,
-  );
+  const { comparison, loading } = usePeriodComparison(transactions, viewedDate, rangeType, type);
 
   const isExpense = type === 1;
   // More spending is bad, more income is good - colour by meaning, not sign.
   const toneFor = (delta: number) =>
     delta === 0 ? colors.description : delta > 0 === isExpense ? colors.expense : colors.income;
 
-  const previousLabel = PREVIOUS_LABEL[rangeType];
-  const noun = isExpense ? 'spent' : 'earned';
-
-  let headline: string;
-  if (comparison.previousTotal === 0 && comparison.currentTotal === 0) {
-    headline = `Nothing ${noun} in either period`;
-  } else if (comparison.previousTotal === 0) {
-    headline = `Nothing ${noun} ${previousLabel} to compare with`;
-  } else if (comparison.delta === 0) {
-    headline = `Same as ${previousLabel}`;
-  } else {
-    headline = `${formatToCurrency(Math.abs(comparison.delta))} ${comparison.delta > 0 ? 'more' : 'less'} than ${previousLabel}`;
-  }
+  if (!loading && comparison.categories.length === 0) return null;
 
   const rows = expanded ? comparison.categories : comparison.categories.slice(0, COLLAPSED_ROWS);
   const hiddenCount = comparison.categories.length - COLLAPSED_ROWS;
 
   return (
-    <View
-      style={[styles.card, cardSurface(colors)]}>
-      <SegmentedControl
-        options={[
-          { id: 1, label: 'Spending' },
-          { id: 2, label: 'Income' },
-        ]}
-        value={type}
-        onChange={(id) => {
-          setType(id as 1 | 2);
-          setExpanded(false);
-        }}
-      />
-
-      {loading ? (
-        <ActivityIndicator style={styles.loader} color={colors.primary} />
-      ) : (
-        <>
-          <View style={styles.headlineRow}>
-            <View style={{ flex: 1, minWidth: 0 }}>
-              <Text style={[styles.headline, { color: colors.title }]}>{headline}</Text>
-              <Text style={[styles.subtle, { color: colors.description }]}>
-                {isPartial
-                  ? `${formatWindow(windows.current)} vs ${formatWindow(windows.previous)}`
-                  : `${formatToCurrency(comparison.currentTotal)} vs ${formatToCurrency(comparison.previousTotal)}`}
-              </Text>
-            </View>
-            {comparison.previousTotal > 0 && comparison.delta !== 0 && (
-              <DeltaPill
-                text={formatPercent(comparison.percent)}
-                color={toneFor(comparison.delta)}
-                up={comparison.delta > 0}
+    <View>
+      <Text style={[styles.sectionLabel, { color: colors.description }]}>
+        Change vs {PREVIOUS_LABEL[rangeType]}
+      </Text>
+      <View style={[styles.card, cardSurface(colors)]}>
+        {loading ? (
+          <ActivityIndicator style={styles.loader} color={colors.primary} />
+        ) : (
+          <>
+            {rows.map((row, index) => (
+              <CategoryRow
+                key={row.key}
+                row={row}
+                tone={toneFor(row.delta)}
+                divider={index < rows.length - 1 || hiddenCount > 0}
               />
+            ))}
+
+            {hiddenCount > 0 && (
+              <TouchableOpacity
+                onPress={() => setExpanded((v) => !v)}
+                style={styles.toggle}
+                accessibilityRole="button"
+                accessibilityState={{ expanded }}>
+                <Text style={[styles.toggleText, { color: colors.primary }]}>
+                  {expanded ? 'Show less' : `Show all ${comparison.categories.length} categories`}
+                </Text>
+              </TouchableOpacity>
             )}
-          </View>
-
-          {rows.length > 0 && (
-            <View style={[styles.list, { borderTopColor: colors.borderColor }]}>
-              {rows.map((row) => (
-                <CategoryRow key={row.key} row={row} tone={toneFor(row.delta)} />
-              ))}
-            </View>
-          )}
-
-          {hiddenCount > 0 && (
-            <TouchableOpacity
-              onPress={() => setExpanded((v) => !v)}
-              style={styles.toggle}
-              accessibilityRole="button">
-              <Text style={[styles.toggleText, { color: colors.primary }]}>
-                {expanded ? 'Show less' : `Show all ${comparison.categories.length} categories`}
-              </Text>
-            </TouchableOpacity>
-          )}
-        </>
-      )}
+          </>
+        )}
+      </View>
     </View>
   );
 }
 
-function DeltaPill({ text, color, up }: { text: string; color: string; up: boolean }) {
-  return (
-    <View style={[styles.pill, { backgroundColor: `${color}1F` }]}>
-      {text !== 'New' && (
-        <Feather name={up ? 'arrow-up-right' : 'arrow-down-right'} size={12} color={color} />
-      )}
-      <Text style={[styles.pillText, { color }]}>{text}</Text>
-    </View>
-  );
-}
-
-function CategoryRow({ row, tone }: { row: CategoryChange; tone: string }) {
+function CategoryRow({
+  row,
+  tone,
+  divider,
+}: {
+  row: CategoryChange;
+  tone: string;
+  divider: boolean;
+}) {
   const { colors } = useThemeContext();
   const iconColor = row.color || colors.categoryFallbackIcon;
 
@@ -158,7 +109,7 @@ function CategoryRow({ row, tone }: { row: CategoryChange; tone: string }) {
       accessible
       accessibilityLabel={`${row.name}: ${formatToCurrency(row.current)}, was ${formatToCurrency(row.previous)}`}>
       <View style={[styles.iconBadge, { backgroundColor: `${iconColor}2E` }]}>
-        <MaterialIcons name={getCategoryIconName(row.icon)} size={18} color={iconColor} />
+        <MaterialIcons name={getCategoryIconName(row.icon)} size={16} color={iconColor} />
       </View>
       <View style={{ flex: 1, minWidth: 0 }}>
         <Text style={[styles.rowName, { color: colors.title }]} numberOfLines={1}>
@@ -175,75 +126,72 @@ function CategoryRow({ row, tone }: { row: CategoryChange; tone: string }) {
         </Text>
         <Text style={[styles.subtle, { color: tone }]}>{formatPercent(row.percent)}</Text>
       </View>
+      {divider && <View style={[styles.divider, { backgroundColor: colors.borderColor }]} />}
     </View>
   );
 }
 
+const ROW_PADDING_H = 16;
+const BADGE_SIZE = 30;
+const ROW_GAP = 10;
+
 const styles = StyleSheet.create({
+  sectionLabel: {
+    fontSize: 11,
+    fontFamily: 'Inter-600',
+    letterSpacing: 0.8,
+    textTransform: 'uppercase',
+    marginTop: 20,
+    marginBottom: 8,
+  },
   card: {
-    borderRadius: 14,
-    borderWidth: 1,
-    padding: 14,
+    borderRadius: 24,
+    overflow: 'hidden',
   },
   loader: {
     paddingVertical: 24,
   },
-  headlineRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-    marginTop: 14,
-  },
-  headline: {
-    fontSize: FontSize.md,
-    fontFamily: 'Inter-600',
-  },
   subtle: {
-    fontSize: FontSize.sm,
+    fontSize: 11,
     fontFamily: 'Inter-400',
-    marginTop: 2,
-  },
-  pill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 2,
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 999,
-  },
-  pillText: {
-    fontSize: FontSize.sm,
-    fontFamily: 'Inter-500',
-  },
-  list: {
-    marginTop: 12,
-    paddingTop: 4,
-    borderTopWidth: StyleSheet.hairlineWidth,
+    marginTop: 1,
   },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
-    paddingVertical: 8,
+    gap: ROW_GAP,
+    paddingVertical: 12,
+    paddingHorizontal: ROW_PADDING_H,
   },
   iconBadge: {
-    padding: 7,
+    width: BADGE_SIZE,
+    height: BADGE_SIZE,
     borderRadius: 8,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   rowName: {
-    fontSize: FontSize.base,
+    fontSize: 13,
     fontFamily: 'Inter-500',
   },
   rowDelta: {
-    fontSize: FontSize.base,
+    fontSize: 13,
     fontFamily: 'Inter-600',
   },
+  divider: {
+    position: 'absolute',
+    left: ROW_PADDING_H + BADGE_SIZE + ROW_GAP,
+    right: ROW_PADDING_H,
+    bottom: 0,
+    height: StyleSheet.hairlineWidth,
+  },
   toggle: {
-    paddingTop: 8,
+    minHeight: 44,
     alignItems: 'center',
+    justifyContent: 'center',
   },
   toggleText: {
     fontSize: FontSize.sm,
-    fontFamily: 'Inter-500',
+    fontFamily: 'Inter-600',
   },
 });

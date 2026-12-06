@@ -1,9 +1,8 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useMemo, useRef, useState } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, LayoutChangeEvent } from 'react-native';
 import Animated, { useSharedValue, useAnimatedStyle, withTiming } from 'react-native-reanimated';
 import { Feather, Ionicons, MaterialIcons } from '@expo/vector-icons';
-import CategoryBudgetTable from './CategoryBudgetTable';
-import BottomSheet, {
+import {
   BottomSheetBackdrop,
   BottomSheetSectionList,
   BottomSheetModal,
@@ -17,10 +16,15 @@ import TransactionCard from './TransactionCard';
 import CategoryTrendSparkline from './CategoryTrendSparkline';
 import Emptystate from './Emptystate';
 import { FontSize } from '@/utils/Typography';
-import BudgetRing from './BudgetRing';
-import { getBudgetTier } from '@/utils/budgetAlerts';
+import { BUDGET_ALERT_THRESHOLD } from '@/utils/budgetAlerts';
 import { cardSurface } from '@/utils/cardSurface';
 
+// Row geometry: the hairline divider and the progress bar both start under
+// the text column, i.e. past the icon tile (36) and its gap (10).
+const ROW_PADDING_H = 16;
+const ICON_SIZE = 36;
+const ICON_GAP = 10;
+const TEXT_INSET = ICON_SIZE + ICON_GAP;
 
 export function BudgetedCategoriesList({
   budgetedCategories,
@@ -36,8 +40,8 @@ export function BudgetedCategoriesList({
   currentMonth: string;
 }) {
   return (
-    <View>
-      {budgetedCategories.map((category) => (
+    <View style={[styles.listCard, cardSurface(colors)]}>
+      {budgetedCategories.map((category, index) => (
         <CollapsibleCategoryCard
           key={category.categoryId}
           category={category}
@@ -45,6 +49,7 @@ export function BudgetedCategoriesList({
           formatToCurrency={formatToCurrency}
           openModal={openModal}
           currentMonth={currentMonth}
+          showDivider={index < budgetedCategories.length - 1}
         />
       ))}
     </View>
@@ -57,39 +62,50 @@ function CollapsibleCategoryCard({
   formatToCurrency,
   openModal,
   currentMonth,
+  showDivider,
 }: {
   category: IBudget;
   colors: ThemeColors;
   formatToCurrency: (amount: number | string | bigint) => string;
   openModal: (item: IBudget) => void;
   currentMonth: string;
+  showDivider: boolean;
 }) {
   const [expanded, setExpanded] = useState(false);
   const animatedHeight = useSharedValue(0);
+  const contentHeight = useRef(0);
   const validSheetRef = useRef<BottomSheetModal>(null);
   const insets = useSafeAreaInsets();
 
-  // Same thresholds BudgetAlerts used to compute its now-removed separate
-  // warning list - the signal lives on the row's ring (arc length + colour +
-  // the % badge) instead of being said twice (once up top, once again here).
-  const usedPct =
-    Number(category.budgetAmount) > 0
-      ? (category.totalAmount / Number(category.budgetAmount)) * 100
-      : 0;
-  const tier = getBudgetTier(usedPct, colors);
-  const isExceeded = tier.level === 'over';
+  const limit = Number(category.budgetAmount);
+  const spent = category.totalAmount;
+  const usedPct = limit > 0 ? (spent / limit) * 100 : 0;
+  const isExceeded = spent > limit;
+  const isNear = !isExceeded && usedPct >= BUDGET_ALERT_THRESHOLD;
+  const barColor = isExceeded ? colors.danger : isNear ? colors.favorite : colors.primary;
   const iconColor = category.iconBg || colors.categoryFallbackIcon;
 
-  const animatedStyle = useAnimatedStyle(
-    () => ({
-      height: withTiming(animatedHeight.value, { duration: 300 }),
-    }),
-    [expanded],
-  );
+  const statusText = isExceeded
+    ? `Over by ${formatToCurrency(spent - limit)}`
+    : isNear
+      ? `${Math.round(usedPct)}% used · ${formatToCurrency(limit - spent)} left`
+      : `${formatToCurrency(limit - spent)} left`;
+  const statusColor = isExceeded ? colors.danger : isNear ? colors.warningText : colors.description;
+
+  const animatedStyle = useAnimatedStyle(() => ({
+    height: withTiming(animatedHeight.value, { duration: 300 }),
+  }));
+
+  const onContentLayout = (e: LayoutChangeEvent) => {
+    contentHeight.current = e.nativeEvent.layout.height;
+    if (expanded) {
+      animatedHeight.value = contentHeight.current;
+    }
+  };
 
   const toggleExpand = () => {
     setExpanded(!expanded);
-    animatedHeight.value = expanded ? 0 : 190;
+    animatedHeight.value = expanded ? 0 : contentHeight.current;
   };
 
   const openTransactions = useCallback(() => {
@@ -104,7 +120,7 @@ function CollapsibleCategoryCard({
     (props: BottomSheetBackdropProps) => (
       <BottomSheetBackdrop
         {...props}
-        pressBehavior="none"
+        pressBehavior="close"
         disappearsOnIndex={-1}
         appearsOnIndex={1}
         style={{ backgroundColor: colors.scrim }}
@@ -157,110 +173,87 @@ function CollapsibleCategoryCard({
   );
 
   return (
-    <View
-      style={[
-        styles.subMenuContainer,
-        cardSurface(colors),
-      ]}>
-      <View style={{ flex: 1 }}>
-        <TouchableOpacity activeOpacity={0.7} onPress={toggleExpand}>
-          <View style={styles.card}>
-            <BudgetRing
-              size={46}
-              strokeWidth={4}
-              percentage={usedPct}
-              color={tier.color}
-              trackColor={colors.borderColor}>
-              <View style={[styles.ringIcon, { backgroundColor: `${iconColor}2E` }]}>
-                <MaterialIcons
-                  name={category.icon as React.ComponentProps<typeof MaterialIcons>['name']}
-                  size={15}
-                  color={iconColor}
-                />
-              </View>
-              <View
-                style={[
-                  styles.ringPct,
-                  cardSurface(colors),
-                ]}>
-                {isExceeded ? (
-                  <MaterialIcons name="priority-high" size={10} color={tier.color} />
-                ) : (
-                  <Text style={[styles.ringPctText, { color: tier.color }]}>
-                    {Math.round(usedPct)}%
-                  </Text>
-                )}
-              </View>
-            </BudgetRing>
-
-            <View style={{ flex: 1 }}>
-              <View style={styles.titleRow}>
-                <Text
-                  style={[styles.cardTitle, { color: colors.title, maxWidth: 150 }]}
-                  numberOfLines={1}>
-                  {category.category}
-                </Text>
-                <TouchableOpacity accessibilityRole="button" accessibilityLabel={`Edit ${category.category} budget`}
-                  onPress={() => openModal(category)}
-                  hitSlop={8}
-                  style={[styles.editBadge, { backgroundColor: `${colors.primary}1A` }]}>
-                  <Feather name="edit-2" size={13} color={colors.primary} />
-                </TouchableOpacity>
-              </View>
-              <Text style={[styles.subText, { color: colors.description, marginTop: 3 }]}>
-                {formatToCurrency(category.totalAmount)} of{' '}
-                {formatToCurrency(Number(category.budgetAmount))}
-              </Text>
-              {!!category.carryOver && category.carryOver > 0 && (
-                <Text style={[styles.subText, { color: colors.income, fontSize: 11 }]}>
-                  incl. +{formatToCurrency(category.carryOver)} rolled over
-                </Text>
-              )}
-            </View>
-
-            <View style={styles.rightCol}>
-              <Text
-                style={[
-                  styles.remaining,
-                  { color: isExceeded ? colors.expense : colors.title },
-                ]}
-                numberOfLines={1}>
-                {formatToCurrency(Math.abs(category.remainingBudget))}{' '}
-                {category.remainingBudget < 0 ? 'over' : 'left'}
-              </Text>
-              <MaterialIcons
-                name={expanded ? 'expand-less' : 'expand-more'}
-                size={22}
-                color={colors.description}
-              />
-            </View>
+    <View>
+      <TouchableOpacity
+        activeOpacity={0.7}
+        onPress={toggleExpand}
+        onLongPress={() => openModal(category)}
+        accessibilityRole="button"
+        accessibilityState={{ expanded }}
+        accessibilityLabel={`${category.category}, spent ${formatToCurrency(spent)} of ${formatToCurrency(limit)}, ${statusText}`}
+        accessibilityHint={expanded ? 'Hides details' : 'Shows details and actions'}
+        style={styles.row}>
+        <View style={styles.rowTop}>
+          <View style={[styles.iconTile, { backgroundColor: `${iconColor}2E` }]}>
+            <MaterialIcons
+              name={category.icon as React.ComponentProps<typeof MaterialIcons>['name']}
+              size={18}
+              color={iconColor}
+            />
           </View>
-        </TouchableOpacity>
+          <View style={styles.textCol}>
+            <Text style={[styles.cardTitle, { color: colors.title }]} numberOfLines={1}>
+              {category.category}
+            </Text>
+            <Text style={[styles.statusText, { color: statusColor }]} numberOfLines={1}>
+              {statusText}
+            </Text>
+            {!!category.carryOver && category.carryOver > 0 && (
+              <Text style={[styles.statusText, { color: colors.income }]} numberOfLines={1}>
+                incl. +{formatToCurrency(category.carryOver)} rolled over
+              </Text>
+            )}
+          </View>
+          <View style={styles.rightCol}>
+            <Text style={[styles.spent, { color: colors.title }]} numberOfLines={1}>
+              {formatToCurrency(spent)}
+            </Text>
+            <Text style={[styles.ofLimit, { color: colors.description }]} numberOfLines={1}>
+              of {formatToCurrency(limit)}
+            </Text>
+          </View>
+        </View>
+        <View style={[styles.track, { backgroundColor: colors.barBackground }]}>
+          <View
+            style={[
+              styles.fill,
+              { width: `${Math.min(Math.max(usedPct, 0), 100)}%`, backgroundColor: barColor },
+            ]}
+          />
+        </View>
+      </TouchableOpacity>
 
       <Animated.View style={[animatedStyle, { overflow: 'hidden' }]}>
-        <View style={styles.expandedContent}>
-          <CategoryBudgetTable
-            totalSpent={category.totalAmount}
-            totalBudget={Number(category.budgetAmount)}
-            totalRemaining={category.remainingBudget}
-          />
+        <View style={styles.expandedContent} onLayout={onContentLayout}>
           <CategoryTrendSparkline categoryId={category.categoryId} enabled={expanded} />
-          {category.transactions.length > 0 && (
-            <TouchableOpacity onPress={openTransactions}>
-              <Text
-                style={{
-                  color: colors.primary,
-                  flexWrap: 'wrap',
-                  fontFamily: 'Inter-600',
-                  fontSize: 14,
-                }}>
-                View Transactions
-              </Text>
+          <View style={styles.actionsRow}>
+            <TouchableOpacity
+              accessibilityRole="button"
+              accessibilityLabel={`Edit ${category.category} budget`}
+              onPress={() => openModal(category)}
+              style={styles.actionButton}>
+              <Feather name="edit-2" size={14} color={colors.primary} />
+              <Text style={[styles.actionText, { color: colors.primary }]}>Edit budget</Text>
             </TouchableOpacity>
-          )}
+            {category.transactions.length > 0 && (
+              <TouchableOpacity
+                accessibilityRole="button"
+                accessibilityLabel={`View ${category.category} transactions`}
+                onPress={openTransactions}
+                style={styles.actionButton}>
+                <Feather name="list" size={14} color={colors.primary} />
+                <Text style={[styles.actionText, { color: colors.primary }]}>
+                  View transactions
+                </Text>
+              </TouchableOpacity>
+            )}
+          </View>
         </View>
       </Animated.View>
-      </View>
+
+      {showDivider && (
+        <View style={[styles.divider, { backgroundColor: colors.borderColor }]} />
+      )}
 
       <BottomSheetModal
         ref={validSheetRef}
@@ -355,72 +348,88 @@ function CollapsibleCategoryCard({
 }
 
 const styles = StyleSheet.create({
-  subMenuContainer: {
-    marginBottom: 8,
-    borderWidth: 1,
-    borderRadius: 14,
-    overflow: 'hidden',
+  listCard: {
+    borderRadius: 24,
   },
-  card: {
+  row: {
+    paddingVertical: 14,
+    paddingHorizontal: ROW_PADDING_H,
+  },
+  rowTop: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
-    paddingVertical: 12,
-    paddingHorizontal: 12,
+    gap: ICON_GAP,
   },
-  expandedContent: {
-    paddingHorizontal: 12,
-    paddingBottom: 12,
+  iconTile: {
+    width: ICON_SIZE,
+    height: ICON_SIZE,
+    borderRadius: 8,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  textCol: {
+    flex: 1,
+    minWidth: 0,
+  },
+  cardTitle: {
+    fontSize: 13,
+    fontFamily: 'Inter-600',
+  },
+  statusText: {
+    fontSize: 11,
+    fontFamily: 'Inter-500',
+    marginTop: 3,
   },
   rightCol: {
     alignItems: 'flex-end',
-    gap: 4,
+    maxWidth: '45%',
   },
-  ringIcon: {
-    width: 26,
-    height: 26,
-    borderRadius: 8,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  ringPct: {
-    position: 'absolute',
-    bottom: -5,
-    right: -7,
-    minWidth: 20,
-    alignItems: 'center',
-    borderWidth: 1,
-    borderRadius: 8,
-    paddingHorizontal: 3,
-    paddingVertical: 1,
-  },
-  ringPctText: {
-    fontSize: 8,
+  spent: {
+    fontSize: FontSize.base,
     fontFamily: 'Inter-600',
   },
-  titleRow: {
+  ofLimit: {
+    fontSize: 11,
+    fontFamily: 'Inter-400',
+    marginTop: 3,
+  },
+  track: {
+    height: 6,
+    borderRadius: 999,
+    overflow: 'hidden',
+    marginTop: 10,
+    marginLeft: TEXT_INSET,
+  },
+  fill: {
+    height: 6,
+    borderRadius: 999,
+  },
+  expandedContent: {
+    position: 'absolute',
+    top: 0,
+    left: ROW_PADDING_H + TEXT_INSET,
+    right: ROW_PADDING_H,
+    paddingBottom: 6,
+  },
+  actionsRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    columnGap: 20,
+  },
+  actionButton: {
+    minHeight: 44,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: 6,
   },
-  editBadge: {
-    width: 24,
-    height: 24,
-    borderRadius: 14,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  remaining: {
-    fontSize: 13,
+  actionText: {
+    fontSize: FontSize.base,
     fontFamily: 'Inter-600',
   },
-  cardTitle: {
-    fontSize: 15,
-    fontFamily: 'Inter-600',
-  },
-  subText: {
-    fontSize: 13,
-    fontFamily: 'Inter-400',
+  divider: {
+    height: StyleSheet.hairlineWidth,
+    marginLeft: ROW_PADDING_H + TEXT_INSET,
+    marginRight: ROW_PADDING_H,
   },
   sheetTitle: {
     fontSize: 16,

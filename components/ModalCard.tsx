@@ -1,5 +1,13 @@
-import React from 'react';
-import { ScrollView, StyleSheet, Text, TouchableOpacity, View, ViewStyle } from 'react-native';
+import React, { useRef } from 'react';
+import {
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+  ViewStyle,
+} from 'react-native';
 import Modal from 'react-native-modal';
 import { Ionicons } from '@expo/vector-icons';
 import { BlurView } from 'expo-blur';
@@ -13,6 +21,9 @@ const height = deviceHeight();
 interface Props {
   visible: boolean;
   onClose?: () => void;
+  // Outside tap / Android back only, without the header X - for dialogs whose
+  // buttons are the visible way out (e.g. ConfirmModal). Defaults to onClose.
+  onDismiss?: () => void;
   title?: string;
   children: React.ReactNode;
   closeDisabled?: boolean;
@@ -33,6 +44,7 @@ interface Props {
 export default function ModalCard({
   visible,
   onClose,
+  onDismiss,
   title,
   children,
   closeDisabled,
@@ -44,15 +56,31 @@ export default function ModalCard({
   const { theme, colors } = useThemeContext();
   const insets = useSafeAreaInsets();
   const isSheet = presentation === 'sheet';
+  // Tapping outside closes the card unless an action is running (closeDisabled).
+  const dismiss = closeDisabled ? undefined : (onDismiss ?? onClose);
+  // Sheets also close on a swipe down. Inner content keeps its own gestures
+  // (scrolling, sideways swipes, taps); the sheet takes over only for a
+  // downward drag while its content is scrolled to the top.
+  const scrollY = useRef(0);
+  const canSwipe = isSheet && !!dismiss;
 
   return (
     <Modal
+      // react-native-modal ignores onBackdropPress when given a customBackdrop
+      // ("the user will handle backdrop presses himself"), so the blur is
+      // wrapped in a Pressable that does the outside-tap dismiss itself.
       customBackdrop={
-        <BlurView
-          tint={theme === 'dark' ? 'dark' : 'light'}
-          intensity={40}
-          style={[StyleSheet.absoluteFill, { backgroundColor: colors.scrim }]}
-        />
+        <Pressable
+          style={StyleSheet.absoluteFill}
+          onPress={dismiss}
+          disabled={!dismiss}
+          accessible={false}>
+          <BlurView
+            tint={theme === 'dark' ? 'dark' : 'light'}
+            intensity={40}
+            style={[StyleSheet.absoluteFill, { backgroundColor: colors.scrim }]}
+          />
+        </Pressable>
       }
       isVisible={visible}
       hasBackdrop
@@ -65,8 +93,13 @@ export default function ModalCard({
       useNativeDriver
       useNativeDriverForBackdrop
       avoidKeyboard
-      onBackButtonPress={closeDisabled ? undefined : onClose}
-      onBackdropPress={closeDisabled ? undefined : onClose}
+      onBackButtonPress={dismiss}
+      swipeDirection={canSwipe ? 'down' : undefined}
+      onSwipeComplete={canSwipe ? dismiss : undefined}
+      swipeThreshold={80}
+      propagateSwipe={(_, g) =>
+        !(g.dy > 0 && Math.abs(g.dy) > Math.abs(g.dx) && scrollY.current <= 0)
+      }
       style={isSheet ? styles.modalSheet : undefined}
       coverScreen>
       <View style={[styles.wrapper, isSheet && styles.wrapperSheet]} pointerEvents="box-none">
@@ -106,6 +139,10 @@ export default function ModalCard({
             </View>
           )}
           <ScrollView
+            onScroll={(e) => {
+              scrollY.current = e.nativeEvent.contentOffset.y;
+            }}
+            scrollEventThrottle={16}
             showsVerticalScrollIndicator={false}
             bounces={false}
             keyboardShouldPersistTaps="handled">

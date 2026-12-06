@@ -51,6 +51,7 @@ export async function notifyBudgetThresholdIfCrossed(categoryId: string | undefi
 
     await setAsyncValue(guardKey, JSON.stringify(true));
   } catch (error) {
-    console.error('Failed to evaluate budget threshold notification', error);
+    // Background check after saving - the save itself already succeeded.
+    console.warn('Failed to evaluate budget threshold notification', error);
   }
 }

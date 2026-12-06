@@ -292,7 +292,7 @@ export default function DebtDetail() {
                             color: dueUrgent
                               ? colors.expense
                               : dueStatus.kind === 'soon'
-                                ? colors.favorite
+                                ? colors.warningText
                                 : colors.description,
                             fontFamily: 'Inter-600',
                           },
@@ -470,7 +470,8 @@ export default function DebtDetail() {
         <ModalCard
           visible={repaymentModalVisible}
           onClose={() => setRepaymentModalVisible(false)}
-          title="Log Repayment">
+          title="Log Repayment"
+          closeDisabled={isAddingRepayment}>
           <Controller
             control={control}
             render={({ field }) => (

@@ -1,4 +1,4 @@
-import React, { useCallback, useRef, useState } from 'react';
+import React, { useCallback, useImperativeHandle, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   View,
@@ -15,6 +15,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FontAwesome6 } from '@expo/vector-icons';
 import { QueryObserverResult } from '@tanstack/react-query';
 import { showToast } from './ToastMessage';
+import { getApiErrorMessage } from '@/lib/apiClient';
 import ModalCard from './ModalCard';
 import UpdateProfile, { UpdateProfileHandle } from './UpdateProfile';
 import { useThemeContext } from '@/contexts/ThemedContext';
@@ -25,10 +26,21 @@ const AVATAR_SIZE = 56;
 const MAX_FILE_SIZE_BYTES = 1 * 1024 * 1024;
 const ALLOWED_MIME_TYPES = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
 
+export type ProfileImageUploaderHandle = {
+  // Opens the profile options sheet (edit profile / photo actions) - lets a
+  // separate "edit" button elsewhere on the card trigger the same flow.
+  open: () => void;
+};
+
 type Props = {
   isSmall?: boolean;
   size?: number;
   bordered?: boolean;
+  // Opt-in: shown on the no-photo placeholder instead of the generic user icon.
+  initials?: string;
+  // Opt-in: hide the small pen badge (when the parent renders its own edit button).
+  showEditBadge?: boolean;
+  ref?: React.Ref<ProfileImageUploaderHandle>;
   refetch: () => Promise<QueryObserverResult<IExpUser, Error>>;
 };
 
@@ -36,6 +48,9 @@ export default function ProfileImageUploader({
   isSmall = false,
   size = AVATAR_SIZE,
   bordered = true,
+  initials,
+  showEditBadge = true,
+  ref,
   refetch,
 }: Props) {
   const { colors } = useThemeContext();
@@ -51,6 +66,8 @@ export default function ProfileImageUploader({
   const openOptions = useCallback(() => {
     bottomSheetModalRef.current?.present();
   }, []);
+
+  useImperativeHandle(ref, () => ({ open: openOptions }), [openOptions]);
 
   const closeOptions = useCallback(() => {
     bottomSheetModalRef.current?.dismiss();
@@ -92,12 +109,13 @@ export default function ProfileImageUploader({
         visibilityTime: 2000,
       });
     } catch (err) {
-      console.error('Remove failed', err);
+      // Handled: tell the user why, without a red dev-console error.
       showToast({
-        text1: 'Failed to remove image',
+        text1: 'Couldn’t remove photo',
+        text2: getApiErrorMessage(err, 'Please check your connection and try again.'),
         type: 'error',
         position: 'bottom',
-        visibilityTime: 2000,
+        visibilityTime: 3000,
       });
     }
   };
@@ -151,12 +169,12 @@ export default function ProfileImageUploader({
         visibilityTime: 2000,
       });
     } catch (err) {
-      console.error('Upload failed', err);
       showToast({
-        text1: 'Failed to upload image',
+        text1: 'Couldn’t update photo',
+        text2: getApiErrorMessage(err, 'Please check your connection and try again.'),
         type: 'error',
         position: 'bottom',
-        visibilityTime: 2000,
+        visibilityTime: 3000,
       });
     }
   };
@@ -188,10 +206,17 @@ export default function ProfileImageUploader({
               styles.avatarPlaceholder,
               { backgroundColor: colors.primary },
             ]}>
-            <FontAwesome6 name="user" size={isSmall ? 16 : 22} color={colors.onPrimary} />
+            {initials && !isSmall ? (
+              <Text
+                style={[styles.initials, { color: colors.onPrimary, fontSize: Math.round(size * 0.35) }]}>
+                {initials}
+              </Text>
+            ) : (
+              <FontAwesome6 name="user" size={isSmall ? 16 : 22} color={colors.onPrimary} />
+            )}
           </View>
         )}
-        {!isSmall && (
+        {!isSmall && showEditBadge && (
           <View
             style={[
               styles.editBadge,
@@ -262,10 +287,15 @@ export default function ProfileImageUploader({
         )}
       </ModalCard>
 
-      <ModalCard visible={uploading} closeDisabled title="Uploading Photo">
+      <ModalCard
+        visible={uploading || removing}
+        closeDisabled
+        title={removing ? 'Removing Photo' : 'Uploading Photo'}>
         <View style={styles.uploadingRow}>
           <ActivityIndicator size="small" color={colors.primary} />
-          <Text style={[styles.progressLabel, { color: colors.description }]}>Uploading…</Text>
+          <Text style={[styles.progressLabel, { color: colors.description }]}>
+            {removing ? 'Removing…' : 'Uploading…'}
+          </Text>
         </View>
       </ModalCard>
     </>
@@ -281,6 +311,10 @@ const styles = StyleSheet.create({
   avatarPlaceholder: {
     alignItems: 'center',
     justifyContent: 'center',
+  },
+
+  initials: {
+    fontFamily: 'Inter-600',
   },
 
   editBadge: {

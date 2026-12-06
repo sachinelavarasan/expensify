@@ -50,7 +50,11 @@ export async function registerForPushNotificationsAsync() {
 // which only need permission - unlike registerForPushNotificationsAsync above, which
 // needs a physical device to obtain a remote push token. Gating this on Device.isDevice
 // too would leave the reminder permanently un-schedulable on simulators/emulators.
-export async function registerForPushNotificationsCheck() {
+export async function registerForPushNotificationsCheck(
+  // false: the caller explains a refusal itself (e.g. with an "Open settings"
+  // dialog) instead of the plain native alert.
+  { alertOnDenied = true }: { alertOnDenied?: boolean } = {},
+) {
   if (Platform.OS === 'android') {
     await Notifications.setNotificationChannelAsync('default', {
       name: 'default',
@@ -67,7 +71,7 @@ export async function registerForPushNotificationsCheck() {
     finalStatus = status;
   }
   if (finalStatus !== 'granted') {
-    alert('Permission not granted to schedule reminder notifications!');
+    if (alertOnDenied) alert('Permission not granted to schedule reminder notifications!');
     return false;
   }
   return true;

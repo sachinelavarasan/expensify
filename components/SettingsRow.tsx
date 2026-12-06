@@ -6,106 +6,119 @@ import { FontSize } from '@/utils/Typography';
 import { cardSurface } from '@/utils/cardSurface';
 
 interface Props {
+  /** Pass the icon in colors.primary - it sits on the shared navy-tint tile. */
   icon: React.ReactNode;
-  iconBg?: string;
   title: string;
+  /** Second line under the title. Use sparingly: prefer `value`. */
   subtitle?: string;
+  /** The current setting, shown on the right before the chevron (e.g. "INR"). */
+  value?: string;
   onPress?: () => void;
+  /** Replaces value + chevron, e.g. a Switch. */
   right?: React.ReactNode;
   style?: ViewStyle;
-  // When true, renders as a flat list item (no border/radius/margin of its
-  // own) meant to sit inside a shared group card instead of its own box.
+  // When true, renders as a flat list item (no card of its own) meant to sit
+  // inside a shared group card.
   noCard?: boolean;
-  // Adds a top hairline when grouped with noCard - used for every row after
-  // the first inside a group card, in place of a real CSS adjacent-sibling rule.
+  // Adds an inset hairline above the row - used for every row after the
+  // first inside a group card.
   topDivider?: boolean;
+  /** 'danger': red tile and title, for destructive rows like Delete account. */
+  tone?: 'default' | 'danger';
 }
+
+// Matches the Profile menu rows: 16 padding, 30 tile, 12 gap.
+const ROW_PADDING = 16;
+const ICON_TILE = 30;
+const ICON_GAP = 12;
 
 export default function SettingsRow({
   icon,
-  iconBg,
   title,
   subtitle,
+  value,
   onPress,
   right,
   style,
   noCard,
   topDivider,
+  tone = 'default',
 }: Props) {
   const { colors } = useThemeContext();
   const Wrapper: React.ElementType = onPress ? TouchableOpacity : View;
+  const label = [title, value, subtitle].filter(Boolean).join(', ');
+  const accent = tone === 'danger' ? colors.danger : colors.primary;
 
   return (
     <Wrapper
       {...(onPress
-        ? {
-            onPress,
-            activeOpacity: 0.7,
-            accessibilityRole: 'button',
-            accessibilityLabel: subtitle ? `${title}, ${subtitle}` : title,
-          }
+        ? { onPress, activeOpacity: 0.7, accessibilityRole: 'button', accessibilityLabel: label }
         : {})}
-      style={[
-        noCard ? styles.rowFlat : styles.card,
-        noCard
-          ? topDivider && { borderTopWidth: 1, borderTopColor: colors.borderColor }
-          : cardSurface(colors),
-        style,
-      ]}>
-      <View style={styles.left}>
-        <View style={[styles.iconBadge, { backgroundColor: iconBg ?? colors.primary }]}>
-          {icon}
-        </View>
-        <View style={{ flex: 1 }}>
-          <Text style={[styles.title, { color: colors.title }]} numberOfLines={1}>
-            {title}
+      style={[styles.row, !noCard && [styles.card, cardSurface(colors)], style]}>
+      {noCard && topDivider && (
+        <View style={[styles.divider, { backgroundColor: colors.borderColor }]} />
+      )}
+      <View style={[styles.iconTile, { backgroundColor: `${accent}1A` }]}>{icon}</View>
+      <View style={styles.text}>
+        <Text
+          style={[styles.title, { color: tone === 'danger' ? colors.danger : colors.title }]}
+          numberOfLines={1}>
+          {title}
+        </Text>
+        {!!subtitle && (
+          <Text style={[styles.subtitle, { color: colors.description }]} numberOfLines={2}>
+            {subtitle}
           </Text>
-          {!!subtitle && (
-            <Text style={[styles.subtitle, { color: colors.description }]} numberOfLines={2}>
-              {subtitle}
+        )}
+      </View>
+      {right !== undefined ? (
+        right
+      ) : (
+        <>
+          {!!value && (
+            <Text style={[styles.value, { color: colors.description }]} numberOfLines={1}>
+              {value}
             </Text>
           )}
-        </View>
-      </View>
-      {right !== undefined
-        ? right
-        : !!onPress && <MaterialIcons name="chevron-right" size={20} color={colors.lighterTitle} />}
+          {/* No chevron on destructive rows: they act, they don't open a screen. */}
+          {!!onPress && tone !== 'danger' && (
+            <MaterialIcons name="chevron-right" size={20} color={colors.lighterTitle} />
+          )}
+        </>
+      )}
     </Wrapper>
   );
 }
 
 const styles = StyleSheet.create({
-  card: {
+  row: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
-    borderRadius: 14,
-    borderWidth: 1,
+    gap: ICON_GAP,
+    minHeight: 52,
     paddingVertical: 10,
-    paddingHorizontal: 12,
+    paddingHorizontal: ROW_PADDING,
+  },
+  card: {
+    borderRadius: 24,
     marginBottom: 10,
   },
-  rowFlat: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingVertical: 13,
-    paddingHorizontal: 14,
+  divider: {
+    position: 'absolute',
+    top: 0,
+    left: ROW_PADDING + ICON_TILE + ICON_GAP,
+    right: ROW_PADDING,
+    height: StyleSheet.hairlineWidth,
   },
-  left: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    flex: 1,
-    marginRight: 10,
-  },
-  iconBadge: {
-    width: 36,
-    height: 36,
+  iconTile: {
+    width: ICON_TILE,
+    height: ICON_TILE,
     borderRadius: 8,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  title: { fontSize: FontSize.base, fontFamily: 'Inter-600' },
-  subtitle: { fontSize: FontSize.sm, fontFamily: 'Inter-500', marginTop: 2 },
+  text: { flex: 1 },
+  title: { fontSize: FontSize.base, fontFamily: 'Inter-500' },
+  subtitle: { fontSize: FontSize.sm, fontFamily: 'Inter-400', marginTop: 2 },
+  value: { fontSize: FontSize.sm, fontFamily: 'Inter-400', maxWidth: 140 },
 });

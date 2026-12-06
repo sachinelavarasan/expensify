@@ -21,9 +21,8 @@ interface Props {
 // Themed stand-in for Alert.alert/Alert.alert(title, message, [...]) - no
 // native dialog ever matches the app's dark theme, so every confirmation (and
 // plain heads-up) goes through this one component via the useConfirm hook
-// instead. Deliberately given no `onClose` on the underlying ModalCard: with
-// no X button and no backdrop/back-button dismiss, the only way out is one of
-// the buttons below, same as a native Alert.
+// instead. Tapping outside (or Android back) counts as Cancel - or as OK for a
+// single-button heads-up. No X button: the buttons below are the explicit way out.
 export default function ConfirmModal({
   visible,
   title,
@@ -38,7 +37,7 @@ export default function ConfirmModal({
   const hasCancel = !!cancelText;
 
   return (
-    <ModalCard visible={visible} title={title} closeDisabled>
+    <ModalCard visible={visible} title={title} onDismiss={hasCancel ? onCancel : onConfirm}>
       {!!message && (
         <Text style={[styles.message, { color: colors.description }]}>{message}</Text>
       )}

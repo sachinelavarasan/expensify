@@ -74,7 +74,8 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
         try {
           await disableNotificationToken(expoPushToken);
         } catch (error) {
-          console.error('Failed to disable notification token on sign out:', error);
+          // Sign-out continues regardless; the server drops stale tokens itself.
+          console.warn('Failed to disable notification token on sign out:', error);
         }
       }
       clearTokens();

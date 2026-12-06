@@ -23,8 +23,6 @@ const visibleOption = [
   { id: '0', label: "Don't Show" },
 ];
 
-const TINT = '#10B981';
-
 const schema = z.object({
   currency: z.string(),
 });
@@ -130,10 +128,9 @@ const CurrencyModal = ({
   return (
     <>
       <SettingsRow
-        icon={<FontAwesome name="money" size={16} color={TINT} />}
-        iconBg={`${TINT}1A`}
+        icon={<FontAwesome name="money" size={16} color={colors.primary} />}
         title="Currency"
-        subtitle={currency || 'Set your preferred currency symbol'}
+        value={currency || 'Not set'}
         onPress={toggleModal}
         noCard={noCard}
         topDivider={topDivider}
