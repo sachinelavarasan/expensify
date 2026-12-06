@@ -32,6 +32,9 @@ export interface IExpUser {
   exp_us_default_grouping: string;
   exp_us_profile_url: string;
   exp_us_email_verified: boolean;
+  // false = signed up but hasn't finished/skipped first-run onboarding.
+  // Missing on older API deployments - treat that as onboarded.
+  exp_us_onboarded?: boolean;
   exp_us_created_at: string;
   exp_us_updated_at: string;
   reminder_status?: number;

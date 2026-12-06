@@ -10,6 +10,7 @@ import SafeAreaViewComponent from '@/components/SafeAreaView';
 import { useThemeContext } from '@/contexts/ThemedContext';
 import { skipReplayedInitialAction } from '@/utils/quickActions';
 import { useBankAccounts } from '@/hooks/useBankAccountOperation';
+import { useGetUserData } from '@/hooks/useUserStore';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { ONBOARDING_DISMISSED_KEY } from '@/utils/onboarding';
 
@@ -19,23 +20,28 @@ export default function TabLayout() {
   // layout only mounts once signed in, and the root layout must not navigate.
   useQuickActionRouting(skipReplayedInitialAction);
 
-  // First-run onboarding: a signed-in user with no accounts can't log anything
-  // (every transaction needs one), so send them through setup. Gated on a
-  // settled, successful fetch - never on the [] shown before data arrives, or
-  // while offline/errored - so existing users can't be bounced there.
+  // First-run onboarding. Signup creates a default "Main Account", so "has no
+  // accounts" alone never catches new users: the server's exp_us_onboarded
+  // flag does (false only for users who signed up after it existed; missing
+  // on older APIs, which counts as onboarded). A user with no accounts at all
+  // still goes through setup too, since every transaction needs one. Gated on
+  // settled, successful fetches - never on placeholder data, or while
+  // offline/errored - so existing users can't be bounced there.
   const router = useRouter();
   const { accounts, isSuccess, isFetching } = useBankAccounts();
+  const { user } = useGetUserData();
   const sentToOnboardingRef = useRef(false);
+  const accountsSettled = isSuccess && !isFetching;
+  const needsOnboarding =
+    user?.exp_us_onboarded === false || (accountsSettled && accounts.length === 0);
   useEffect(() => {
-    if (sentToOnboardingRef.current) return;
-    if (isSuccess && !isFetching && accounts.length === 0) {
-      sentToOnboardingRef.current = true;
-      // Respect "Skip for now" - never force anyone through setup.
-      AsyncStorage.getItem(ONBOARDING_DISMISSED_KEY).then((dismissed) => {
-        if (!dismissed) router.replace('/onboarding');
-      });
-    }
-  }, [isSuccess, isFetching, accounts.length, router]);
+    if (sentToOnboardingRef.current || !accountsSettled || !needsOnboarding) return;
+    sentToOnboardingRef.current = true;
+    // Respect "Skip for now" - never force anyone through setup.
+    AsyncStorage.getItem(ONBOARDING_DISMISSED_KEY).then((dismissed) => {
+      if (!dismissed) router.replace('/onboarding');
+    });
+  }, [accountsSettled, needsOnboarding, router]);
 
   // Inactive icons sit directly on the bottom bar background, so they use a theme
   // token; active icons render on a solid brand-colored pill (see BottomTabBar.tsx)

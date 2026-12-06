@@ -22,7 +22,12 @@ import Input from '@/components/Input';
 import CustomSwitch from '@/components/Switch';
 import { showToast } from '@/components/ToastMessage';
 import { useThemeContext } from '@/contexts/ThemedContext';
-import { useAddBankAccount } from '@/hooks/useBankAccountOperation';
+import {
+  useAddBankAccount,
+  useBankAccounts,
+  useUpdateBankAccount,
+} from '@/hooks/useBankAccountOperation';
+import { IExpUser } from '@/types';
 import { useUserSettingChanges } from '@/hooks/useSettings';
 import { queryKeys as userQueryKeys, useGetUserData } from '@/hooks/useUserStore';
 import { getApiErrorMessage } from '@/lib/apiClient';
@@ -46,10 +51,11 @@ const ACCOUNT_PRESETS: { label: string; icon: IconName }[] = [
 const BALANCE_PATTERN = /^(\d+)(\.\d{1,3})?$/;
 
 /**
- * First-run setup, shown by dashboard/_layout.tsx when a signed-in user has no
- * accounts: currency -> first account -> (optional) first transaction.
- * Nothing here is new backend surface - it reuses the existing currency
- * setting and add-account endpoints.
+ * First-run setup, shown by dashboard/_layout.tsx for a newly signed-up user
+ * (exp_us_onboarded === false) or one with no accounts:
+ * currency -> first account -> (optional) first transaction.
+ * Reuses the settings and account endpoints; the account step edits the
+ * default account signup created rather than adding another.
  */
 export default function Onboarding() {
   const { colors } = useThemeContext();
@@ -75,18 +81,38 @@ export default function Onboarding() {
   const [balance, setBalance] = useState('');
   const [accountError, setAccountError] = useState<string | null>(null);
   const [balanceError, setBalanceError] = useState<string | null>(null);
-  const { mutateAsync: addAccount, isPending: savingAccount } = useAddBankAccount();
+  const { mutateAsync: addAccount, isPending: addingAccount } = useAddBankAccount();
+  const { mutateAsync: updateAccount, isPending: updatingAccount } = useUpdateBankAccount();
+  const savingAccount = addingAccount || updatingAccount;
+  // Signup creates a default "Main Account". When that's the only account,
+  // this step sets it up instead of adding a second one next to it.
+  const { accounts } = useBankAccounts();
+  const defaultAccount = accounts.length === 1 ? accounts[0] : null;
+  const { mutate: saveOnboarded } = useUserSettingChanges();
+
+  // Finishing and skipping both end onboarding for good: the local flag makes
+  // it stick immediately (and offline), the cache update stops the dashboard
+  // gate from bouncing straight back here, and the server flag makes it stick
+  // across devices and reinstalls.
+  const markOnboarded = async () => {
+    await AsyncStorage.setItem(ONBOARDING_DISMISSED_KEY, '1');
+    queryClient.setQueryData<IExpUser>(userQueryKeys.currentuser, (prev) =>
+      prev ? { ...prev, exp_us_onboarded: true } : prev,
+    );
+    saveOnboarded({ exp_us_onboarded: true });
+  };
 
   useEffect(() => {
     AsyncStorage.getItem('currency').then((stored) => stored && setCurrency(stored));
   }, []);
 
   const skip = async () => {
-    await AsyncStorage.setItem(ONBOARDING_DISMISSED_KEY, '1');
+    await markOnboarded();
     router.replace('/dashboard');
   };
 
-  const finish = (addFirstTransaction: boolean) => {
+  const finish = async (addFirstTransaction: boolean) => {
+    await markOnboarded();
     router.replace('/dashboard');
     if (addFirstTransaction) {
       // Pushed on top of the dashboard so Back/Save land there.
@@ -140,12 +166,21 @@ export default function Onboarding() {
     if (nameError || amountError) return;
 
     try {
-      await addAccount({
-        exp_ba_name: name,
-        exp_ba_balance: balance || '0',
-        exp_ba_icon: accountIcon,
-        exp_ba_is_primary: true,
-      });
+      if (defaultAccount) {
+        await updateAccount({
+          exp_ba_id: defaultAccount.exp_ba_id,
+          exp_ba_name: name,
+          exp_ba_balance: balance || '0',
+          exp_ba_icon: accountIcon,
+        });
+      } else {
+        await addAccount({
+          exp_ba_name: name,
+          exp_ba_balance: balance || '0',
+          exp_ba_icon: accountIcon,
+          exp_ba_is_primary: true,
+        });
+      }
       setStep(2);
     } catch (err) {
       showToast({
@@ -345,7 +380,11 @@ export default function Onboarding() {
               <PrimaryButton label="Continue" loading={savingCurrency} onPress={saveCurrency} />
             )}
             {step === 1 && (
-              <PrimaryButton label="Create account" loading={savingAccount} onPress={saveAccount} />
+              <PrimaryButton
+                label={defaultAccount ? 'Save account' : 'Create account'}
+                loading={savingAccount}
+                onPress={saveAccount}
+              />
             )}
             {step < 2 && (
               <TouchableOpacity
