@@ -6,6 +6,7 @@ import SafeAreaViewComponent from '@/components/SafeAreaView';
 import { ThemedView } from '@/components/ThemedView';
 import ProfileHeader from '@/components/ProfileHeader';
 import Emptystate from '@/components/Emptystate';
+import LoadErrorState from '@/components/LoadErrorState';
 import OverlayLoader from '@/components/Overlay';
 import GoalCard from '@/components/GoalCard';
 import AddGoal from '@/components/AddGoal';
@@ -18,7 +19,7 @@ import { FontSize } from '@/utils/Typography';
 export default function Goals() {
   const { colors } = useThemeContext();
   const router = useRouter();
-  const { goals, loading, refetch } = useGoals();
+  const { goals, loading, error, refetch } = useGoals();
   const [refreshing, setRefreshing] = useState(false);
 
   const onRefresh = useCallback(() => {
@@ -69,10 +70,14 @@ export default function Goals() {
             ) : null
           }
           ListEmptyComponent={
-            <Emptystate
-              title="No savings goals yet"
-              description="Set a target like a trip or a new phone, then log money as you set it aside."
-            />
+            error ? (
+              <LoadErrorState what="your goals" onRetry={refetch} />
+            ) : (
+              <Emptystate
+                title="No savings goals yet"
+                description="Set a target like a trip or a new phone, then log money as you set it aside."
+              />
+            )
           }
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
           renderItem={({ item }) => (

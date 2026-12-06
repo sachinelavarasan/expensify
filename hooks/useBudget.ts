@@ -13,6 +13,7 @@ const useBudgetsForMonth = (initialDate?: Date) => {
 
   const {
     isLoading,
+    isError,
     data: budgets,
     refetch,
   } = useQuery({
@@ -58,6 +59,7 @@ const useBudgetsForMonth = (initialDate?: Date) => {
   return {
     budgets: budgets || [],
     loading: isLoading,
+    isError,
     currentMonth: format(currentMonth, 'MMMM yyyy'),
     currentDate: currentMonth,
     goToPreviousMonth,

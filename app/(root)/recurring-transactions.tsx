@@ -16,6 +16,7 @@ import SafeAreaViewComponent from '@/components/SafeAreaView';
 import { ThemedView } from '@/components/ThemedView';
 import ProfileHeader from '@/components/ProfileHeader';
 import Emptystate from '@/components/Emptystate';
+import LoadErrorState from '@/components/LoadErrorState';
 import OverlayLoader from '@/components/Overlay';
 import SwipeableRow from '@/components/Swippable';
 import RecurringTransactionCard from '@/components/RecurringTransactionCard';
@@ -35,7 +36,7 @@ import { FontSize } from '@/utils/Typography';
 export default function RecurringTransactions() {
   const { colors } = useThemeContext();
   const router = useRouter();
-  const { recurringTransactions, loading, refetch } = useRecurringTransactions();
+  const { recurringTransactions, loading, isError, refetch } = useRecurringTransactions();
   const { mutateAsync: deleteRecurringTransaction } = useDeleteRecurringTransaction();
   const { mutateAsync: updateRecurringTransaction } = useUpdateRecurringTransaction();
 
@@ -156,10 +157,14 @@ export default function RecurringTransactions() {
             refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
             ListHeaderComponent={
               recurring.length === 0 ? (
-                <Emptystate
-                  title="No recurring transactions yet"
-                  description="Add bills or income that repeat on a schedule to get reminded automatically."
-                />
+                isError ? (
+                  <LoadErrorState what="your recurring transactions" onRetry={refetch} />
+                ) : (
+                  <Emptystate
+                    title="No recurring transactions yet"
+                    description="Add bills or income that repeat on a schedule to get reminded automatically."
+                  />
+                )
               ) : (
                 <>
                   {(dueSoon.length > 0 || upcoming.length > 0) && (

@@ -51,6 +51,8 @@ export const LightColors = {
   categoryFallbackBg: '#151933',
   categoryFallbackIcon: '#E5E8F4',
   danger: '#CC1928',
+  // Month-switcher strip at the top of Home's summary card (sits on primary).
+  summaryStrip: '#1C2653',
 };
 
 export const DarkColors = {
@@ -99,6 +101,7 @@ export const DarkColors = {
   categoryFallbackBg: '#151933',
   categoryFallbackIcon: '#E5E8F4',
   danger: '#E5484D',
+  summaryStrip: '#2B3EA1',
 };
 
 export type ThemeColors = typeof LightColors;

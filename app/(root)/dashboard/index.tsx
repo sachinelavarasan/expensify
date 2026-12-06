@@ -16,6 +16,7 @@ import Animated, {
 import { useQueryClient } from '@tanstack/react-query';
 
 import Emptystate from '@/components/Emptystate';
+import LoadErrorState from '@/components/LoadErrorState';
 import { FlashList } from '@shopify/flash-list';
 import {
   TransactionDayHeader,
@@ -71,9 +72,11 @@ export default function Index() {
     transactions,
     formattedTitle,
     loading,
+    isError,
     goToPrevious,
     goToNext,
     refetch,
+    refetchManual,
     updateSearch,
     updateTransactionType,
     search,
@@ -617,10 +620,14 @@ export default function Index() {
         contentContainerStyle={{ paddingBottom: 250, flexGrow: 1 }}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
         ListEmptyComponent={
-          <Emptystate
-            title="No transactions yet"
-            description="Start by adding your income or expenses to see them here."
-          />
+          isError ? (
+            <LoadErrorState what="your transactions" onRetry={refetchManual} />
+          ) : (
+            <Emptystate
+              title="No transactions yet"
+              description="Start by adding your income or expenses to see them here."
+            />
+          )
         }
         renderItem={({ item, index }) =>
           item.type === 'header' ? (

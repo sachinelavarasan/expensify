@@ -16,6 +16,7 @@ export const useRecurringTransactions = () => {
   const {
     data: recurringTransactions,
     isLoading,
+    isError,
     refetch,
   } = useQuery({
     queryKey: queryKeys.recurringTransactions,
@@ -30,6 +31,7 @@ export const useRecurringTransactions = () => {
   return {
     recurringTransactions: recurringTransactions || [],
     loading: isLoading,
+    isError,
     refetch,
   };
 };

@@ -17,6 +17,7 @@ import { ThemedView } from '@/components/ThemedView';
 import ProfileHeader from '@/components/ProfileHeader';
 import TransactionCard from '@/components/TransactionCard';
 import Emptystate from '@/components/Emptystate';
+import LoadErrorState from '@/components/LoadErrorState';
 import OverlayLoader from '@/components/Overlay';
 import Spacer from '@/components/Spacer';
 import { showToast } from '@/components/ToastMessage';
@@ -47,14 +48,14 @@ function getDaysLeft(deletedAt?: string | null): number | null {
 
 function getDaysLeftTier(daysLeft: number, colors: ReturnType<typeof useThemeContext>['colors']) {
   if (daysLeft <= 3) return { bg: `${colors.expense}1A`, fg: colors.expense };
-  if (daysLeft <= 10) return { bg: '#F59E0B1A', fg: '#F59E0B' };
+  if (daysLeft <= 10) return { bg: `${colors.warningText}1A`, fg: colors.warningText };
   return { bg: colors.barBackground, fg: colors.lighterTitle };
 }
 
 export default function Trash() {
   const { confirm, confirmModal } = useConfirm();
   const { colors } = useThemeContext();
-  const { trashed, isLoading, refetch } = useGetTrashedTransactions();
+  const { trashed, isLoading, error, refetch } = useGetTrashedTransactions();
   const { mutateAsync: restoreTransaction } = useRestoreTransaction();
   const { mutateAsync: purgeTransaction } = usePurgeTransaction();
 
@@ -157,10 +158,14 @@ export default function Trash() {
             style={{ paddingHorizontal: 10 }}
             contentContainerStyle={{ paddingBottom: 50, paddingTop: 5 }}
             ListEmptyComponent={
-              <Emptystate
-                title="Trash is empty"
-                description="Deleted transactions will show up here for 30 days before they're permanently removed."
-              />
+              error ? (
+                <LoadErrorState what="trash" onRetry={refetch} />
+              ) : (
+                <Emptystate
+                  title="Trash is empty"
+                  description="Deleted transactions will show up here for 30 days before they're permanently removed."
+                />
+              )
             }
             ListFooterComponent={
               trashed.length > 0 ? (

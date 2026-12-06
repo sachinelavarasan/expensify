@@ -7,6 +7,7 @@ import SafeAreaViewComponent from '@/components/SafeAreaView';
 import { ThemedView } from '@/components/ThemedView';
 import ProfileHeader from '@/components/ProfileHeader';
 import Emptystate from '@/components/Emptystate';
+import LoadErrorState from '@/components/LoadErrorState';
 import OverlayLoader from '@/components/Overlay';
 import Checkbox from '@/components/Checkbox';
 import ImportSummaryCard from '@/components/ImportSummaryCard';
@@ -23,7 +24,7 @@ import { FontSize } from '@/utils/Typography';
 export default function ImportRecurringTransactions() {
   const { colors } = useThemeContext();
   const router = useRouter();
-  const { recurringTransactions, loading } = useRecurringTransactions();
+  const { recurringTransactions, loading, isError, refetch } = useRecurringTransactions();
   const { mutateAsync: importRecurringTransactions, isPending: isImporting } =
     useImportRecurringTransactions();
 
@@ -206,10 +207,14 @@ export default function ImportRecurringTransactions() {
             contentContainerStyle={{ paddingBottom: 50, paddingTop: 5, paddingHorizontal: 15 }}
             ListHeaderComponent={
               activeTransactions.length === 0 ? (
-                <Emptystate
-                  title="No recurring transactions to import"
-                  description="Active recurring transactions you add will show up here at the start of every month."
-                />
+                isError ? (
+                  <LoadErrorState what="your recurring transactions" onRetry={refetch} />
+                ) : (
+                  <Emptystate
+                    title="No recurring transactions to import"
+                    description="Active recurring transactions you add will show up here at the start of every month."
+                  />
+                )
               ) : (
                 <>
                   <ImportSummaryCard

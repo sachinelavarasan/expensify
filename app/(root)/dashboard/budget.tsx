@@ -31,6 +31,7 @@ import {
 import { IBudget } from '@/types';
 import { BudgetedCategoriesList } from '@/components/CollapsibleCategoryCard';
 import OverlayLoader from '@/components/Overlay';
+import LoadErrorState from '@/components/LoadErrorState';
 import { getApiErrorMessage } from '@/lib/apiClient';
 import { FontSize } from '@/utils/Typography';
 import { cardSurface } from '@/utils/cardSurface';
@@ -68,8 +69,19 @@ const Budget = () => {
   const [search, setSearch] = useState('');
   const [categoryFilter, setCategoryFilter] = useState<BudgetCategoryFilter>('all');
   const { colors } = useThemeContext();
-  const { budgets, currentMonth, loading, currentDate,  goToPreviousMonth, goToNextMonth, refetch } =
-    useBudgetsForMonth();
+  const {
+    budgets,
+    currentMonth,
+    loading,
+    isError,
+    currentDate,
+    goToPreviousMonth,
+    goToNextMonth,
+    refetch,
+    refetchManual,
+  } = useBudgetsForMonth();
+  // Only when there's nothing cached to show - otherwise keep the stale list.
+  const loadFailed = isError && budgets.length === 0;
   const { mutateAsync: addBudget, isPending: isLoading } = useAddBudget();
   const { mutateAsync: editBudget, isPending: isUpdating } = useUpdateBudget();
   const { mutateAsync: deleteBudget, isPending: isDeleting } = useDeleteBudget();
@@ -298,7 +310,11 @@ const Budget = () => {
                 onFilterChange={setCategoryFilter}
               />
 
-              {budgetedCategories.length > 0 ? (
+              {loadFailed ? (
+                <View style={{ paddingVertical: 40 }}>
+                  <LoadErrorState what="your budgets" onRetry={refetchManual} />
+                </View>
+              ) : budgetedCategories.length > 0 ? (
                 <View style={{ paddingBottom: 10 }}>
                   <View style={styles.sectionRow}>
                     <Text style={[styles.sectionLabel, { color: colors.description }]}>
@@ -360,7 +376,7 @@ const Budget = () => {
                 </View>
               )}
 
-              {filteredNonBudgeted.length > 0 && (
+              {!loadFailed && filteredNonBudgeted.length > 0 && (
                 <View onLayout={onUnbudgetedLayout}>
                   <View style={styles.sectionRow}>
                     <Text style={[styles.sectionLabel, { color: colors.description }]}>

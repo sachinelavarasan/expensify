@@ -1,6 +1,7 @@
 import BankCard from '@/components/AccountCard';
 import AddAccount from '@/components/AddAccount';
 import Emptystate from '@/components/Emptystate';
+import LoadErrorState from '@/components/LoadErrorState';
 import ModalCard from '@/components/ModalCard';
 import ProfileHeader from '@/components/ProfileHeader';
 import SafeAreaViewComponent from '@/components/SafeAreaView';
@@ -47,6 +48,7 @@ export default function AccountScreen() {
   const {
     groups,
     loading: transactionsLoading,
+    error: transactionsError,
     refetch: refetchTransactions,
     fetchNextPage,
     hasNextPage,
@@ -173,6 +175,11 @@ export default function AccountScreen() {
                   <View style={{ paddingVertical: 40 }}>
                     <ActivityIndicator color={colors.primary} />
                   </View>
+                ) : transactionsError ? (
+                  <LoadErrorState
+                    what="this account's transactions"
+                    onRetry={refetchTransactions}
+                  />
                 ) : (
                   <Emptystate
                     title="No transactions found"

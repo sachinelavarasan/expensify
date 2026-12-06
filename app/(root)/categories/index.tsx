@@ -15,6 +15,7 @@ import { ICategoryWithCount } from '@/types';
 import OverlayLoader from '@/components/Overlay';
 import Spacer from '@/components/Spacer';
 import Emptystate from '@/components/Emptystate';
+import LoadErrorState from '@/components/LoadErrorState';
 import SegmentedControl from '@/components/SegmentedControl';
 
 import { useThemeContext } from '@/contexts/ThemedContext';
@@ -150,7 +151,12 @@ function CategoryCard({
 
 export default function Category() {
   const { colors } = useThemeContext();
-  const { categories, loading } = useCategoryList();
+  const {
+    categories,
+    loading,
+    error: categoriesError,
+    refetch: refetchCategories,
+  } = useCategoryList();
   const router = useRouter();
   const { mutateAsync: reorderList, isPending: isLoading } = useReorderCategories();
   // const [refreshing, setRefreshing] = useState(false);
@@ -384,7 +390,9 @@ export default function Category() {
             ListFooterComponent={<Spacer height={100} />}
             ListEmptyComponent={
               !loading ? (
-                normalizedQuery && dataList.length > 0 ? (
+                categoriesError && categories.length === 0 ? (
+                  <LoadErrorState what="your categories" onRetry={refetchCategories} />
+                ) : normalizedQuery && dataList.length > 0 ? (
                   <Emptystate
                     title="No matches"
                     description={`No categories match "${searchQuery}".`}

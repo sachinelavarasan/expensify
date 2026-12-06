@@ -6,6 +6,7 @@ import SafeAreaViewComponent from '@/components/SafeAreaView';
 import { ThemedView } from '@/components/ThemedView';
 import ProfileHeader from '@/components/ProfileHeader';
 import Emptystate from '@/components/Emptystate';
+import LoadErrorState from '@/components/LoadErrorState';
 import OverlayLoader from '@/components/Overlay';
 import DebtCard from '@/components/DebtCard';
 import AddDebt from '@/components/AddDebt';
@@ -36,7 +37,7 @@ type FilterKey = 'all' | 'owed_to_me' | 'owed_by_me';
 export default function Debts() {
   const { colors } = useThemeContext();
   const router = useRouter();
-  const { debts, loading, refetch } = useDebts();
+  const { debts, loading, error, refetch } = useDebts();
   const [refreshing, setRefreshing] = useState(false);
   const [filter, setFilter] = useState<FilterKey>('all');
 
@@ -159,7 +160,9 @@ export default function Debts() {
           contentContainerStyle={{ paddingBottom: 50, paddingTop: 10, paddingHorizontal: 15 }}
           ItemSeparatorComponent={() => <Spacer height={10} />}
           ListEmptyComponent={
-            settledDebts.length > 0 ? (
+            error && debts.length === 0 ? (
+              <LoadErrorState what="your debts" onRetry={refetch} />
+            ) : settledDebts.length > 0 ? (
               <Emptystate title="All settled up" description="Nothing open here right now." />
             ) : (
               <Emptystate

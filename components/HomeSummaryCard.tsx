@@ -23,8 +23,6 @@ import MonthSwitcher from '@/components/MonthSwitch';
 
 type DateRangeType = 'daily' | 'weekly' | 'monthly';
 
-const DARK_STRIP_BG = '#2b3ea1';
-
 interface Props {
   income: number;
   expense: number;
@@ -60,7 +58,7 @@ export default function HomeSummaryCard({
   onSelectDate,
   switcherDisabled,
 }: Props) {
-  const { colors, theme } = useThemeContext();
+  const { colors } = useThemeContext();
 
   const periodLabel = useMemo(() => {
     const now = new Date();
@@ -119,7 +117,7 @@ export default function HomeSummaryCard({
       <View
         style={[
           styles.switcherStrip,
-          { backgroundColor: theme === 'dark' ? DARK_STRIP_BG : colors.secondary },
+          { backgroundColor: colors.summaryStrip },
         ]}
         pointerEvents={switcherDisabled ? 'none' : 'auto'}>
         <MonthSwitcher

@@ -16,6 +16,7 @@ import SafeAreaViewComponent from '@/components/SafeAreaView';
 import { ThemedView } from '@/components/ThemedView';
 import ProfileHeader from '@/components/ProfileHeader';
 import Emptystate from '@/components/Emptystate';
+import LoadErrorState from '@/components/LoadErrorState';
 import OverlayLoader from '@/components/Overlay';
 import SwipeableRow from '@/components/Swippable';
 import RecurringTransactionCard from '@/components/RecurringTransactionCard';
@@ -35,7 +36,7 @@ import { FontSize } from '@/utils/Typography';
 export default function PaymentReminders() {
   const { colors } = useThemeContext();
   const router = useRouter();
-  const { recurringTransactions, loading, refetch } = useRecurringTransactions();
+  const { recurringTransactions, loading, isError, refetch } = useRecurringTransactions();
   const { mutateAsync: deleteRecurringTransaction } = useDeleteRecurringTransaction();
   const { mutateAsync: updateRecurringTransaction } = useUpdateRecurringTransaction();
 
@@ -147,10 +148,14 @@ export default function PaymentReminders() {
             refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
             ListHeaderComponent={
               reminders.length === 0 ? (
-                <Emptystate
-                  title="No payment reminders yet"
-                  description="Add a reminder for bills you pay yourself, like EMIs, so you never miss a due date."
-                />
+                isError ? (
+                  <LoadErrorState what="your reminders" onRetry={refetch} />
+                ) : (
+                  <Emptystate
+                    title="No payment reminders yet"
+                    description="Add a reminder for bills you pay yourself, like EMIs, so you never miss a due date."
+                  />
+                )
               ) : (
                 <>
                   <View style={styles.countHeader}>

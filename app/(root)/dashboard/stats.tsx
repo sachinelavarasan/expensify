@@ -8,6 +8,7 @@ import MonthSwitcher from '@/components/MonthSwitch';
 import OverlayLoader from '@/components/Overlay';
 import IncomeExpenseTabs, { IncomeExpenseMode, IncomeExpenseSwitch } from '@/components/StatTab';
 import Emptystate from '@/components/Emptystate';
+import LoadErrorState from '@/components/LoadErrorState';
 import { useCallback, useEffect, useState } from 'react';
 import { useThemeContext } from '@/contexts/ThemedContext';
 import GroupingModal from '@/components/GroupingModal';
@@ -23,9 +24,11 @@ export default function Stat() {
     transactions,
     formattedTitle,
     loading,
+    isError,
     goToNext,
     goToPrevious,
     refetch,
+    refetchManual,
     dateRangeType,
     updateDateRangeType,
     currentDate,
@@ -140,15 +143,19 @@ export default function Stat() {
                 <IncomeExpenseTabs transactions={transactions} type={mode} />
               </View>
             ) : (
-              !loading && (
+              !loading &&
+              (isError ? (
+                <LoadErrorState what="your stats" onRetry={refetchManual} />
+              ) : (
                 <Emptystate
                   title="No transactions yet"
                   description="Add income or expenses for this period to see your stats here."
                 />
-              )
+              ))
             )}
 
-            {!loading && (
+            {/* Hidden on a failed load: it would compare against zero. */}
+            {!loading && !(isError && transactions.length === 0) && (
               <PeriodComparisonCard
                 key={mode}
                 transactions={transactions}

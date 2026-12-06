@@ -22,7 +22,7 @@ export function passwordScore(password: string) {
 export default function PasswordStrength({ password }: { password: string }) {
   const { colors } = useThemeContext();
   const score = passwordScore(password);
-  const tone = score <= 1 ? colors.expense : score === 2 ? '#F59E0B' : colors.income;
+  const tone = score <= 1 ? colors.expense : score === 2 ? colors.favorite : colors.income;
 
   return (
     <View
