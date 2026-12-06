@@ -25,6 +25,7 @@ const useTransactions = (
 
   const {
     isLoading,
+    isError,
     data: transactions,
     refetch,
   } = useQuery({
@@ -149,6 +150,7 @@ const useTransactions = (
   return {
     transactions: transactions || [],
     loading: isLoading,
+    isError,
     currentDate,
     search,
     transactionType,

@@ -5,6 +5,7 @@ import {
   BottomSheetModal,
   BottomSheetScrollView,
 } from '@gorhom/bottom-sheet';
+import type { BottomSheetBackdropProps } from '@gorhom/bottom-sheet';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { MaterialIcons } from '@expo/vector-icons';
 import { useThemeContext } from '@/contexts/ThemedContext';
@@ -42,16 +43,16 @@ export default function IconPickerSheet({
   showDivider,
   error,
 }: Props) {
-  const { colors } = useThemeContext();
+  const { colors, categoryColor } = useThemeContext();
   const insets = useSafeAreaInsets();
   const sheetRef = useRef<BottomSheetModal>(null);
 
   const open = useCallback(() => sheetRef.current?.present(), []);
   const close = useCallback(() => sheetRef.current?.dismiss(), []);
-  const previewIconColor = previewColor || colors.categoryFallbackIcon;
+  const previewIconColor = categoryColor(previewColor);
 
   const renderBackdrop = useCallback(
-    (props: any) => (
+    (props: BottomSheetBackdropProps) => (
       <BottomSheetBackdrop
         {...props}
         pressBehavior="close"
@@ -100,7 +101,7 @@ export default function IconPickerSheet({
                 {icons.map((iconName) => {
                   const active = iconName === value;
                   return (
-                    <Pressable
+                    <Pressable accessibilityRole="button" accessibilityLabel={`Icon ${iconName}`} accessibilityState={{ selected: active }}
                       key={iconName}
                       style={styles.cell}
                       onPress={() => {
@@ -113,7 +114,7 @@ export default function IconPickerSheet({
                           { backgroundColor: `${previewIconColor}2E` },
                           active && { borderWidth: 2, borderColor: colors.primary },
                         ]}>
-                        <MaterialIcons name={iconName as any} size={20} color={previewIconColor} />
+                        <MaterialIcons name={iconName as React.ComponentProps<typeof MaterialIcons>['name']} size={20} color={previewIconColor} />
                         {active && (
                           <View
                             style={[
@@ -140,7 +141,7 @@ const styles = StyleSheet.create({
   rowAvatar: {
     width: 22,
     height: 22,
-    borderRadius: 7,
+    borderRadius: 8,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -182,7 +183,7 @@ const styles = StyleSheet.create({
   cellAvatar: {
     width: AVATAR_SIZE,
     height: AVATAR_SIZE,
-    borderRadius: 12,
+    borderRadius: 14,
     alignItems: 'center',
     justifyContent: 'center',
   },

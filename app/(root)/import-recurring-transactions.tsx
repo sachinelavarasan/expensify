@@ -7,6 +7,7 @@ import SafeAreaViewComponent from '@/components/SafeAreaView';
 import { ThemedView } from '@/components/ThemedView';
 import ProfileHeader from '@/components/ProfileHeader';
 import Emptystate from '@/components/Emptystate';
+import LoadErrorState from '@/components/LoadErrorState';
 import OverlayLoader from '@/components/Overlay';
 import Checkbox from '@/components/Checkbox';
 import ImportSummaryCard from '@/components/ImportSummaryCard';
@@ -21,9 +22,9 @@ import { Spacing } from '@/utils/Spacing';
 import { FontSize } from '@/utils/Typography';
 
 export default function ImportRecurringTransactions() {
-  const { colors } = useThemeContext();
+  const { colors, categoryColor } = useThemeContext();
   const router = useRouter();
-  const { recurringTransactions, loading } = useRecurringTransactions();
+  const { recurringTransactions, loading, isError, refetch } = useRecurringTransactions();
   const { mutateAsync: importRecurringTransactions, isPending: isImporting } =
     useImportRecurringTransactions();
 
@@ -114,7 +115,7 @@ export default function ImportRecurringTransactions() {
     const frequencyLabel =
       recurringFrequencyType.find((freq) => freq.id === item.exp_rt_frequency)?.label ||
       item.exp_rt_frequency;
-    const iconColor = item.exp_tc_icon_bg_color || colors.categoryFallbackIcon;
+    const iconColor = categoryColor(item.exp_tc_icon_bg_color);
 
     return (
       <TouchableOpacity
@@ -126,12 +127,16 @@ export default function ImportRecurringTransactions() {
           { backgroundColor: colors.cardBg, borderColor: isSelected ? colors.primary : colors.borderColor },
           !isSelected && styles.rowUnselected,
         ]}>
-        <Checkbox checked={isSelected} onPress={() => toggleSelected(item.exp_rt_id)} />
+        <Checkbox
+          accessibilityLabel={`Select ${item.exp_rt_title}`}
+          checked={isSelected}
+          onPress={() => toggleSelected(item.exp_rt_id)}
+        />
         <View
           style={{
             backgroundColor: `${iconColor}2E`,
             padding: 8,
-            borderRadius: 10,
+            borderRadius: 8,
           }}>
           <MaterialIcons
             name={item.exp_tc_icon as React.ComponentProps<typeof MaterialIcons>['name']}
@@ -198,14 +203,18 @@ export default function ImportRecurringTransactions() {
             showsVerticalScrollIndicator={false}
             data={[1]}
             keyExtractor={() => 'page-wrapper'}
-            renderItem={null as any}
+            renderItem={() => null}
             contentContainerStyle={{ paddingBottom: 50, paddingTop: 5, paddingHorizontal: 15 }}
             ListHeaderComponent={
               activeTransactions.length === 0 ? (
-                <Emptystate
-                  title="No recurring transactions to import"
-                  description="Active recurring transactions you add will show up here at the start of every month."
-                />
+                isError ? (
+                  <LoadErrorState what="your recurring transactions" onRetry={refetch} />
+                ) : (
+                  <Emptystate
+                    title="No recurring transactions to import"
+                    description="Active recurring transactions you add will show up here at the start of every month."
+                  />
+                )
               ) : (
                 <>
                   <ImportSummaryCard
@@ -258,22 +267,22 @@ const styles = StyleSheet.create({
   },
   groupLabel: {
     fontSize: FontSize.sm,
-    fontFamily: 'Inter-700',
+    fontFamily: 'Inter-600',
     textTransform: 'uppercase',
     letterSpacing: 0.4,
   },
   countPill: {
-    borderRadius: 20,
+    borderRadius: 24,
     paddingHorizontal: 8,
     paddingVertical: 1,
   },
   countText: {
     fontSize: 10,
-    fontFamily: 'Inter-700',
+    fontFamily: 'Inter-600',
   },
   groupToggle: {
     fontSize: 12,
-    fontFamily: 'Inter-700',
+    fontFamily: 'Inter-600',
   },
   row: {
     flexDirection: 'row',
@@ -296,7 +305,7 @@ const styles = StyleSheet.create({
   },
   amount: {
     fontSize: 14,
-    fontFamily: 'Inter-700',
+    fontFamily: 'Inter-600',
   },
   footer: {
     elevation: 10,

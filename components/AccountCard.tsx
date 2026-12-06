@@ -5,6 +5,7 @@ import { formatToCurrency } from '@/utils/formatter';
 import { useThemeContext } from '@/contexts/ThemedContext';
 import { FontSize } from '@/utils/Typography';
 import useCountUp from '@/hooks/useCountUp';
+import { cardSurface } from '@/utils/cardSurface';
 
 type BankCardProps = {
   bankName: string;
@@ -75,7 +76,7 @@ const BankCard = ({
         disabled={!onPress}
         style={[
           styles.ratioCard,
-          { backgroundColor: colors.cardBg, borderColor: colors.borderColor },
+          cardSurface(colors),
           otherStyle,
         ]}>
         <View style={styles.idRow}>
@@ -104,7 +105,7 @@ const BankCard = ({
             <View style={styles.labelRow}>
               <Text style={[styles.label, { color: colors.lighterTitle }]}>Balance</Text>
               {!isBaseBalanceVisible && (
-                <TouchableOpacity onPress={() => setPeeked((prev) => !prev)} hitSlop={8}>
+                <TouchableOpacity accessibilityRole="button" accessibilityLabel={isBalanceVisible ? "Hide balance" : "Show balance"} onPress={() => setPeeked((prev) => !prev)} hitSlop={16}>
                   <Feather
                     name={isBalanceVisible ? 'eye' : 'eye-off'}
                     size={12}
@@ -180,7 +181,7 @@ const BankCard = ({
       disabled={!onPress}
       style={[
         styles.card,
-        { backgroundColor: colors.cardBg, borderColor: colors.borderColor },
+        cardSurface(colors),
         otherStyle,
       ]}>
       <View style={styles.topRow}>
@@ -210,7 +211,7 @@ const BankCard = ({
           <View style={styles.labelRow}>
             <Text style={[styles.label, { color: colors.lighterTitle }]}>Balance</Text>
             {!isBaseBalanceVisible && (
-              <TouchableOpacity onPress={() => setPeeked((prev) => !prev)} hitSlop={8}>
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel={isBalanceVisible ? "Hide balance" : "Show balance"} onPress={() => setPeeked((prev) => !prev)} hitSlop={16}>
                 <Feather
                   name={isBalanceVisible ? 'eye' : 'eye-off'}
                   size={12}
@@ -274,13 +275,13 @@ export default BankCard;
 const styles = StyleSheet.create({
   card: {
     width: 350,
-    borderRadius: 20,
+    borderRadius: 24,
     borderWidth: 1,
     padding: 18,
   },
   ratioCard: {
     width: 350,
-    borderRadius: 20,
+    borderRadius: 24,
     borderWidth: 1,
     padding: 18,
   },
@@ -318,11 +319,11 @@ const styles = StyleSheet.create({
     gap: 3,
     paddingHorizontal: 6,
     paddingVertical: 2,
-    borderRadius: 20,
+    borderRadius: 24,
   },
   primaryBadgeText: {
     fontSize: 10,
-    fontFamily: 'Inter-600',
+    fontFamily: 'Inter-500',
   },
   right: {
     alignItems: 'flex-end',
@@ -335,24 +336,24 @@ const styles = StyleSheet.create({
   dot: {
     width: 32,
     height: 32,
-    borderRadius: 10,
+    borderRadius: 8,
     alignItems: 'center',
     justifyContent: 'center',
   },
   label: {
     fontSize: FontSize.xs,
-    fontFamily: 'Inter-600',
+    fontFamily: 'Inter-500',
     textTransform: 'uppercase',
     letterSpacing: 0.3,
   },
   value: {
     fontSize: FontSize.base,
-    fontFamily: 'Inter-700',
+    fontFamily: 'Inter-600',
     marginTop: 2,
   },
   balance: {
     fontSize: FontSize.xl,
-    fontFamily: 'Inter-700',
+    fontFamily: 'Inter-600',
     marginTop: 2,
   },
   activityRow: {
@@ -365,7 +366,7 @@ const styles = StyleSheet.create({
   ratioTrack: {
     flexDirection: 'row',
     height: 8,
-    borderRadius: 4,
+    borderRadius: 8,
     overflow: 'hidden',
     marginBottom: 8,
   },
@@ -399,7 +400,7 @@ const styles = StyleSheet.create({
   },
   ratioValue: {
     fontSize: FontSize.base,
-    fontFamily: 'Inter-700',
+    fontFamily: 'Inter-600',
   },
   stat: {
     flexDirection: 'row',
@@ -409,20 +410,20 @@ const styles = StyleSheet.create({
   statDot: {
     width: 22,
     height: 22,
-    borderRadius: 6,
+    borderRadius: 8,
     alignItems: 'center',
     justifyContent: 'center',
   },
   statLabel: {
     fontSize: FontSize.xs,
-    fontFamily: 'Inter-600',
+    fontFamily: 'Inter-500',
     textTransform: 'uppercase',
     letterSpacing: 0.3,
     opacity: 0.8,
   },
   statValue: {
     fontSize: FontSize.sm,
-    fontFamily: 'Inter-700',
+    fontFamily: 'Inter-600',
     marginTop: 1,
   },
   footer: {

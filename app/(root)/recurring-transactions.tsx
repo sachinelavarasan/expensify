@@ -16,6 +16,7 @@ import SafeAreaViewComponent from '@/components/SafeAreaView';
 import { ThemedView } from '@/components/ThemedView';
 import ProfileHeader from '@/components/ProfileHeader';
 import Emptystate from '@/components/Emptystate';
+import LoadErrorState from '@/components/LoadErrorState';
 import OverlayLoader from '@/components/Overlay';
 import SwipeableRow from '@/components/Swippable';
 import RecurringTransactionCard from '@/components/RecurringTransactionCard';
@@ -35,7 +36,7 @@ import { FontSize } from '@/utils/Typography';
 export default function RecurringTransactions() {
   const { colors } = useThemeContext();
   const router = useRouter();
-  const { recurringTransactions, loading, refetch } = useRecurringTransactions();
+  const { recurringTransactions, loading, isError, refetch } = useRecurringTransactions();
   const { mutateAsync: deleteRecurringTransaction } = useDeleteRecurringTransaction();
   const { mutateAsync: updateRecurringTransaction } = useUpdateRecurringTransaction();
 
@@ -133,12 +134,12 @@ export default function RecurringTransactions() {
           {loading && <OverlayLoader />}
           <ProfileHeader title="Recurring Transactions">
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel="Import recurring transactions"
                 style={[styles.actionButton, { backgroundColor: `${colors.primary}1A` }]}
                 onPress={() => router.push('/import-recurring-transactions')}>
                 <MaterialIcons name="swap-vert" size={18} color={colors.primary} />
               </TouchableOpacity>
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel="Add recurring transaction"
                 style={[styles.actionButton, { backgroundColor: `${colors.primary}1A` }]}
                 onPress={() => router.push('/planned-reminder?kind=recurring')}>
                 <MaterialIcons name="add" size={20} color={colors.primary} />
@@ -151,15 +152,19 @@ export default function RecurringTransactions() {
             showsVerticalScrollIndicator={false}
             data={[1]}
             keyExtractor={() => 'page-wrapper'}
-            renderItem={null as any}
+            renderItem={() => null}
             contentContainerStyle={{ paddingBottom: 50, paddingTop: 5, paddingHorizontal: 15 }}
             refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
             ListHeaderComponent={
               recurring.length === 0 ? (
-                <Emptystate
-                  title="No recurring transactions yet"
-                  description="Add bills or income that repeat on a schedule to get reminded automatically."
-                />
+                isError ? (
+                  <LoadErrorState what="your recurring transactions" onRetry={refetch} />
+                ) : (
+                  <Emptystate
+                    title="No recurring transactions yet"
+                    description="Add bills or income that repeat on a schedule to get reminded automatically."
+                  />
+                )
               ) : (
                 <>
                   {(dueSoon.length > 0 || upcoming.length > 0) && (
@@ -192,23 +197,23 @@ const styles = StyleSheet.create({
   },
   sectionLabel: {
     fontSize: FontSize.sm,
-    fontFamily: 'Inter-700',
+    fontFamily: 'Inter-600',
     textTransform: 'uppercase',
     letterSpacing: 0.4,
   },
   countPill: {
-    borderRadius: 20,
+    borderRadius: 24,
     paddingHorizontal: 8,
     paddingVertical: 1,
   },
   countText: {
     fontSize: 10,
-    fontFamily: 'Inter-700',
+    fontFamily: 'Inter-600',
   },
   actionButton: {
     width: 34,
     height: 34,
-    borderRadius: 17,
+    borderRadius: 24,
     alignItems: 'center',
     justifyContent: 'center',
   },

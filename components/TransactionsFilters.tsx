@@ -152,7 +152,7 @@ const TransactionFilters = ({
   return (
     <>
       <View style={styles.triggerWrap}>
-        <TouchableOpacity
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Filters"
           onPress={openModal}
           style={[styles.trigger, { backgroundColor: colors.barBackground }]}>
           <Ionicons name="filter" size={16} color={colors.primary} />
@@ -182,7 +182,7 @@ const TransactionFilters = ({
         }>
         <SearchBar
           searchPhrase={draft.search}
-          onChange={(e: any) => {
+          onChange={(e: string) => {
             setDraft((prev) => ({ ...prev, search: e }));
           }}
         />
@@ -238,7 +238,7 @@ const TransactionFilters = ({
               );
             })}
             {datePreset !== 'none' && (
-              <TouchableOpacity onPress={clearDateRange} style={styles.dateChip}>
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel="Clear date range" onPress={clearDateRange} style={styles.dateChip}>
                 <MaterialIcons name="close" size={14} color={colors.expense} />
               </TouchableOpacity>
             )}
@@ -341,7 +341,7 @@ const styles = StyleSheet.create({
     right: -2,
     width: 10,
     height: 10,
-    borderRadius: 5,
+    borderRadius: 8,
     borderWidth: 1.5,
   },
   button: {

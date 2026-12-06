@@ -1,16 +1,58 @@
 import { Itransaction } from '@/types';
 import { formatToCurrency } from '@/utils/formatter';
-import React, { useEffect, useState } from 'react';
-import { View, Text, StyleSheet, FlatList } from 'react-native';
-import Animated, { useSharedValue, useAnimatedStyle, withTiming } from 'react-native-reanimated';
-import { PieChart, pieDataItem } from 'react-native-gifted-charts';
+import React, { useMemo } from 'react';
+import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 
 import { useThemeContext } from '@/contexts/ThemedContext';
-import SegmentedControl from './SegmentedControl';
 import { FontSize } from '@/utils/Typography';
-import { Spacing } from '@/utils/Spacing';
+import { cardSurface } from '@/utils/cardSurface';
 
-interface progressBar {
+export type IncomeExpenseMode = 'expense' | 'income';
+
+const MODE_OPTIONS: { id: IncomeExpenseMode; label: string }[] = [
+  { id: 'expense', label: 'Expense' },
+  { id: 'income', label: 'Income' },
+];
+
+/** Compact Expense | Income switch for the Stats header (36px segments in a 44px track). */
+export function IncomeExpenseSwitch({
+  value,
+  onChange,
+}: {
+  value: IncomeExpenseMode;
+  onChange: (mode: IncomeExpenseMode) => void;
+}) {
+  const { colors } = useThemeContext();
+
+  return (
+    <View
+      style={[styles.switchTrack, { backgroundColor: colors.barBackground }]}
+      accessibilityLabel="Show">
+      {MODE_OPTIONS.map((option) => {
+        const selected = option.id === value;
+        return (
+          <TouchableOpacity
+            key={option.id}
+            activeOpacity={0.75}
+            onPress={() => onChange(option.id)}
+            accessibilityRole="button"
+            accessibilityState={{ selected }}
+            style={[styles.switchSegment, selected && { backgroundColor: colors.cardBg }]}>
+            <Text
+              style={[
+                styles.switchLabel,
+                { color: selected ? colors.title : colors.description },
+              ]}>
+              {option.label}
+            </Text>
+          </TouchableOpacity>
+        );
+      })}
+    </View>
+  );
+}
+
+interface CategoryMetric {
   category: string;
   color: string;
   totalAmount: number;
@@ -18,284 +60,168 @@ interface progressBar {
   percentage: number;
 }
 
-function CategoryDonut({
-  data,
-  total,
-  emptyLabel,
+function formatShare(percentage: number) {
+  if (percentage > 0 && percentage < 0.5) return '<1%';
+  return `${Math.round(percentage)}%`;
+}
+
+/**
+ * Category breakdown for one side (income or expense) of the given
+ * transactions: one card, a row per category with its share and total,
+ * largest first.
+ */
+export default function IncomeExpenseTabs({
+  transactions,
+  type,
 }: {
-  data: progressBar[];
-  total: number;
-  emptyLabel: string;
+  transactions: Itransaction[];
+  type: IncomeExpenseMode;
 }) {
   const { colors } = useThemeContext();
 
-  if (!data || data.length === 0) {
-    return <Text style={[styles.subText, { color: colors.description }]}>{emptyLabel}</Text>;
-  }
+  const data = useMemo<CategoryMetric[]>(() => {
+    const typeId = type === 'income' ? 2 : 1;
+    const ofType = transactions.filter((tx) => tx.exp_tt_id === typeId);
+    const total = ofType.reduce((sum, tx) => sum + Number(tx.exp_ts_amount), 0);
 
-  const pieData: pieDataItem[] = data.map((cat) => ({
-    value: cat.totalAmount,
-    color: cat.color || colors.categoryFallbackIcon,
-  }));
-
-  return (
-    <View
-      style={[
-        styles.donutSection,
-        { backgroundColor: colors.cardBg, borderColor: colors.borderColor },
-      ]}>
-      <View style={styles.donutWrap}>
-        <PieChart
-          data={pieData}
-          radius={72}
-          donut
-          isAnimated
-          animationDuration={500}
-          innerCircleColor={colors.cardBg}
-          innerRadius={50}
-          centerLabelComponent={() => (
-            <View style={{ alignItems: 'center' }}>
-              <Text style={[styles.centerLabel, { color: colors.description }]}>Total</Text>
-              <Text style={[styles.centerValue, { color: colors.title }]} numberOfLines={1}>
-                {formatToCurrency(total)}
-              </Text>
-            </View>
-          )}
-        />
-      </View>
-
-      <View style={styles.donutLegend}>
-        {data.map((cat, i) => (
-          <View key={i} style={styles.donutLegendItem}>
-            <View style={[styles.colorBox, { backgroundColor: cat.color }]} />
-            <Text style={[styles.legendText, { color: colors.description }]}>
-              <Text style={{ fontFamily: 'Inter-600', color: colors.title }}>{cat.category}</Text>{' '}
-              {cat.percentage}%
-            </Text>
-          </View>
-        ))}
-      </View>
-    </View>
-  );
-}
-
-function ProgressBar({ percentage, color }: { percentage: number; color: string }) {
-  const progress = useSharedValue(0);
-  const { colors } = useThemeContext();
-
-  useEffect(() => {
-    progress.value = withTiming(percentage, { duration: 800 });
-  }, [percentage, progress]);
-
-  const animatedStyle = useAnimatedStyle(() => ({
-    width: `${progress.value}%`,
-  }));
-
-  return (
-    <View
-      style={{
-        height: 6,
-        backgroundColor: colors.barBackground,
-        borderRadius: 4,
-        overflow: 'hidden',
-        marginTop: 6,
-        width: 50,
-      }}>
-      <Animated.View
-        style={[
-          {
-            height: '100%',
-            backgroundColor: color || colors.primary,
-            borderRadius: 4,
-          },
-          animatedStyle,
-        ]}
-      />
-    </View>
-  );
-}
-
-export default function IncomeExpenseTabs({ transactions }: { transactions: Itransaction[] }) {
-  const { colors } = useThemeContext();
-  const [activeTab, setActiveTab] = useState<'income' | 'expense'>('income');
-
-  const incomeTransactions = transactions.filter((tx) => tx.exp_tt_id === 2);
-
-  const expenseTransactions = transactions.filter((tx) => tx.exp_tt_id === 1);
-
-  const groupByCategory = (transactions: Itransaction[]) => {
-    return transactions.reduce((acc: { [key: string]: Itransaction[] }, tx) => {
-      if (acc[tx.exp_ts_category]) {
-        acc[tx.exp_ts_category].push(tx);
-      } else {
-        acc[tx.exp_ts_category] = [tx];
-      }
+    const byCategory = ofType.reduce((acc: { [key: string]: Itransaction[] }, tx) => {
+      (acc[tx.exp_ts_category] ??= []).push(tx);
       return acc;
     }, {});
-  };
 
-  const incomeByCategory = groupByCategory(incomeTransactions);
-  const expenseByCategory = groupByCategory(expenseTransactions);
-
-  const calculateCategoryMetrics = (
-    categoryData: { [key: string]: Itransaction[] },
-    totalAmount: number,
-  ) => {
-    return Object.entries(categoryData).map(([category, transactions]) => {
-      const totalCategoryAmount = transactions.reduce((sum, tx) => {
-        return sum + Number(tx.exp_ts_amount);
-      }, 0);
-
-      const percentage =
-        totalAmount > 0 ? ((totalCategoryAmount / totalAmount) * 100).toFixed(2) : '0.00';
-
-      return {
-        category,
-        color: transactions[0]?.exp_tc_icon_bg_color,
-        totalAmount: totalCategoryAmount,
-        transactionCount: transactions.length,
-        percentage: parseFloat(percentage),
-      };
-    });
-  };
-
-  const totalIncome = incomeTransactions.reduce((sum, tx) => sum + Number(tx.exp_ts_amount), 0);
-  const totalExpense = expenseTransactions.reduce((sum, tx) => sum + Number(tx.exp_ts_amount), 0);
-
-  const incomeMetrics = calculateCategoryMetrics(incomeByCategory, totalIncome);
-  const expenseMetrics = calculateCategoryMetrics(expenseByCategory, totalExpense);
-
-  const data = activeTab === 'income' ? incomeMetrics : expenseMetrics;
+    return Object.entries(byCategory)
+      .map(([category, txs]) => {
+        const amount = txs.reduce((sum, tx) => sum + Number(tx.exp_ts_amount), 0);
+        return {
+          category,
+          color: txs[0]?.exp_tc_icon_bg_color,
+          totalAmount: amount,
+          transactionCount: txs.length,
+          percentage: total > 0 ? (amount / total) * 100 : 0,
+        };
+      })
+      .sort((a, b) => b.totalAmount - a.totalAmount);
+  }, [transactions, type]);
 
   return (
-    <View
-      style={[
-        styles.container,
-        { backgroundColor: colors.cardBg, borderColor: colors.borderColor },
-      ]}>
-      <View style={{ marginBottom: Spacing.lg }}>
-        <SegmentedControl
-          options={[
-            { id: 'income', label: 'Income', count: incomeTransactions.length },
-            { id: 'expense', label: 'Expense', count: expenseTransactions.length },
-          ]}
-          value={activeTab}
-          onChange={(id) => setActiveTab(id as 'income' | 'expense')}
-        />
-      </View>
-
-      <CategoryDonut
-        data={data}
-        total={activeTab === 'income' ? totalIncome : totalExpense}
-        emptyLabel={`No ${activeTab} transaction added yet`}
-      />
-
-      <FlatList
-        data={data}
-        keyExtractor={(item) => item.category}
-        ItemSeparatorComponent={() => <View style={{ height: 8 }} />}
-        renderItem={({ item }) => (
+    <View style={[styles.container, cardSurface(colors)]}>
+      {data.length === 0 ? (
+        <Text style={[styles.emptyText, { color: colors.description }]}>
+          No {type} transactions this period
+        </Text>
+      ) : (
+        data.map((item, index) => (
           <View
-            style={[
-              styles.card,
-              { backgroundColor: colors.cardBg, borderColor: colors.borderColor },
-            ]}>
-            <View style={[styles.dot, { backgroundColor: item.color || colors.categoryFallbackIcon }]} />
-            <View style={styles.left}>
-              <Text style={[styles.name, { color: colors.title }]}>{item.category}</Text>
-              <Text style={[styles.subText, { color: colors.description }]}>
-                {formatToCurrency(item.totalAmount)} {'\u00b7'} {item.transactionCount}{' '}
-                {item.transactionCount === 1 ? 'txn' : 'txns'}
+            key={item.category}
+            style={styles.row}
+            accessible
+            accessibilityLabel={`${item.category}: ${formatToCurrency(item.totalAmount)}, ${formatShare(item.percentage)} of ${type}, ${item.transactionCount} ${item.transactionCount === 1 ? 'transaction' : 'transactions'}`}>
+            <View
+              style={[styles.dot, { backgroundColor: item.color || colors.categoryFallbackIcon }]}
+            />
+            <View style={styles.nameCol}>
+              <Text style={[styles.name, { color: colors.title }]} numberOfLines={1}>
+                {item.category}
+              </Text>
+              <Text style={[styles.count, { color: colors.lighterTitle }]} numberOfLines={1}>
+                {item.transactionCount} {item.transactionCount === 1 ? 'transaction' : 'transactions'}
               </Text>
             </View>
-
-            <View style={{ alignItems: 'flex-end' }}>
-              <Text style={[styles.amount, { color: colors.title }]}>{item.percentage}%</Text>
-              <ProgressBar percentage={item.percentage} color={item.color} />
-            </View>
+            <Text style={[styles.share, { color: colors.description }]} numberOfLines={1}>
+              {formatShare(item.percentage)}
+            </Text>
+            <Text
+              style={[styles.amount, { color: colors.title }]}
+              numberOfLines={1}
+              adjustsFontSizeToFit>
+              {formatToCurrency(item.totalAmount)}
+            </Text>
+            {index < data.length - 1 && (
+              <View style={[styles.divider, { backgroundColor: colors.borderColor }]} />
+            )}
           </View>
-        )}
-      />
+        ))
+      )}
     </View>
   );
 }
 
+const ROW_PADDING_H = 16;
+const DOT_SIZE = 10;
+const ROW_GAP = 10;
+
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    padding: Spacing.md,
-    borderRadius: 8,
-    borderWidth: 1,
-    marginVertical: Spacing.lg,
-  },
-  card: {
-    padding: 12,
-    borderWidth: 1,
-    borderRadius: 14,
+  switchTrack: {
     flexDirection: 'row',
+    padding: 4,
+    borderRadius: 22,
+    height: 44,
+  },
+  switchSegment: {
+    height: 36,
+    paddingHorizontal: 14,
+    borderRadius: 18,
     alignItems: 'center',
-    gap: 10,
+    justifyContent: 'center',
   },
-  dot: {
-    width: 10,
-    height: 10,
-    borderRadius: 5,
-    flexShrink: 0,
-  },
-  amount: {
-    fontSize: FontSize.md,
-    fontFamily: 'Inter-700',
-  },
-  left: {
-    flex: 1,
-  },
-  name: {
-    fontSize: FontSize.base,
-    fontFamily: 'Inter-700',
-  },
-  subText: {
-    fontSize: FontSize.sm,
-    fontFamily: 'Inter-500',
-    marginTop: 2,
-  },
-  donutSection: {
-    padding: Spacing.md,
-    borderWidth: 1,
-    borderRadius: 6,
-    marginBottom: 10,
-    alignItems: 'center',
-  },
-  donutWrap: {
-    marginBottom: Spacing.md,
-  },
-  centerLabel: {
-    fontSize: 10,
-    fontFamily: 'Inter-500',
-  },
-  centerValue: {
+  switchLabel: {
     fontSize: FontSize.sm,
     fontFamily: 'Inter-600',
-    marginTop: 1,
   },
-  donutLegend: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    justifyContent: 'center',
-    gap: 10,
+  container: {
+    borderRadius: 24,
+    overflow: 'hidden',
   },
-  donutLegendItem: {
+  row: {
     flexDirection: 'row',
     alignItems: 'center',
+    gap: ROW_GAP,
+    paddingVertical: 12,
+    paddingHorizontal: ROW_PADDING_H,
   },
-  colorBox: {
-    width: 10,
-    height: 10,
-    marginRight: 6,
-    borderRadius: 3,
+  dot: {
+    width: DOT_SIZE,
+    height: DOT_SIZE,
+    borderRadius: DOT_SIZE / 2,
+    flexShrink: 0,
   },
-  legendText: {
+  nameCol: {
+    flex: 1,
+    minWidth: 0,
+  },
+  name: {
+    fontSize: 13,
+    fontFamily: 'Inter-500',
+  },
+  count: {
+    fontSize: 11,
+    fontFamily: 'Inter-400',
+    marginTop: 1,
+  },
+  share: {
+    width: 40,
+    textAlign: 'right',
     fontSize: FontSize.sm,
     fontFamily: 'Inter-400',
-    // color applied inline via colors.description at usage site
+  },
+  amount: {
+    width: 92,
+    textAlign: 'right',
+    fontSize: 13,
+    fontFamily: 'Inter-600',
+  },
+  divider: {
+    position: 'absolute',
+    left: ROW_PADDING_H + DOT_SIZE + ROW_GAP,
+    right: ROW_PADDING_H,
+    bottom: 0,
+    height: StyleSheet.hairlineWidth,
+  },
+  emptyText: {
+    paddingVertical: 20,
+    paddingHorizontal: ROW_PADDING_H,
+    textAlign: 'center',
+    fontSize: FontSize.sm,
+    fontFamily: 'Inter-500',
   },
 });

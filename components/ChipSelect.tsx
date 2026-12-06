@@ -47,6 +47,9 @@ export default function ChipSelect({
             <TouchableOpacity
               key={option.id}
               onPress={() => onChange(option.id)}
+              accessibilityRole={multiple ? 'checkbox' : 'radio'}
+              accessibilityState={multiple ? { checked: active } : { selected: active }}
+              accessibilityLabel={option.label}
               style={[
                 isTile ? styles.tile : styles.chip,
                 {
@@ -102,7 +105,7 @@ const styles = StyleSheet.create({
     gap: 8,
     width: '47%',
     borderWidth: 1.5,
-    borderRadius: 12,
+    borderRadius: 14,
     paddingVertical: 10,
     paddingHorizontal: 12,
   },
@@ -121,12 +124,12 @@ const styles = StyleSheet.create({
   },
   chip: {
     borderWidth: 1,
-    borderRadius: 20,
+    borderRadius: 24,
     paddingVertical: 8,
     paddingHorizontal: 14,
   },
   optionLabel: {
     fontSize: 13,
-    fontFamily: 'Inter-600',
+    fontFamily: 'Inter-500',
   },
 });

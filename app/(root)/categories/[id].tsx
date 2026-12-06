@@ -34,10 +34,11 @@ import { getApiErrorMessage } from '@/lib/apiClient';
 import { getCategoryIconName } from '@/utils/categoryIcon';
 import { Spacing } from '@/utils/Spacing';
 import { FontSize } from '@/utils/Typography';
+import { cardSurface } from '@/utils/cardSurface';
 
 const Category = () => {
   const router = useRouter();
-  const { colors } = useThemeContext();
+  const { colors, categoryColor } = useThemeContext();
 
   const { id, data } = useLocalSearchParams<{ id: string; data?: string }>();
   const { mutateAsync: addCategory, isPending: isAdding } = useAddCategory();
@@ -69,7 +70,7 @@ const Category = () => {
           exp_tc_transaction_type: 1,
         },
   );
-  const heroIconColor = categoryDetail.exp_tc_icon_bg_color || colors.categoryFallbackIcon;
+  const heroIconColor = categoryColor(categoryDetail.exp_tc_icon_bg_color);
 
   const onSelect = (key: string, data: string | number) => {
     setCategoryDetail((state) => ({
@@ -225,7 +226,7 @@ const Category = () => {
               <View
                 style={[
                   styles.card,
-                  { backgroundColor: colors.cardBg, borderColor: colors.borderColor },
+                  cardSurface(colors),
                 ]}>
                 <RowInput
                   icon={<Text style={[styles.rowGlyph, { color: colors.primary }]}>Aa</Text>}
@@ -360,7 +361,7 @@ const styles = StyleSheet.create({
   heroAvatar: {
     width: 76,
     height: 76,
-    borderRadius: 22,
+    borderRadius: 24,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -370,7 +371,7 @@ const styles = StyleSheet.create({
   },
   cardLabel: {
     fontSize: FontSize.sm,
-    fontFamily: 'Inter-600',
+    fontFamily: 'Inter-500',
     letterSpacing: 0.4,
     textTransform: 'uppercase',
     marginBottom: Spacing.sm,
@@ -378,12 +379,12 @@ const styles = StyleSheet.create({
   },
   card: {
     borderWidth: 1,
-    borderRadius: 16,
+    borderRadius: 14,
     padding: Spacing.lg,
   },
   rowGlyph: {
     fontSize: FontSize.base,
-    fontFamily: 'Inter-700',
+    fontFamily: 'Inter-600',
   },
   footer: {
     elevation: 10,
@@ -414,7 +415,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     flexDirection: 'row',
     justifyContent: 'center',
-    borderRadius: 10,
+    borderRadius: 8,
     paddingHorizontal: Spacing.xl,
     paddingVertical: 9,
   },

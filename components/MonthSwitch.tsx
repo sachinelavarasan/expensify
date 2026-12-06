@@ -144,7 +144,7 @@ const MonthSwitcher = ({
           </Text>
         )}
         <View style={[styles.rangeGroup, !label && styles.rangeGroupFill]}>
-          <TouchableOpacity onPress={prevMonth} style={styles.arrowButton} hitSlop={8}>
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Previous period" onPress={prevMonth} style={styles.arrowButton} hitSlop={8}>
             <MaterialIcons name="keyboard-arrow-left" size={iconSize} color={arrowColor} />
           </TouchableOpacity>
 
@@ -161,7 +161,7 @@ const MonthSwitcher = ({
             </Text>
           </TouchableOpacity>
 
-          <TouchableOpacity onPress={nextMonth} style={styles.arrowButton} hitSlop={8}>
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Next period" onPress={nextMonth} style={styles.arrowButton} hitSlop={8}>
             <MaterialIcons name="keyboard-arrow-right" size={iconSize} color={arrowColor} />
           </TouchableOpacity>
         </View>
@@ -176,14 +176,14 @@ const MonthSwitcher = ({
           {dateRangeType === 'monthly' ? (
             <View>
               <View style={styles.yearRow}>
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button" accessibilityLabel="Previous year"
                   onPress={() => setPickerYear((y) => y - 1)}
                   style={styles.arrowButton}
                   hitSlop={8}>
                   <MaterialIcons name="keyboard-arrow-left" size={24} color={colors.arrowColor} />
                 </TouchableOpacity>
                 <Text style={[styles.yearText, { color: colors.title }]}>{pickerYear}</Text>
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button" accessibilityLabel="Next year"
                   onPress={() => setPickerYear((y) => y + 1)}
                   style={styles.arrowButton}
                   hitSlop={8}>
@@ -227,7 +227,7 @@ const MonthSwitcher = ({
             // is even showing.
             <View onLayout={(e) => setWeekCalendarWidth(e.nativeEvent.layout.width)}>
               <View style={styles.yearRow}>
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button" accessibilityLabel="Previous week"
                   onPress={() => setWeekPickerDate((d) => addDays(d, -7))}
                   style={styles.arrowButton}
                   hitSlop={8}>
@@ -236,7 +236,7 @@ const MonthSwitcher = ({
                 <Text style={[styles.yearText, { color: colors.title }]} numberOfLines={1}>
                   {weekRangeLabel}
                 </Text>
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button" accessibilityLabel="Next week"
                   onPress={() => setWeekPickerDate((d) => addDays(d, 7))}
                   style={styles.arrowButton}
                   hitSlop={8}>
@@ -295,7 +295,7 @@ const MonthSwitcher = ({
 const styles = StyleSheet.create({
   month: {
     fontSize: 14,
-    fontFamily: 'Inter-700',
+    fontFamily: 'Inter-600',
     textTransform: 'uppercase',
     flexShrink: 1,
     minWidth: 0,
@@ -319,13 +319,13 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   bar: {
-    borderRadius: 20,
+    borderRadius: 24,
     paddingVertical: 10,
     paddingHorizontal: 14,
   },
   periodLabel: {
     fontSize: 13,
-    fontFamily: 'Inter-700',
+    fontFamily: 'Inter-600',
     flexShrink: 0,
   },
   rangeGroup: {
@@ -350,7 +350,7 @@ const styles = StyleSheet.create({
   },
   yearText: {
     fontSize: 16,
-    fontFamily: 'Inter-700',
+    fontFamily: 'Inter-600',
     minWidth: 60,
     textAlign: 'center',
   },
@@ -363,7 +363,7 @@ const styles = StyleSheet.create({
   monthCell: {
     width: '22%',
     paddingVertical: 12,
-    borderRadius: 12,
+    borderRadius: 14,
     alignItems: 'center',
     justifyContent: 'center',
   },

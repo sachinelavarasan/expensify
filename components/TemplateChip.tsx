@@ -25,7 +25,10 @@ export default function TemplateChip({ name, onPress, onDelete }: Props) {
         borderRadius: 50,
       }}
       onPress={onPress}
-      onLongPress={onDelete}>
+      onLongPress={onDelete}
+      accessibilityRole="button"
+      accessibilityLabel={`Template ${name}`}
+      accessibilityHint="Long press to delete">
       <Text style={{ color: colors.secondary, fontFamily: 'Inter-500' }}>{name}</Text>
     </Pressable>
   );

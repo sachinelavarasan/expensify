@@ -7,6 +7,7 @@ import React, {
 } from 'react';
 import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { BottomSheetBackdrop, BottomSheetModal, BottomSheetView } from '@gorhom/bottom-sheet';
+import type { BottomSheetBackdropProps } from '@gorhom/bottom-sheet';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { MaterialIcons } from '@expo/vector-icons';
 import { Controller, useForm } from 'react-hook-form';
@@ -15,9 +16,11 @@ import { z } from 'zod';
 
 import Input from './Input';
 import Spacer from './Spacer';
+import CustomSwitch from './Switch';
 import { useThemeContext } from '@/contexts/ThemedContext';
 import { IBudget } from '@/types';
 import { Spacing } from '@/utils/Spacing';
+import { formatToCurrency } from '@/utils/formatter';
 
 const schema = z.object({
   exp_bg_amount: z
@@ -26,6 +29,7 @@ const schema = z.object({
     .refine((val) => /^(\d+)(\.\d{1,3})?$/.test(val), {
       message: 'Please enter a valid amount',
     }),
+  exp_bg_rollover: z.boolean(),
 });
 
 export type BudgetFormValues = z.infer<typeof schema>;
@@ -46,7 +50,7 @@ const BudgetFormSheet = forwardRef<BudgetFormSheetRef, Props>(function BudgetFor
   { onSubmit, onDelete, submitting = false, deleting = false },
   ref,
 ) {
-  const { colors } = useThemeContext();
+  const { colors, categoryColor } = useThemeContext();
   const insets = useSafeAreaInsets();
   const sheetRef = useRef<BottomSheetModal>(null);
   const [budget, setBudget] = useState<IBudget | null>(null);
@@ -59,15 +63,19 @@ const BudgetFormSheet = forwardRef<BudgetFormSheetRef, Props>(function BudgetFor
     formState: { errors, isDirty },
     reset,
   } = useForm({
-    defaultValues: { exp_bg_amount: '' },
+    defaultValues: { exp_bg_amount: '', exp_bg_rollover: false },
     resolver: zodResolver(schema),
   });
 
   useImperativeHandle(ref, () => ({
     present: (next: IBudget) => {
       setBudget(next);
+      // Edit the amount the user set, never the effective one - budgetAmount
+      // includes rolled-over money and saving it would fold that into the base.
+      const base = next.baseBudgetAmount ?? Number(next.budgetAmount);
       reset({
-        exp_bg_amount: Number(next.budgetAmount) > 0 ? String(next.budgetAmount) : '',
+        exp_bg_amount: base > 0 ? String(base) : '',
+        exp_bg_rollover: !!next.rollover,
       });
       sheetRef.current?.present();
     },
@@ -75,7 +83,7 @@ const BudgetFormSheet = forwardRef<BudgetFormSheetRef, Props>(function BudgetFor
   }));
 
   const renderBackdrop = useCallback(
-    (props: any) => (
+    (props: BottomSheetBackdropProps) => (
       <BottomSheetBackdrop
         {...props}
         pressBehavior={busy ? 'none' : 'close'}
@@ -91,7 +99,7 @@ const BudgetFormSheet = forwardRef<BudgetFormSheetRef, Props>(function BudgetFor
     if (budget) onSubmit(values, budget);
   };
 
-  const iconColor = budget?.iconBg || colors.categoryFallbackIcon;
+  const iconColor = categoryColor(budget?.iconBg);
 
   return (
     <BottomSheetModal
@@ -149,6 +157,33 @@ const BudgetFormSheet = forwardRef<BudgetFormSheetRef, Props>(function BudgetFor
           name="exp_bg_amount"
         />
 
+        <Controller
+          control={control}
+          name="exp_bg_rollover"
+          render={({ field }) => (
+            <View style={[styles.rolloverRow, { borderColor: colors.borderColor }]}>
+              <View style={{ flex: 1 }}>
+                <Text style={[styles.rolloverTitle, { color: colors.title }]}>
+                  Roll over unspent amount
+                </Text>
+                <Text style={[styles.rolloverHint, { color: colors.description }]}>
+                  {"Whatever's left from last month is added to this month's budget."}
+                </Text>
+              </View>
+              <CustomSwitch
+                accessibilityLabel="Roll over unspent amount"
+                value={field.value}
+                onChange={field.onChange}
+              />
+            </View>
+          )}
+        />
+        {!!budget?.carryOver && budget.carryOver > 0 && (
+          <Text style={[styles.rolloverHint, { color: colors.income, marginTop: 8 }]}>
+            {`+${formatToCurrency(budget.carryOver)} rolled over from last month`}
+          </Text>
+        )}
+
         <Spacer height={28} />
 
         <View style={styles.actions}>
@@ -191,6 +226,23 @@ const BudgetFormSheet = forwardRef<BudgetFormSheetRef, Props>(function BudgetFor
 export default BudgetFormSheet;
 
 const styles = StyleSheet.create({
+  rolloverRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    marginTop: 16,
+    paddingTop: 16,
+    borderTopWidth: StyleSheet.hairlineWidth,
+  },
+  rolloverTitle: {
+    fontSize: 14,
+    fontFamily: 'Inter-500',
+  },
+  rolloverHint: {
+    fontSize: 12,
+    fontFamily: 'Inter-400',
+    marginTop: 2,
+  },
   content: {
     paddingHorizontal: 24,
     paddingTop: 4,
@@ -209,7 +261,7 @@ const styles = StyleSheet.create({
   categoryIcon: {
     width: 46,
     height: 46,
-    borderRadius: 23,
+    borderRadius: 24,
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
@@ -232,7 +284,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     flexDirection: 'row',
     justifyContent: 'center',
-    borderRadius: 12,
+    borderRadius: 14,
     paddingHorizontal: Spacing.xl,
     paddingVertical: 12,
   },

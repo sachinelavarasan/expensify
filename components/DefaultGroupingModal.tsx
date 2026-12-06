@@ -22,8 +22,6 @@ const schema = z.object({
 
 type DefaultTGrouping = z.infer<typeof schema>;
 
-const TINT = '#A855F7';
-
 const DefaultGroupingModal = ({
   grouping,
   refetch,
@@ -106,10 +104,9 @@ const DefaultGroupingModal = ({
   return (
     <>
       <SettingsRow
-        icon={<FontAwesome5 name="layer-group" size={16} color={TINT} />}
-        iconBg={`${TINT}1A`}
+        icon={<FontAwesome5 name="layer-group" size={15} color={colors.primary} />}
         title="Default Grouping"
-        subtitle={grouping || 'Group transactions by month, week, day'}
+        value={dataGroupingType.find((o) => o.id === grouping)?.label ?? 'Not set'}
         onPress={toggleModal}
         noCard={noCard}
         topDivider={topDivider}

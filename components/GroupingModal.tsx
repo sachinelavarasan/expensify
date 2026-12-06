@@ -1,6 +1,7 @@
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { BottomSheetBackdrop, BottomSheetModal, BottomSheetView } from '@gorhom/bottom-sheet';
+import type { BottomSheetBackdropProps } from '@gorhom/bottom-sheet';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Spacer from './Spacer';
 import { Entypo, Ionicons } from '@expo/vector-icons';
@@ -48,7 +49,7 @@ const GroupingModal = ({
   };
 
   const renderBackdrop = useCallback(
-    (props: any) => (
+    (props: BottomSheetBackdropProps) => (
       <BottomSheetBackdrop
         {...props}
         pressBehavior="close"
@@ -63,7 +64,7 @@ const GroupingModal = ({
   return (
     <>
       {tint ? (
-        <TouchableOpacity
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Group transactions"
           onPress={openSheet}
           style={[styles.iconTrigger, { backgroundColor: `${colors.primary}1A` }]}>
           <Ionicons name="layers-outline" size={16} color={colors.primary} />

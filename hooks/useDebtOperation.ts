@@ -3,6 +3,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { apiClient } from '@/lib/apiClient';
 import { CreateDebtDto, CreateRepaymentDto, UpdateDebtDto } from '@/types';
 import { queryKeys } from './useDebts';
+import { syncDebtReminders } from '@/utils/debtReminders';
 
 export const useAddDebt = () => {
   const queryClient = useQueryClient();
@@ -14,6 +15,8 @@ export const useAddDebt = () => {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.debts });
+      // Due dates / remaining balance may have changed.
+      syncDebtReminders();
     },
   });
 };
@@ -29,6 +32,8 @@ export const useUpdateDebt = () => {
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: queryKeys.debtDetail(variables.id) });
       queryClient.invalidateQueries({ queryKey: queryKeys.debts });
+      // Due dates / remaining balance may have changed.
+      syncDebtReminders();
     },
   });
 };
@@ -42,6 +47,8 @@ export const useDeleteDebt = () => {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.debts });
+      // Due dates / remaining balance may have changed.
+      syncDebtReminders();
     },
   });
 };
@@ -57,6 +64,8 @@ export const useAddDebtRepayment = () => {
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: queryKeys.debtDetail(variables.debtId) });
       queryClient.invalidateQueries({ queryKey: queryKeys.debts });
+      // Due dates / remaining balance may have changed.
+      syncDebtReminders();
     },
   });
 };
@@ -71,6 +80,8 @@ export const useDeleteDebtRepayment = () => {
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: queryKeys.debtDetail(variables.debtId) });
       queryClient.invalidateQueries({ queryKey: queryKeys.debts });
+      // Due dates / remaining balance may have changed.
+      syncDebtReminders();
     },
   });
 };

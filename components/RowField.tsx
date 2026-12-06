@@ -6,6 +6,8 @@ import { Spacing } from '@/utils/Spacing';
 
 interface Props {
   icon?: React.ReactNode;
+  /** Fill behind the icon; defaults to the neutral bar background. */
+  iconBackground?: string;
   label?: string;
   error?: string | null;
   trailing?: React.ReactNode;
@@ -21,6 +23,7 @@ interface Props {
 // as one consistent row style instead of a mix of boxed inputs.
 export default function RowField({
   icon,
+  iconBackground,
   label,
   error,
   trailing,
@@ -29,7 +32,7 @@ export default function RowField({
   children,
 }: Props) {
   const { colors } = useThemeContext();
-  const Container: any = onPress ? TouchableOpacity : View;
+  const Container: React.ElementType = onPress ? TouchableOpacity : View;
 
   return (
     <View>
@@ -43,7 +46,9 @@ export default function RowField({
           },
         ]}>
         {icon ? (
-          <View style={[styles.icon, { backgroundColor: colors.barBackground }]}>{icon}</View>
+          <View style={[styles.icon, { backgroundColor: iconBackground ?? colors.barBackground }]}>
+            {icon}
+          </View>
         ) : null}
         <View style={styles.content}>
           {label ? (
@@ -68,7 +73,7 @@ const styles = StyleSheet.create({
   icon: {
     width: 36,
     height: 36,
-    borderRadius: 10,
+    borderRadius: 8,
     alignItems: 'center',
     justifyContent: 'center',
   },

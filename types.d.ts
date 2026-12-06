@@ -81,8 +81,13 @@ export interface IBudget {
   transactionCount: number;
   transactions: Itransaction[];
   exp_bg_id: string | null,
+  // Effective limit for the month: baseBudgetAmount + carryOver.
   budgetAmount: string | null,
   remainingBudget: number,
+  // Optional so an older API without rollover still type-checks.
+  baseBudgetAmount?: number,
+  carryOver?: number,
+  rollover?: boolean,
 }
 
 export interface ICategoryWithCount extends ICategory {
@@ -154,17 +159,18 @@ export interface Budget {
   exp_bg_user_id: string | null;
   exp_bg_category_id: string | null;
   exp_bg_date: string;
+  exp_bg_rollover?: boolean;
   exp_bg_created_at: string;
   exp_bg_updated_at: string;
 }
 
 export type CreateBudgetDto = Pick<
   Budget,
-  'exp_bg_amount' | 'exp_bg_category_id' | 'exp_bg_date'
+  'exp_bg_amount' | 'exp_bg_category_id' | 'exp_bg_date' | 'exp_bg_rollover'
 >;
 export type UpdateBudgetDto = Pick<
   Budget,
-  'exp_bg_amount' | 'exp_bg_id'
+  'exp_bg_amount' | 'exp_bg_id' | 'exp_bg_rollover'
 >;
 
 export type DebtDirection = 'owed_to_me' | 'owed_by_me';
@@ -203,6 +209,50 @@ export type CreateDebtDto = Pick<
 >;
 export type UpdateDebtDto = Partial<CreateDebtDto>;
 export type CreateRepaymentDto = Pick<IDebtRepayment, 'exp_dr_amount' | 'exp_dr_date' | 'exp_dr_note'>;
+
+export interface IGoal {
+  exp_gl_id: string;
+  exp_gl_user_id: string;
+  exp_gl_name: string;
+  exp_gl_target_amount: string;
+  exp_gl_target_date?: string | null;
+  exp_gl_icon?: string | null;
+  exp_gl_color?: string | null;
+  exp_gl_note?: string | null;
+  exp_gl_created_at: string;
+  exp_gl_updated_at?: string | null;
+  // List endpoint aggregates.
+  saved_amount: string;
+  first_contribution_date: string | null;
+  contribution_count: number;
+}
+
+export interface IGoalContribution {
+  exp_gc_id: string;
+  exp_gc_goal_id: string;
+  // Negative = withdrawal.
+  exp_gc_amount: string;
+  exp_gc_date: string;
+  exp_gc_account_id?: string | null;
+  exp_gc_note?: string | null;
+  exp_gc_created_at: string;
+  account_name?: string | null;
+}
+
+export interface IGoalDetail extends Omit<IGoal, 'saved_amount' | 'first_contribution_date' | 'contribution_count'> {
+  contributions: IGoalContribution[];
+  savedAmount: number;
+}
+
+export type CreateGoalDto = Pick<
+  IGoal,
+  'exp_gl_name' | 'exp_gl_target_amount' | 'exp_gl_target_date' | 'exp_gl_icon' | 'exp_gl_note'
+>;
+export type UpdateGoalDto = Partial<CreateGoalDto>;
+export type CreateGoalContributionDto = Pick<
+  IGoalContribution,
+  'exp_gc_amount' | 'exp_gc_date' | 'exp_gc_account_id' | 'exp_gc_note'
+>;
 
 export interface IRecurringTransaction {
   exp_rt_id: string;

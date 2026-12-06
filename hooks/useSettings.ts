@@ -11,12 +11,9 @@ export const useEnableNotificationToken = () => {
       return res.data;
     },
 
-    onSuccess: () => {
-      console.log('Notification token enabled');
-    },
-
+    // Background registration on sign-in - nothing for the user to act on.
     onError: (err) => {
-      console.error('Enable token error:', (err as Error).message);
+      console.warn('Enable notification token failed:', (err as Error).message);
     },
   });
 };
@@ -30,12 +27,8 @@ export const useDisableNotificationToken = () => {
       return res.data;
     },
 
-    onSuccess: () => {
-      console.log('Notification token disabled');
-    },
-
     onError: (err) => {
-      console.error('Disable token error:', (err as Error).message);
+      console.warn('Disable notification token failed:', (err as Error).message);
     },
   });
 };
@@ -46,13 +39,6 @@ export const useUserSettingChanges = () => {
       const res = await apiClient.post('/expensify/setting-changes', data);
       return res.data;
     },
-
-    onSuccess: () => {
-      console.log('Setting has been updated');
-    },
-
-    onError: (err) => {
-      console.error('Setting update error:', (err as Error).message);
-    },
+    // No onError: every caller shows its own error toast.
   });
 };

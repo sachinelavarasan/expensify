@@ -23,8 +23,6 @@ import MonthSwitcher from '@/components/MonthSwitch';
 
 type DateRangeType = 'daily' | 'weekly' | 'monthly';
 
-const DARK_STRIP_BG = '#2b3ea1';
-
 interface Props {
   income: number;
   expense: number;
@@ -60,7 +58,7 @@ export default function HomeSummaryCard({
   onSelectDate,
   switcherDisabled,
 }: Props) {
-  const { colors, theme } = useThemeContext();
+  const { colors } = useThemeContext();
 
   const periodLabel = useMemo(() => {
     const now = new Date();
@@ -115,11 +113,11 @@ export default function HomeSummaryCard({
   }, [transactions]);
 
   return (
-    <View style={[styles.card, { backgroundColor: colors.primary }]}>
+    <View style={[styles.card, { backgroundColor: colors.heroBg }]}>
       <View
         style={[
           styles.switcherStrip,
-          { backgroundColor: theme === 'dark' ? DARK_STRIP_BG : colors.secondary },
+          { backgroundColor: colors.summaryStrip },
         ]}
         pointerEvents={switcherDisabled ? 'none' : 'auto'}>
         <MonthSwitcher
@@ -130,7 +128,7 @@ export default function HomeSummaryCard({
           dateRangeType={dateRangeType}
           onSelectDate={onSelectDate}
           label={periodLabel}
-          contentColor={colors.onPrimary}
+          contentColor={colors.onHero}
           iconSize={20}
           monthFontSize={12}
           labelFontSize={12}
@@ -142,41 +140,41 @@ export default function HomeSummaryCard({
         <View style={styles.splitRow}>
           <View style={styles.balanceCol}>
             <View style={styles.labelRow}>
-              <Text style={[styles.label, { color: colors.onPrimary }]}>Balance</Text>
+              <Text style={[styles.label, { color: colors.onHero }]}>Balance</Text>
               {!isBaseBalanceVisible && (
-                <TouchableOpacity onPress={() => setBalancePeeked((prev) => !prev)} hitSlop={8}>
+                <TouchableOpacity accessibilityRole="button" accessibilityLabel={isBalanceVisible ? "Hide balance" : "Show balance"} onPress={() => setBalancePeeked((prev) => !prev)} hitSlop={16}>
                   <Feather
                     name={isBalanceVisible ? 'eye' : 'eye-off'}
                     size={12}
-                    color={colors.onPrimary}
+                    color={colors.onHero}
                   />
                 </TouchableOpacity>
               )}
             </View>
-            <Text style={[styles.balance, { color: colors.onPrimary }]} numberOfLines={1}>
+            <Text style={[styles.balance, { color: colors.onHero }]} numberOfLines={1}>
               {isBalanceVisible ? formatToCurrency(animatedBalance, undefined, balance) : '••••••'}
             </Text>
           </View>
 
           <View style={styles.statsCol}>
             <View style={styles.statRow}>
-              <View style={[styles.iconSquare, { backgroundColor: colors.onPrimaryStrong }]}>
+              <View style={[styles.iconSquare, { backgroundColor: colors.onHeroStrong }]}>
                 <Feather name="arrow-down-left" size={13} color={colors.income} />
               </View>
               <View style={styles.statText}>
-                <Text style={[styles.statLabel, { color: colors.onPrimary }]}>Income</Text>
-                <Text style={[styles.statValue, { color: colors.onPrimary }]} numberOfLines={1}>
+                <Text style={[styles.statLabel, { color: colors.onHero }]}>Income</Text>
+                <Text style={[styles.statValue, { color: colors.onHero }]} numberOfLines={1}>
                   {formatToCurrency(animatedIncome, undefined, income)}
                 </Text>
               </View>
             </View>
             <View style={styles.statRow}>
-              <View style={[styles.iconSquare, { backgroundColor: colors.onPrimaryStrong }]}>
+              <View style={[styles.iconSquare, { backgroundColor: colors.onHeroStrong }]}>
                 <Feather name="arrow-up-right" size={13} color={colors.expense} />
               </View>
               <View style={styles.statText}>
-                <Text style={[styles.statLabel, { color: colors.onPrimary }]}>Expense</Text>
-                <Text style={[styles.statValue, { color: colors.onPrimary }]} numberOfLines={1}>
+                <Text style={[styles.statLabel, { color: colors.onHero }]}>Expense</Text>
+                <Text style={[styles.statValue, { color: colors.onHero }]} numberOfLines={1}>
                   {formatToCurrency(animatedExpense, undefined, expense)}
                 </Text>
               </View>
@@ -186,27 +184,27 @@ export default function HomeSummaryCard({
 
         {showNetWorth && (
           <View
-            style={[styles.footer, styles.footerRow, { borderTopColor: colors.onPrimaryBorder }]}>
+            style={[styles.footer, styles.footerRow, { borderTopColor: colors.onHeroBorder }]}>
             <View style={styles.netWorthRow}>
-              <Text style={[styles.footerText, { color: colors.onPrimary }]} numberOfLines={1}>
+              <Text style={[styles.footerText, { color: colors.onHero }]} numberOfLines={1}>
                 Net worth:{' '}
                 <Text style={styles.footerValue}>
                   {isNetWorthVisible ? formatToCurrency(netWorth) : '••••••'}
                 </Text>
               </Text>
               {!isBaseNetWorthVisible && (
-                <TouchableOpacity onPress={() => setNetWorthPeeked((prev) => !prev)} hitSlop={8}>
+                <TouchableOpacity accessibilityRole="button" accessibilityLabel={isNetWorthVisible ? "Hide net worth" : "Show net worth"} onPress={() => setNetWorthPeeked((prev) => !prev)} hitSlop={16}>
                   <Feather
                     name={isNetWorthVisible ? 'eye' : 'eye-off'}
                     size={12}
-                    color={colors.onPrimary}
+                    color={colors.onHero}
                   />
                 </TouchableOpacity>
               )}
             </View>
             {!!topCategory && (
               <Text
-                style={[styles.footerText, { color: colors.onPrimary, flexShrink: 1 }]}
+                style={[styles.footerText, { color: colors.onHero, flexShrink: 1 }]}
                 numberOfLines={1}>
                 Top: <Text style={styles.footerValue}>{topCategory.label}</Text>
               </Text>
@@ -220,7 +218,7 @@ export default function HomeSummaryCard({
 
 const styles = StyleSheet.create({
   card: {
-    borderRadius: 20,
+    borderRadius: 24,
     overflow: 'hidden',
   },
   switcherStrip: {
@@ -234,7 +232,7 @@ const styles = StyleSheet.create({
   },
   label: {
     fontSize: FontSize.sm,
-    fontFamily: 'Inter-600',
+    fontFamily: 'Inter-500',
     textTransform: 'uppercase',
     letterSpacing: 0.5,
     opacity: 0.75,
@@ -290,7 +288,7 @@ const styles = StyleSheet.create({
   },
   statValue: {
     fontSize: FontSize.base,
-    fontFamily: 'Inter-700',
+    fontFamily: 'Inter-600',
   },
   footer: {
     flexDirection: 'row',

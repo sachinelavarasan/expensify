@@ -1,7 +1,11 @@
 import * as Notifications from 'expo-notifications';
+import type { AxiosError } from 'axios';
 
 import { apiClient } from '@/lib/apiClient';
-import { registerForPushNotificationsCheck } from '@/utils/registerForPushNotificationsAsync';
+import {
+  hasNotificationPermission,
+  registerForPushNotificationsCheck,
+} from '@/utils/registerForPushNotificationsAsync';
 import { IRecurringTransaction } from '@/types';
 
 const IDENTIFIER_PREFIX = 'planned-reminder:';
@@ -65,9 +69,17 @@ function hasExpired(endDate: string | null, now: Date): boolean {
 // Omit it for a full resync of everything (used on login/app-foreground,
 // where any item could need catching up - e.g. an expired end date that
 // needs its notification cancelled).
-export async function syncPlannedPaymentReminders(recurringId?: string): Promise<void> {
+// Only `askPermission` syncs (the user just saved a reminder) may prompt;
+// every other sync checks silently, so someone who turned notifications off
+// isn't shown a permission alert each time the app is opened.
+export async function syncPlannedPaymentReminders(
+  recurringId?: string,
+  { askPermission = false }: { askPermission?: boolean } = {},
+): Promise<void> {
   try {
-    const granted = await registerForPushNotificationsCheck();
+    const granted = askPermission
+      ? await registerForPushNotificationsCheck()
+      : await hasNotificationPermission();
     if (!granted) return;
 
     const res = await apiClient.get<IRecurringTransaction[]>('/expensify/recurring-transactions');
@@ -110,6 +122,10 @@ export async function syncPlannedPaymentReminders(recurringId?: string): Promise
       ),
     );
   } catch (error) {
-    console.error('Failed to sync planned payment reminders', error);
+    // 401 is already handled centrally (apiClient refreshes the token, or
+    // signs the user out with a "session expired" toast). It's not a reminder
+    // failure, so don't raise a red error for it; the next sync catches up.
+    if ((error as AxiosError)?.response?.status === 401) return;
+    console.warn('Failed to sync planned payment reminders', error);
   }
 }

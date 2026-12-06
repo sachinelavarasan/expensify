@@ -12,6 +12,7 @@ import * as DocumentPicker from 'expo-document-picker';
 import * as FileSystem from 'expo-file-system/legacy';
 import * as XLSX from 'xlsx';
 import BottomSheet, { BottomSheetBackdrop, BottomSheetFlatList } from '@gorhom/bottom-sheet';
+import type { BottomSheetBackdropProps } from '@gorhom/bottom-sheet';
 import { Feather, MaterialIcons } from '@expo/vector-icons';
 
 import Spacer from '@/components/Spacer';
@@ -24,6 +25,7 @@ import { useGetUserBankAccounts } from '@/hooks/useBankAccountOperation';
 import { showToast } from '@/components/ToastMessage';
 import { useThemeContext } from '@/contexts/ThemedContext';
 import { useConfirm } from '@/hooks/useConfirm';
+import { cardSurface } from '@/utils/cardSurface';
 
 type HeadersMap = {
   title: string;
@@ -51,6 +53,19 @@ type PossibleDuplicateRow = {
   matchedStagedRow: { row: number } | null;
 };
 
+// A row the server parsed from the sheet (valid, or invalid with `errors`).
+type ImportRow = {
+  row: number;
+  title: string;
+  original_title?: string;
+  amount: number;
+  date: string;
+  transaction_type: string;
+  note?: string;
+  errors?: string;
+  matched?: boolean;
+};
+
 // Importing more than this in a single request times out on the backend, so
 // large imports are split into sequential batches of this size instead.
 const IMPORT_BATCH_SIZE = 100;
@@ -75,7 +90,7 @@ export default function ImportTransactionsBody() {
   const { accounts } = useGetUserBankAccounts();
 
   const [excelHeaders, setExcelHeaders] = useState<string[]>([]);
-  const [excelData, setExcelData] = useState<any[]>([]);
+  const [excelData, setExcelData] = useState<Record<string, unknown>[]>([]);
   const [pickedFileName, setPickedFileName] = useState('');
   const [isReadingFile, setIsReadingFile] = useState(false);
   const [headersMap, setHeadersMap] = useState<HeadersMap>({
@@ -141,7 +156,7 @@ export default function ImportTransactionsBody() {
 
   const invalidReasonCounts = useMemo(() => {
     const counts = new Map<string, number>();
-    invalidRows.forEach((row: any) => {
+    invalidRows.forEach((row: ImportRow) => {
       String(row.errors || '')
         .split(',')
         .map((reason: string) => reason.trim())
@@ -162,7 +177,7 @@ export default function ImportTransactionsBody() {
   );
 
   const onChangeMap = (field: keyof HeadersMap, value: string | number) => {
-    setHeadersMap((prev) => ({ ...prev, [field]: value as any }));
+    setHeadersMap((prev) => ({ ...prev, [field]: value }));
   };
 
   const resetAll = () => {
@@ -235,7 +250,7 @@ export default function ImportTransactionsBody() {
       const sheetName = workbook.SheetNames[0];
       const worksheet = workbook.Sheets[sheetName];
 
-      const jsonData: any[] = XLSX.utils.sheet_to_json(worksheet);
+      const jsonData = XLSX.utils.sheet_to_json<Record<string, unknown>>(worksheet);
       const headersRow = XLSX.utils.sheet_to_json(worksheet, { header: 1 })[0] as string[];
 
       if (!headersRow?.length || !jsonData?.length) {
@@ -250,8 +265,7 @@ export default function ImportTransactionsBody() {
         return;
       }
       setStep(1);
-    } catch (e) {
-      console.error('Error reading Excel:', e);
+    } catch {
       await confirm({ title: 'Error', message: 'Something went wrong while reading the file.' });
     } finally {
       setIsReadingFile(false);
@@ -283,7 +297,7 @@ export default function ImportTransactionsBody() {
 
   const requiredFieldsMapped = useMemo(() => {
     return ['title', 'amount', 'date', 'transaction_type', 'account'].every(
-      (key) => !!(headersMap as any)[key],
+      (key) => !!headersMap[key as keyof HeadersMap],
     );
   }, [headersMap]);
 
@@ -374,24 +388,32 @@ export default function ImportTransactionsBody() {
   const onSheetChange = useCallback((i: number) => setIsSheetOpen(i !== -1), []);
 
   const renderBackdrop = useCallback(
-    (props: any) => (
+    (props: BottomSheetBackdropProps) => (
       <BottomSheetBackdrop
         {...props}
-        pressBehavior="none"
+        // Tap outside to close, except while the import is running.
+        pressBehavior={isImporting ? 'none' : 'close'}
         disappearsOnIndex={-1}
         appearsOnIndex={1}
         style={{ backgroundColor: colors.scrim }}
       />
     ),
-    [colors],
+    [colors, isImporting],
   );
 
   const renderPreviewItem = useCallback(
-    ({ item }: any) => (
+    ({ item }: { item: ImportRow }) => (
       <View style={[styles.itemContainer, { backgroundColor: colors.bottomBarBackground }]}>
         <View style={styles.left}>
           <View>
             <Text style={[styles.name, { color: colors.description }]}>{item.title}</Text>
+            {!!item.original_title && (
+              <Text
+                style={[styles.subText, { color: colors.lighterTitle, maxWidth: 260 }]}
+                numberOfLines={1}>
+                was: {item.original_title}
+              </Text>
+            )}
             <View style={styles.subTextContainer}>
               <Text
                 style={[
@@ -480,7 +502,11 @@ export default function ImportTransactionsBody() {
               ) : null}
             </View>
           </View>
-          <Checkbox checked={included} onPress={() => toggleDuplicateInclusion(item.row)} />
+          <Checkbox
+            accessibilityLabel={`Include row ${item.row} anyway`}
+            checked={included}
+            onPress={() => toggleDuplicateInclusion(item.row)}
+          />
         </TouchableOpacity>
       );
     },
@@ -591,7 +617,7 @@ export default function ImportTransactionsBody() {
                 <View
                   style={[
                     styles.fileChip,
-                    { backgroundColor: colors.inputColor, borderColor: colors.inputBorder },
+                    cardSurface(colors),
                   ]}>
                   <Feather name="file-text" size={14} color={colors.primary} />
                   <Text
@@ -627,14 +653,14 @@ export default function ImportTransactionsBody() {
               <Text style={[styles.sectionLabel, { color: colors.description }]}>Import Into</Text>
               <Spacer height={6} />
               <View
-                style={[styles.mapCard, { backgroundColor: colors.cardBg, borderColor: colors.borderColor }]}>
+                style={[styles.mapCard, cardSurface(colors)]}>
                 <RowSelectInput
                   icon={<MaterialIcons name="account-balance" size={17} color={colors.primary} />}
                   label="Choose account"
                   sheetTitle="Choose account"
                   options={accounts.map((a) => ({ key: a.exp_ba_id, value: a.exp_ba_name }))}
                   onChange={(v) => onChangeMap('account', v)}
-                  value={headersMap?.account as any}
+                  value={headersMap?.account ?? ''}
                   placeholder="Select an account"
                   showDivider={false}
                 />
@@ -644,7 +670,7 @@ export default function ImportTransactionsBody() {
               <Text style={[styles.sectionLabel, { color: colors.description }]}>Map Columns</Text>
               <Spacer height={6} />
               <View
-                style={[styles.mapCard, { backgroundColor: colors.cardBg, borderColor: colors.borderColor }]}>
+                style={[styles.mapCard, cardSurface(colors)]}>
                 <RowSelectInput
                   icon={<MaterialIcons name="text-fields" size={17} color={colors.primary} />}
                   label="Title"
@@ -762,7 +788,7 @@ export default function ImportTransactionsBody() {
               <View
                 style={[
                   styles.targetCard,
-                  { backgroundColor: colors.cardBg, borderColor: colors.borderColor },
+                  cardSurface(colors),
                 ]}>
                 <View style={[styles.targetIcon, { backgroundColor: colors.primary }]}>
                   <MaterialIcons name="account-balance" size={18} color={colors.onPrimary} />
@@ -789,7 +815,7 @@ export default function ImportTransactionsBody() {
                 <View
                   style={[
                     styles.previewRow,
-                    { backgroundColor: colors.cardBg, borderColor: colors.borderColor },
+                    cardSurface(colors),
                   ]}>
                   <View style={styles.previewRowTop}>
                     <View style={styles.previewRowLabel}>
@@ -814,7 +840,7 @@ export default function ImportTransactionsBody() {
                   <View
                     style={[
                       styles.previewRow,
-                      { backgroundColor: colors.cardBg, borderColor: colors.borderColor },
+                      cardSurface(colors),
                     ]}>
                     <View style={styles.previewRowTop}>
                       <View style={styles.previewRowLabel}>
@@ -853,7 +879,7 @@ export default function ImportTransactionsBody() {
                   <View
                     style={[
                       styles.previewRow,
-                      { backgroundColor: colors.cardBg, borderColor: colors.borderColor },
+                      cardSurface(colors),
                     ]}>
                     <View style={styles.previewRowTop}>
                       <View style={styles.previewRowLabel}>
@@ -887,7 +913,7 @@ export default function ImportTransactionsBody() {
                     Preview
                   </Text>
                   <Spacer height={6} />
-                  {validRows.slice(0, 3).map((item: any, idx: number) => (
+                  {validRows.slice(0, 3).map((item: ImportRow, idx: number) => (
                     <View key={idx} style={{ marginBottom: 8 }}>
                       {renderPreviewItem({ item })}
                     </View>
@@ -987,7 +1013,7 @@ export default function ImportTransactionsBody() {
             <Text style={[styles.sheetTitle, { color: colors.title }]}>
               {validRows.length} valid records
             </Text>
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close"
               hitSlop={10}
               onPress={() => validSheetRef.current?.close()}>
               <Feather name="x" size={20} color={colors.description} />
@@ -1020,7 +1046,7 @@ export default function ImportTransactionsBody() {
             <Text style={[styles.sheetTitle, { color: colors.expense }]}>
               {invalidRows.length} invalid records
             </Text>
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close"
               hitSlop={10}
               onPress={() => invalidSheetRef.current?.close()}>
               <Feather name="x" size={20} color={colors.description} />
@@ -1054,7 +1080,7 @@ export default function ImportTransactionsBody() {
               {possibleDuplicates.length} possible duplicate
               {possibleDuplicates.length === 1 ? '' : 's'} · not imported unless selected
             </Text>
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close"
               hitSlop={10}
               onPress={() => duplicateSheetRef.current?.close()}>
               <Feather name="x" size={20} color={colors.description} />
@@ -1188,11 +1214,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 8,
     borderWidth: 1,
-    borderRadius: 10,
+    borderRadius: 8,
     paddingVertical: 8,
     paddingHorizontal: 12,
   },
-  fileChipText: { flex: 1, fontSize: FontSize.base, fontFamily: 'Inter-600' },
+  fileChipText: { flex: 1, fontSize: FontSize.base, fontFamily: 'Inter-500' },
   fileChipMeta: { fontSize: FontSize.sm, fontFamily: 'Inter-500' },
 
   // mapping warnings
@@ -1201,7 +1227,7 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
     gap: 8,
     borderWidth: 1,
-    borderRadius: 10,
+    borderRadius: 8,
     padding: 10,
   },
   warningText: { flex: 1, fontSize: FontSize.sm, fontFamily: 'Inter-500', lineHeight: 18 },
@@ -1217,16 +1243,16 @@ const styles = StyleSheet.create({
   stepDot: {
     width: 26,
     height: 26,
-    borderRadius: 13,
+    borderRadius: 14,
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: 6,
   },
   stepDotActive: {},
   stepDotInactive: {},
-  stepDotText: { fontSize: FontSize.sm, fontFamily: 'Inter-700' },
+  stepDotText: { fontSize: FontSize.sm, fontFamily: 'Inter-600' },
   stepLabel: { fontSize: FontSize.sm, fontFamily: 'Inter-500' },
-  stepLabelActive: { fontFamily: 'Inter-600' },
+  stepLabelActive: { fontFamily: 'Inter-500' },
   stepLabelInactive: { fontFamily: 'Inter-500' },
   stepLine: { width: 20, height: 2, marginHorizontal: 8, borderRadius: 2 },
   stepLineActive: {},
@@ -1251,20 +1277,20 @@ const styles = StyleSheet.create({
   targetIcon: {
     width: 36,
     height: 36,
-    borderRadius: 10,
+    borderRadius: 8,
     alignItems: 'center',
     justifyContent: 'center',
   },
   targetLabel: { fontSize: FontSize.sm, fontFamily: 'Inter-500' },
-  targetName: { fontSize: FontSize.base, fontFamily: 'Inter-700', marginTop: 1 },
-  targetTotal: { fontSize: FontSize.md, fontFamily: 'Inter-700' },
+  targetName: { fontSize: FontSize.base, fontFamily: 'Inter-600', marginTop: 1 },
+  targetTotal: { fontSize: FontSize.md, fontFamily: 'Inter-600' },
   targetTotalLabel: { fontSize: FontSize.sm, fontFamily: 'Inter-500' },
 
   // preview
   previewRows: { gap: 10 },
   previewRow: {
     borderWidth: 1,
-    borderRadius: 10,
+    borderRadius: 8,
     padding: 12,
   },
   previewRowTop: {
@@ -1274,16 +1300,16 @@ const styles = StyleSheet.create({
   },
   previewRowLabel: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   previewRowTitle: { fontFamily: 'Inter-600', fontSize: FontSize.base },
-  previewRowCount: { fontFamily: 'Inter-700', fontSize: FontSize.base },
+  previewRowCount: { fontFamily: 'Inter-600', fontSize: FontSize.base },
   previewRowAction: { flexDirection: 'row', alignItems: 'center', gap: 2 },
   previewRowActionText: { fontFamily: 'Inter-600', fontSize: FontSize.sm },
   sectionLabel: {
     fontSize: FontSize.sm,
-    fontFamily: 'Inter-600',
+    fontFamily: 'Inter-500',
     textTransform: 'uppercase',
     letterSpacing: 0.4,
   },
-  moreLink: { fontSize: FontSize.base, fontFamily: 'Inter-600', marginTop: 2 },
+  moreLink: { fontSize: FontSize.base, fontFamily: 'Inter-500', marginTop: 2 },
 
   // start over
   startOverButton: {
@@ -1298,19 +1324,19 @@ const styles = StyleSheet.create({
   // import progress
   importProgressTrack: {
     height: 8,
-    borderRadius: 4,
+    borderRadius: 8,
     overflow: 'hidden',
   },
   importProgressFill: {
     height: '100%',
-    borderRadius: 4,
+    borderRadius: 8,
   },
 
   // invalid reason breakdown
   reasonList: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 8 },
   reasonChip: {
     borderWidth: 1,
-    borderRadius: 20,
+    borderRadius: 24,
     paddingVertical: 3,
     paddingHorizontal: 10,
   },
@@ -1321,7 +1347,7 @@ const styles = StyleSheet.create({
   itemContainer: {
     padding: 8,
     marginBottom: 12,
-    borderRadius: 6,
+    borderRadius: 8,
     flexDirection: 'row',
     justifyContent: 'space-between',
   },
@@ -1379,7 +1405,7 @@ const styles = StyleSheet.create({
   confirmButton: {
     flex: 1,
     paddingVertical: 12,
-    borderRadius: 10,
+    borderRadius: 8,
     alignItems: 'center',
     justifyContent: 'center',
   },

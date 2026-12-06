@@ -31,8 +31,8 @@ export default function CustomCheckBox({
       fillColor={fillColor}
       unFillColor="transparent"
       text={label}
-      innerIconStyle={{ borderWidth: 1, borderRadius: 4 }}
-      iconStyle={{ borderRadius: 4 }}
+      innerIconStyle={{ borderWidth: 1, borderRadius: 8 }}
+      iconStyle={{ borderRadius: 8 }}
       textStyle={{ fontFamily: 'Inter-400', textDecorationLine: 'none', color: colors.lighterTitle }}
       disabled={disabled}
       onPress={(checked: boolean) => {

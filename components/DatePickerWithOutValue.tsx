@@ -37,7 +37,8 @@ const DatePickerWithOutValue = forwardRef<any, Props>(
     }, [setOpen]);
 
     const onConfirmSingle = useCallback(
-      (params: any) => {
+      (params: { date: Date | undefined }) => {
+        if (!params.date) return;
         setOpen(false);
         const formatted = formatDateForStorage(params.date);
         setPickerDate(new Date(formatted));
@@ -82,7 +83,7 @@ const DatePickerWithOutValue = forwardRef<any, Props>(
               borderWidth: 1,
               paddingHorizontal: 12,
               paddingVertical: 6,
-              borderRadius: 20,
+              borderRadius: 24,
               borderColor: colors.inputBorder,
               flexDirection: 'row',
               alignItems: 'center',

@@ -1,6 +1,7 @@
 import React, { useCallback, useMemo, useRef } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { BottomSheetBackdrop, BottomSheetModal, BottomSheetView } from '@gorhom/bottom-sheet';
+import type { BottomSheetBackdropProps } from '@gorhom/bottom-sheet';
 import { ScrollView } from 'react-native-gesture-handler';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { MaterialIcons } from '@expo/vector-icons';
@@ -55,7 +56,7 @@ export default function ColorPickerSheet({
   const close = useCallback(() => sheetRef.current?.dismiss(), []);
 
   const renderBackdrop = useCallback(
-    (props: any) => (
+    (props: BottomSheetBackdropProps) => (
       <BottomSheetBackdrop
         {...props}
         pressBehavior="close"
@@ -133,7 +134,7 @@ const styles = StyleSheet.create({
   rowSwatch: {
     width: 22,
     height: 22,
-    borderRadius: 7,
+    borderRadius: 8,
   },
   value: {
     fontSize: FontSize.base,
@@ -166,7 +167,7 @@ const styles = StyleSheet.create({
   cellSwatch: {
     width: SWATCH_SIZE,
     height: SWATCH_SIZE,
-    borderRadius: 12,
+    borderRadius: 14,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -178,6 +179,6 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   cellNameActive: {
-    fontFamily: 'Inter-700',
+    fontFamily: 'Inter-600',
   },
 });

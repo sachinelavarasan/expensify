@@ -16,6 +16,7 @@ export const useRecurringTransactions = () => {
   const {
     data: recurringTransactions,
     isLoading,
+    isError,
     refetch,
   } = useQuery({
     queryKey: queryKeys.recurringTransactions,
@@ -30,6 +31,7 @@ export const useRecurringTransactions = () => {
   return {
     recurringTransactions: recurringTransactions || [],
     loading: isLoading,
+    isError,
     refetch,
   };
 };
@@ -44,7 +46,7 @@ export const useAddRecurringTransaction = () => {
     },
     onSuccess: (created) => {
       queryClient.invalidateQueries({ queryKey: queryKeys.recurringTransactions });
-      syncPlannedPaymentReminders(created?.exp_rt_id);
+      syncPlannedPaymentReminders(created?.exp_rt_id, { askPermission: true });
     },
   });
 };
@@ -59,7 +61,7 @@ export const useUpdateRecurringTransaction = () => {
     },
     onSuccess: (_data, variables) => {
       queryClient.invalidateQueries({ queryKey: queryKeys.recurringTransactions });
-      syncPlannedPaymentReminders(variables.exp_rt_id);
+      syncPlannedPaymentReminders(variables.exp_rt_id, { askPermission: true });
     },
   });
 };

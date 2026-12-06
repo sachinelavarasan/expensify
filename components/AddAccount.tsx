@@ -27,6 +27,7 @@ import { getApiErrorMessage } from '@/lib/apiClient';
 import { formatToCurrency } from '@/utils/formatter';
 import { FontSize } from '@/utils/Typography';
 import CustomSwitch from './Switch';
+import { cardSurface } from '@/utils/cardSurface';
 
 const schema = z.object({
   exp_ba_name: z.string().trim().min(3, { message: 'Name should be minimum 3 characters' }),
@@ -42,7 +43,16 @@ const schema = z.object({
 
 type BankAccount = z.infer<typeof schema>;
 
-const AddAccount = ({ account, exp_ba_id }: { account?: BankAccount; exp_ba_id?: string }) => {
+type AddAccountProps = {
+  account?: BankAccount;
+  exp_ba_id?: string;
+  // Opt-in: replaces the default "Add New" / edit-icon trigger with a custom
+  // one (e.g. the translucent pill on the Profile net worth card). Receives
+  // the function that opens the add/edit modal.
+  renderTrigger?: (open: () => void) => React.ReactNode;
+};
+
+const AddAccount = ({ account, exp_ba_id, renderTrigger }: AddAccountProps) => {
   const { colors } = useThemeContext();
   const [show, setShow] = useState(false);
   const { mutateAsync: addBankAccount, isPending: isLoading } = useAddBankAccount();
@@ -153,21 +163,25 @@ const AddAccount = ({ account, exp_ba_id }: { account?: BankAccount; exp_ba_id?:
   };
   return (
     <>
-      <Pressable onPress={toggleModal} style={{ borderRadius: 40, overflow: 'hidden' }}>
-        {exp_ba_id ? (
-          <View style={[styles.iconWrapper, { backgroundColor: `${colors.primary}1A` }]}>
-            <MaterialCommunityIcons name="circle-edit-outline" size={20} color={colors.primary} />
-          </View>
-        ) : (
-          <View
-            style={[
-              styles.addbutton,
-              { backgroundColor: colors.primary, shadowColor: colors.primary },
-            ]}>
-            <Text style={[styles.text, { color: colors.onPrimary }]}>Add New</Text>
-          </View>
-        )}
-      </Pressable>
+      {renderTrigger ? (
+        renderTrigger(toggleModal)
+      ) : (
+        <Pressable onPress={toggleModal} style={{ borderRadius: 40, overflow: 'hidden' }}>
+          {exp_ba_id ? (
+            <View style={[styles.iconWrapper, { backgroundColor: `${colors.primary}1A` }]}>
+              <MaterialCommunityIcons name="circle-edit-outline" size={20} color={colors.primary} />
+            </View>
+          ) : (
+            <View
+              style={[
+                styles.addbutton,
+                { backgroundColor: colors.primary, shadowColor: colors.primary },
+              ]}>
+              <Text style={[styles.text, { color: colors.onPrimary }]}>Add New</Text>
+            </View>
+          )}
+        </Pressable>
+      )}
 
       <ModalCard
         visible={show}
@@ -207,7 +221,7 @@ const AddAccount = ({ account, exp_ba_id }: { account?: BankAccount; exp_ba_id?:
           <View
             style={[
               styles.primaryCard,
-              { backgroundColor: colors.inputColor, borderColor: colors.inputBorder },
+              cardSurface(colors),
             ]}>
             <View style={{ flex: 1 }}>
               <Text style={[styles.primaryTitle, { color: colors.title }]}>Primary Account</Text>
@@ -221,7 +235,7 @@ const AddAccount = ({ account, exp_ba_id }: { account?: BankAccount; exp_ba_id?:
           <View
             style={[
               styles.primaryCard,
-              { backgroundColor: colors.inputColor, borderColor: colors.inputBorder },
+              cardSurface(colors),
             ]}>
             <View style={{ flex: 1 }}>
               <Text style={[styles.primaryTitle, { color: colors.title }]}>Set as Primary</Text>
@@ -231,7 +245,13 @@ const AddAccount = ({ account, exp_ba_id }: { account?: BankAccount; exp_ba_id?:
             </View>
             <Controller
               control={control}
-              render={({ field }) => <CustomSwitch value={field.value} onChange={field.onChange} />}
+              render={({ field }) => (
+                <CustomSwitch
+                  accessibilityLabel="Set as Primary"
+                  value={field.value}
+                  onChange={field.onChange}
+                />
+              )}
               name="exp_ba_is_primary"
             />
           </View>
@@ -258,7 +278,7 @@ const AddAccount = ({ account, exp_ba_id }: { account?: BankAccount; exp_ba_id?:
             renderItem={({ item }) => {
               return (
                 <View style={{ padding: 5 }}>
-                  <Pressable
+                  <Pressable accessibilityRole="button" accessibilityLabel={`Icon ${item}`} accessibilityState={{ selected: selectedIcon === item }}
                     key={item}
                     style={[styles.iconBox]}
                     onPress={() => {
@@ -271,7 +291,7 @@ const AddAccount = ({ account, exp_ba_id }: { account?: BankAccount; exp_ba_id?:
                       style={{
                         backgroundColor: selectedIcon === item ? colors.primary : colors.cardBg,
                         padding: 5,
-                        borderRadius: 5,
+                        borderRadius: 8,
                       }}>
                       <MaterialIcons
                         name={item as React.ComponentProps<typeof MaterialIcons>['name']}
@@ -379,12 +399,12 @@ const styles = StyleSheet.create({
   iconWrapper: {
     width: 40,
     height: 40,
-    borderRadius: 20,
+    borderRadius: 24,
     alignItems: 'center',
     justifyContent: 'center',
   },
   text: {
     fontSize: 14,
-    fontFamily: 'Inter-600',
+    fontFamily: 'Inter-500',
   },
 });

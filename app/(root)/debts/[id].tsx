@@ -2,13 +2,16 @@ import React, { useState } from 'react';
 import {
   ActivityIndicator,
   FlatList,
+  Share,
   StyleSheet,
+  Switch,
   Text,
   TouchableOpacity,
   View,
 } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { MaterialIcons, Feather } from '@expo/vector-icons';
+import { MaterialIcons, Feather, Ionicons } from '@expo/vector-icons';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { format, parseISO } from 'date-fns';
 import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -36,6 +39,20 @@ import { getApiErrorMessage } from '@/lib/apiClient';
 import { formatToCurrency } from '@/utils/formatter';
 import { FontSize } from '@/utils/Typography';
 import { useConfirm } from '@/hooks/useConfirm';
+import TimePickerPaperWithButton from '@/components/TimePickerPaperWithButton';
+import {
+  DEFAULT_DEBT_REMINDER_TIME,
+  buildDebtNudgeMessage,
+  describeDueStatus,
+  getDebtDueStatus,
+  getDebtReminderTime,
+  isDebtReminderMuted,
+  setDebtReminderTime,
+  setDebtReminderMuted,
+  syncDebtReminders,
+} from '@/utils/debtReminders';
+import { registerForPushNotificationsCheck } from '@/utils/registerForPushNotificationsAsync';
+import { cardSurface } from '@/utils/cardSurface';
 
 const repaymentSchema = z.object({
   exp_dr_amount: z
@@ -58,6 +75,43 @@ export default function DebtDetail() {
   const { mutateAsync: deleteDebt, isPending: isDeleting } = useDeleteDebt();
   const { mutateAsync: addRepayment, isPending: isAddingRepayment } = useAddDebtRepayment();
   const { mutateAsync: deleteRepayment } = useDeleteDebtRepayment();
+  const queryClient = useQueryClient();
+  const mutedKey = ['debtReminderMuted', id] as const;
+  const { data: reminderMuted = false } = useQuery({
+    queryKey: mutedKey,
+    queryFn: () => isDebtReminderMuted(id),
+    enabled: !!id,
+  });
+  const [savingReminder, setSavingReminder] = useState(false);
+  const { data: reminderTime = DEFAULT_DEBT_REMINDER_TIME } = useQuery({
+    queryKey: ['debtReminderTime'],
+    queryFn: getDebtReminderTime,
+  });
+
+  const changeReminderTime = async (time: string) => {
+    if (!time || time === reminderTime) return;
+    queryClient.setQueryData(['debtReminderTime'], time);
+    await setDebtReminderTime(time);
+    await syncDebtReminders();
+    showToast({
+      text1: `Debt reminders will come at ${time}`,
+      type: 'success',
+      position: 'bottom',
+    });
+  };
+
+  const toggleReminder = async (on: boolean) => {
+    if (!id || savingReminder) return;
+    setSavingReminder(true);
+    try {
+      if (on && !(await registerForPushNotificationsCheck())) return;
+      await setDebtReminderMuted(id, !on);
+      queryClient.setQueryData(mutedKey, !on);
+      await syncDebtReminders();
+    } finally {
+      setSavingReminder(false);
+    }
+  };
 
   const [repaymentModalVisible, setRepaymentModalVisible] = useState(false);
 
@@ -139,6 +193,45 @@ export default function DebtDetail() {
   const remaining = Math.max(total - debt.repaidAmount, 0);
   const isSettled = remaining <= 0;
   const owedToMe = debt.exp_dt_direction === 'owed_to_me';
+  const dueStatus = getDebtDueStatus(debt.exp_dt_due_date, remaining);
+  const dueUrgent = dueStatus?.kind === 'overdue' || dueStatus?.kind === 'today';
+
+  const handleMarkSettled = async () => {
+    const confirmed = await confirm({
+      title: 'Mark as settled?',
+      message: `This logs a repayment of ${formatToCurrency(remaining)} dated today.`,
+      confirmText: 'Mark settled',
+      cancelText: 'Cancel',
+    });
+    if (!confirmed) return;
+    addRepayment({
+      debtId: debt.exp_dt_id,
+      data: {
+        exp_dr_amount: remaining.toFixed(2),
+        exp_dr_date: format(new Date(), 'yyyy-MM-dd'),
+        exp_dr_note: 'Settled in full',
+      },
+    })
+      .then(() => {
+        showToast({ text1: 'Debt settled', type: 'success', position: 'bottom' });
+      })
+      .catch((err) => {
+        showToast({ text1: getApiErrorMessage(err, 'Server Error'), type: 'error', position: 'bottom' });
+      });
+  };
+
+  const handleSendReminder = () => {
+    Share.share({
+      message: buildDebtNudgeMessage({
+        name: debt.exp_dt_person_name,
+        total,
+        remaining,
+        dueDate: debt.exp_dt_due_date,
+      }),
+    }).catch(() => {
+      showToast({ text1: 'Could not open share sheet', type: 'error', position: 'bottom' });
+    });
+  };
 
   return (
     <SafeAreaViewComponent edges={['top']}>
@@ -147,7 +240,7 @@ export default function DebtDetail() {
           <ProfileHeader title="Debt Details" paddingHorizontal={false}>
             <View style={{ gap: 20, flexDirection: 'row', alignItems: 'center' }}>
               <AddDebt debt={debt} exp_dt_id={debt.exp_dt_id} />
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel="Delete debt"
                 style={[styles.iconButton, { backgroundColor: `${colors.expense}1A` }]}
                 onPress={handleDelete}
                 disabled={isDeleting}>
@@ -168,7 +261,7 @@ export default function DebtDetail() {
               <View
                 style={[
                   styles.summaryCard,
-                  { backgroundColor: colors.inputColor, borderColor: colors.inputBorder },
+                  cardSurface(colors),
                 ]}>
                 <View style={styles.summaryHeader}>
                   <View
@@ -191,6 +284,22 @@ export default function DebtDetail() {
                       {!!debt.exp_dt_due_date &&
                         ` • Due ${format(parseISO(debt.exp_dt_due_date), 'do MMM yyyy')}`}
                     </Text>
+                    {!!dueStatus && (
+                      <Text
+                        style={[
+                          styles.subText,
+                          {
+                            color: dueUrgent
+                              ? colors.expense
+                              : dueStatus.kind === 'soon'
+                                ? colors.warningText
+                                : colors.description,
+                            fontFamily: 'Inter-600',
+                          },
+                        ]}>
+                        {describeDueStatus(dueStatus)}
+                      </Text>
+                    )}
                   </View>
                 </View>
 
@@ -221,13 +330,107 @@ export default function DebtDetail() {
               </View>
 
               <Spacer height={16} />
-              <TouchableOpacity
-                style={[styles.button, { backgroundColor: colors.primary }]}
-                onPress={() => setRepaymentModalVisible(true)}>
-                <Text style={[styles.buttonText, { color: colors.onPrimary }]}>
-                  Log Repayment
-                </Text>
-              </TouchableOpacity>
+              {!isSettled && (
+                <View style={{ flexDirection: 'row', gap: 10 }}>
+                  <TouchableOpacity
+                    style={[styles.button, { flex: 1, backgroundColor: colors.primary }]}
+                    onPress={() => setRepaymentModalVisible(true)}>
+                    <Text style={[styles.buttonText, { color: colors.onPrimary }]}>
+                      Log Repayment
+                    </Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    accessibilityRole="button"
+                    accessibilityLabel={`Mark as settled, logs ${formatToCurrency(remaining)}`}
+                    style={[
+                      styles.button,
+                      styles.outlineButton,
+                      { flex: 1, borderColor: colors.income },
+                      isAddingRepayment && styles.disable,
+                    ]}
+                    disabled={isAddingRepayment}
+                    onPress={handleMarkSettled}>
+                    <Feather name="check-circle" size={16} color={colors.income} />
+                    <Text style={[styles.buttonText, { color: colors.income }]}>Mark settled</Text>
+                  </TouchableOpacity>
+                </View>
+              )}
+
+              {!isSettled && owedToMe && (
+                <>
+                  <Spacer height={10} />
+                  <TouchableOpacity
+                    accessibilityRole="button"
+                    accessibilityLabel={`Send a payment reminder to ${debt.exp_dt_person_name}`}
+                    style={[styles.button, styles.outlineButton, { borderColor: colors.primary }]}
+                    onPress={handleSendReminder}>
+                    <Feather name="send" size={16} color={colors.primary} />
+                    <Text style={[styles.buttonText, { color: colors.primary }]}>
+                      Send {debt.exp_dt_person_name} a reminder
+                    </Text>
+                  </TouchableOpacity>
+                </>
+              )}
+
+              {!isSettled && (
+                <>
+                  <Spacer height={12} />
+                  <View
+                    style={[
+                      styles.reminderRow,
+                      cardSurface(colors),
+                    ]}>
+                    <Ionicons
+                      name={
+                        debt.exp_dt_due_date && !reminderMuted
+                          ? 'notifications-outline'
+                          : 'notifications-off-outline'
+                      }
+                      size={20}
+                      color={colors.primary}
+                    />
+                    <View style={{ flex: 1 }}>
+                      <Text style={[styles.reminderTitle, { color: colors.title }]}>
+                        Due date reminders
+                      </Text>
+                      <Text style={[styles.subText, { color: colors.description }]}>
+                        {debt.exp_dt_due_date
+                          ? 'A day before, on the day, and 3 days after if still open.'
+                          : 'Add a due date (edit, top right) to get reminded.'}
+                      </Text>
+                    </View>
+                    {!!debt.exp_dt_due_date && (
+                      <Switch
+                        accessibilityLabel="Due date reminders"
+                        value={!reminderMuted}
+                        disabled={savingReminder}
+                        onValueChange={toggleReminder}
+                        trackColor={{ true: colors.primary }}
+                      />
+                    )}
+                  </View>
+                  {!!debt.exp_dt_due_date && !reminderMuted && (
+                    <View
+                      style={[
+                        styles.reminderTimeRow,
+                        cardSurface(colors),
+                      ]}>
+                      <View style={{ flex: 1 }}>
+                        <Text style={[styles.reminderTitle, { color: colors.title }]}>
+                          Reminder time
+                        </Text>
+                        <Text style={[styles.subText, { color: colors.description }]}>
+                          Applies to all debt reminders on this phone.
+                        </Text>
+                      </View>
+                      <TimePickerPaperWithButton
+                        value={reminderTime}
+                        onChange={changeReminderTime}
+                      />
+                    </View>
+                  )}
+                </>
+              )}
 
               <Spacer height={16} />
               <Text style={[styles.sectionLabel, { color: colors.description }]}>
@@ -243,7 +446,7 @@ export default function DebtDetail() {
             <View
               style={[
                 styles.repaymentRow,
-                { backgroundColor: colors.inputColor, borderColor: colors.inputBorder },
+                cardSurface(colors),
               ]}>
               <View style={{ flex: 1 }}>
                 <Text style={[styles.repaymentAmount, { color: colors.title }]}>
@@ -254,7 +457,7 @@ export default function DebtDetail() {
                   {!!item.exp_dr_note && ` • ${item.exp_dr_note}`}
                 </Text>
               </View>
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel="Delete repayment"
                 onPress={() => handleDeleteRepayment(item.exp_dr_id)}
                 hitSlop={10}>
                 <Feather name="trash-2" size={16} color={colors.description} />
@@ -267,7 +470,8 @@ export default function DebtDetail() {
         <ModalCard
           visible={repaymentModalVisible}
           onClose={() => setRepaymentModalVisible(false)}
-          title="Log Repayment">
+          title="Log Repayment"
+          closeDisabled={isAddingRepayment}>
           <Controller
             control={control}
             render={({ field }) => (
@@ -344,13 +548,13 @@ const styles = StyleSheet.create({
   iconButton: {
     width: 40,
     height: 40,
-    borderRadius: 20,
+    borderRadius: 24,
     alignItems: 'center',
     justifyContent: 'center',
   },
   summaryCard: {
     borderWidth: 1,
-    borderRadius: 16,
+    borderRadius: 14,
     padding: 16,
   },
   summaryHeader: {
@@ -361,13 +565,13 @@ const styles = StyleSheet.create({
   iconBadge: {
     width: 40,
     height: 40,
-    borderRadius: 12,
+    borderRadius: 14,
     alignItems: 'center',
     justifyContent: 'center',
   },
   personName: {
     fontSize: FontSize.md,
-    fontFamily: 'Inter-700',
+    fontFamily: 'Inter-600',
   },
   subText: {
     fontSize: FontSize.sm,
@@ -382,7 +586,7 @@ const styles = StyleSheet.create({
   },
   remainingAmount: {
     fontSize: 28,
-    fontFamily: 'Inter-700',
+    fontFamily: 'Inter-600',
     marginTop: 2,
   },
   noteText: {
@@ -393,7 +597,7 @@ const styles = StyleSheet.create({
   button: {
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: 12,
+    borderRadius: 14,
     paddingVertical: 12,
   },
   buttonText: {
@@ -401,9 +605,35 @@ const styles = StyleSheet.create({
     fontFamily: 'Inter-600',
   },
   disable: { opacity: 0.6 },
+  outlineButton: {
+    borderWidth: 1,
+    flexDirection: 'row',
+    gap: 8,
+  },
+  reminderRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    borderWidth: 1,
+    borderRadius: 14,
+    padding: 12,
+  },
+  reminderTimeRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    borderWidth: 1,
+    borderRadius: 14,
+    padding: 12,
+    marginTop: 8,
+  },
+  reminderTitle: {
+    fontSize: FontSize.base,
+    fontFamily: 'Inter-600',
+  },
   sectionLabel: {
     fontSize: FontSize.sm,
-    fontFamily: 'Inter-600',
+    fontFamily: 'Inter-500',
     textTransform: 'uppercase',
     letterSpacing: 0.4,
   },
@@ -412,7 +642,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     borderWidth: 1,
-    borderRadius: 10,
+    borderRadius: 8,
     padding: 12,
   },
   repaymentAmount: {

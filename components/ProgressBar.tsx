@@ -76,6 +76,6 @@ const styles = StyleSheet.create({
   },
   labelText: {
     fontSize: 10,
-    fontFamily: 'Inter-600',
+    fontFamily: 'Inter-500',
   },
 });

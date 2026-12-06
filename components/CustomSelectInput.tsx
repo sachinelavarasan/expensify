@@ -5,8 +5,8 @@ import { FontAwesome } from '@expo/vector-icons';
 import { useThemeContext } from '@/contexts/ThemedContext';
 
 interface Option {
-  key: any;
-  value: any;
+  key: string | number;
+  value: string;
 }
 
 interface CustomSelectInputProps {
@@ -176,7 +176,7 @@ const styles = StyleSheet.create({
   clearText: {
     fontSize: 12,
     marginBottom: 6,
-    fontFamily: 'Inter-600',
+    fontFamily: 'Inter-500',
   },
   error: {
     fontSize: 12,

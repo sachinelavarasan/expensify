@@ -61,11 +61,11 @@ export default function CalendarPickerSheet({
       presentation="sheet"
       title={title || 'Pick a date'}>
       <View style={styles.yearRow}>
-        <TouchableOpacity onPress={() => goToYear(-1)} style={styles.arrowButton} hitSlop={8}>
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Previous year" onPress={() => goToYear(-1)} style={styles.arrowButton} hitSlop={8}>
           <MaterialIcons name="keyboard-arrow-left" size={22} color={colors.arrowColor} />
         </TouchableOpacity>
         <Text style={[styles.yearText, { color: colors.title }]}>{pickerDate.getFullYear()}</Text>
-        <TouchableOpacity onPress={() => goToYear(1)} style={styles.arrowButton} hitSlop={8}>
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Next year" onPress={() => goToYear(1)} style={styles.arrowButton} hitSlop={8}>
           <MaterialIcons name="keyboard-arrow-right" size={22} color={colors.arrowColor} />
         </TouchableOpacity>
       </View>
@@ -145,7 +145,7 @@ const styles = StyleSheet.create({
   },
   yearText: {
     fontSize: 16,
-    fontFamily: 'Inter-700',
+    fontFamily: 'Inter-600',
     minWidth: 60,
     textAlign: 'center',
   },
@@ -157,12 +157,12 @@ const styles = StyleSheet.create({
   monthChip: {
     paddingHorizontal: 14,
     paddingVertical: 8,
-    borderRadius: 20,
+    borderRadius: 24,
     alignItems: 'center',
     justifyContent: 'center',
   },
   monthChipText: {
     fontSize: 13,
-    fontFamily: 'Inter-600',
+    fontFamily: 'Inter-500',
   },
 });

@@ -22,7 +22,7 @@ export default function CategorySelector({
   onSelect,
   multiple = false,
 }: Props) {
-  const { colors } = useThemeContext();
+  const { colors, categoryColor } = useThemeContext();
 
   const isSelected = (id: string) =>
     multiple ? ((selected as string[] | undefined)?.includes(id) ?? false) : selected === id;
@@ -34,7 +34,7 @@ export default function CategorySelector({
       contentContainerStyle={styles.strip}>
       {categories.map((item) => {
         const active = isSelected(item.exp_tc_id);
-        const itemColor = item.exp_tc_icon_bg_color || colors.categoryFallbackIcon;
+        const itemColor = categoryColor(item.exp_tc_icon_bg_color);
         return (
           <Pressable
             key={item.exp_tc_id}
@@ -117,6 +117,6 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   labelActive: {
-    fontFamily: 'Inter-700',
+    fontFamily: 'Inter-600',
   },
 });

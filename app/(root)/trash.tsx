@@ -17,6 +17,7 @@ import { ThemedView } from '@/components/ThemedView';
 import ProfileHeader from '@/components/ProfileHeader';
 import TransactionCard from '@/components/TransactionCard';
 import Emptystate from '@/components/Emptystate';
+import LoadErrorState from '@/components/LoadErrorState';
 import OverlayLoader from '@/components/Overlay';
 import Spacer from '@/components/Spacer';
 import { showToast } from '@/components/ToastMessage';
@@ -32,6 +33,7 @@ import { formatToCurrency } from '@/utils/formatter';
 import { FontSize } from '@/utils/Typography';
 import { Itransaction } from '@/types';
 import { useConfirm } from '@/hooks/useConfirm';
+import { cardSurface } from '@/utils/cardSurface';
 
 const TRASH_RETENTION_DAYS = 30;
 
@@ -46,14 +48,14 @@ function getDaysLeft(deletedAt?: string | null): number | null {
 
 function getDaysLeftTier(daysLeft: number, colors: ReturnType<typeof useThemeContext>['colors']) {
   if (daysLeft <= 3) return { bg: `${colors.expense}1A`, fg: colors.expense };
-  if (daysLeft <= 10) return { bg: '#F59E0B1A', fg: '#F59E0B' };
+  if (daysLeft <= 10) return { bg: `${colors.warningText}1A`, fg: colors.warningText };
   return { bg: colors.barBackground, fg: colors.lighterTitle };
 }
 
 export default function Trash() {
   const { confirm, confirmModal } = useConfirm();
   const { colors } = useThemeContext();
-  const { trashed, isLoading, refetch } = useGetTrashedTransactions();
+  const { trashed, isLoading, error, refetch } = useGetTrashedTransactions();
   const { mutateAsync: restoreTransaction } = useRestoreTransaction();
   const { mutateAsync: purgeTransaction } = usePurgeTransaction();
 
@@ -156,10 +158,14 @@ export default function Trash() {
             style={{ paddingHorizontal: 10 }}
             contentContainerStyle={{ paddingBottom: 50, paddingTop: 5 }}
             ListEmptyComponent={
-              <Emptystate
-                title="Trash is empty"
-                description="Deleted transactions will show up here for 30 days before they're permanently removed."
-              />
+              error ? (
+                <LoadErrorState what="trash" onRetry={refetch} />
+              ) : (
+                <Emptystate
+                  title="Trash is empty"
+                  description="Deleted transactions will show up here for 30 days before they're permanently removed."
+                />
+              )
             }
             ListFooterComponent={
               trashed.length > 0 ? (
@@ -180,7 +186,7 @@ export default function Trash() {
                 <View
                   style={[
                     styles.row,
-                    { backgroundColor: colors.cardBg, borderColor: colors.borderColor },
+                    cardSurface(colors),
                   ]}>
                   <View style={{ flex: 1 }}>
                     <TransactionCard key={item.exp_ts_id} {...item} showTsTime={value} noRedirect />
@@ -194,12 +200,12 @@ export default function Trash() {
                     )}
                   </View>
                   <View style={styles.actions}>
-                    <TouchableOpacity
+                    <TouchableOpacity accessibilityRole="button" accessibilityLabel="Restore transaction"
                       style={[styles.actionButton, { backgroundColor: `${colors.income}1A` }]}
                       onPress={() => handleRestore(item.exp_ts_id)}>
                       <MaterialIcons name="restore" size={18} color={colors.income} />
                     </TouchableOpacity>
-                    <TouchableOpacity
+                    <TouchableOpacity accessibilityRole="button" accessibilityLabel="Delete permanently"
                       style={[styles.actionButton, { backgroundColor: `${colors.expense}1A` }]}
                       onPress={() => handlePurge(item.exp_ts_id)}>
                       <MaterialIcons name="delete-sweep" size={18} color={colors.expense} />
@@ -256,13 +262,13 @@ const styles = StyleSheet.create({
   },
   dateHeader: {
     fontSize: FontSize.sm,
-    fontFamily: 'Inter-700',
+    fontFamily: 'Inter-600',
     textTransform: 'uppercase',
     letterSpacing: 0.4,
   },
   totalAmount: {
     fontSize: FontSize.sm,
-    fontFamily: 'Inter-700',
+    fontFamily: 'Inter-600',
   },
   row: {
     flexDirection: 'row',
@@ -289,7 +295,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     alignSelf: 'flex-start',
     gap: 5,
-    borderRadius: 20,
+    borderRadius: 24,
     paddingVertical: 3,
     paddingHorizontal: 8,
     marginTop: 2,
@@ -302,13 +308,13 @@ const styles = StyleSheet.create({
   },
   daysText: {
     fontSize: FontSize.xs,
-    fontFamily: 'Inter-700',
+    fontFamily: 'Inter-600',
   },
   policyNote: {
     flexDirection: 'row',
     alignItems: 'flex-start',
     gap: 8,
-    borderRadius: 12,
+    borderRadius: 14,
     padding: 12,
     marginTop: 10,
   },

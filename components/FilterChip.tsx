@@ -36,7 +36,9 @@ export default function FilterChip({
         alignItems: 'center',
         gap: 4,
       }}
-      onPress={onRemove}>
+      onPress={onRemove}
+      accessibilityRole="button"
+      accessibilityLabel={`${value ? `${label}: ${value}` : label}. Remove filter`}>
       <Text
         style={{
           color: isSolid ? tintColor : colors.secondary,
@@ -50,7 +52,7 @@ export default function FilterChip({
               style={{
                 color: isSolid ? tintColor : colors.title,
                 textTransform: 'capitalize',
-                fontFamily: 'Inter-700',
+                fontFamily: 'Inter-600',
               }}>
               {value}
             </Text>

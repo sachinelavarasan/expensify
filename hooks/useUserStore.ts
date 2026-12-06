@@ -73,3 +73,15 @@ export const useRemoveProfileImage = () => {
     },
   });
 };
+
+/** Permanently deletes the account and all its data (password re-checked by the API). */
+export const useDeleteAccount = () => {
+  return useMutation({
+    mutationFn: async (password: string) => {
+      const response = await apiClient.post<{ message: string }>('/expensify/account/delete', {
+        password,
+      });
+      return response.data;
+    },
+  });
+};

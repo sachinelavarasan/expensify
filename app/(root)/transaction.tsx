@@ -45,6 +45,15 @@ import {
   usePurgeTransaction,
   useSaveTransaction,
 } from '@/hooks/useTransaction';
+import { useUndoDelete } from '@/hooks/useUndoDelete';
+import type { PrefillTransaction } from '@/utils/upcomingPayments';
+import {
+  LastTransactionDefaults,
+  loadLastTransactionDefaults,
+  rememberTransactionDefaults,
+  resolveDefaultAccountId,
+  resolveDefaultCategoryId,
+} from '@/utils/lastTransactionDefaults';
 import { showToast } from '@/components/ToastMessage';
 import { notifyBudgetThresholdIfCrossed } from '@/utils/notifyBudgetThreshold';
 import ProfileHeader from '@/components/ProfileHeader';
@@ -63,6 +72,7 @@ import { formatFullCurrency } from '@/utils/formatter';
 import { getAppCurrency } from '@/utils/functions';
 import { getApiErrorMessage } from '@/lib/apiClient';
 import { useConfirm } from '@/hooks/useConfirm';
+import { cardSurface } from '@/utils/cardSurface';
 
 export default function Transaction() {
   const [isBulk, setIsBulk] = useState(false);
@@ -72,11 +82,25 @@ export default function Transaction() {
   const { colors } = useThemeContext();
   const { categories } = useGetCategoryCache();
   const { accounts } = useGetUserBankAccounts();
-  const { exp_ts_id, starred, prefillTransfer: prefillTransferParam } = useLocalSearchParams() as {
+  const {
+    exp_ts_id,
+    starred,
+    prefillTransfer: prefillTransferParam,
+    type: typeParam,
+    prefill: prefillParam,
+  } = useLocalSearchParams() as {
     exp_ts_id?: string;
     starred?: boolean;
     prefillTransfer?: string;
+    // JSON from Home's "Upcoming" sheet - logs a recurring item / payment
+    // reminder as a new transaction. See PrefillTransaction below.
+    prefill?: string;
+    // Preselects the type for a new transaction - used by the home-screen
+    // widget and app-icon shortcuts (expensify://transaction?type=2).
+    // 1 = expense (default), 2 = income, 3 = transfer.
+    type?: string;
   };
+  const initialTypeId = typeParam === '2' ? 2 : typeParam === '3' ? 3 : 1;
   const { data: existingTransaction, isLoading: isFetching } = useFetchTransaction(exp_ts_id);
   // Transfers are delete-only once created (see isExistingTransfer below), so
   // "editing" one is offered as delete-the-old + open a fresh Transfer form
@@ -107,6 +131,7 @@ export default function Transaction() {
   const { mutateAsync: deleteAttachment } = useDeleteTransactionAttachment();
   const isSaving = isLoading || isUploadingAttachment || isCreatingTransfer;
   const { mutateAsync: deleteTransaction, isPending: isDeleting } = useDeleteTransaction();
+  const offerUndo = useUndoDelete();
   const { mutateAsync: purgeTransaction } = usePurgeTransaction();
   const { templates, saveTemplate, deleteTemplate } = useTransactionTemplates();
   const [templateModalVisible, setTemplateModalVisible] = useState(false);
@@ -134,6 +159,7 @@ export default function Transaction() {
     watch,
     reset,
     getValues,
+    getFieldState,
     setValue,
     setError,
     clearErrors,
@@ -146,7 +172,7 @@ export default function Transaction() {
       exp_ts_time: '',
       exp_ts_amount: undefined,
       exp_tc_id: undefined,
-      exp_tt_id: 1,
+      exp_tt_id: initialTypeId,
       exp_st_id: false,
       exp_ts_bank_account_id: undefined,
       exp_ts_to_bank_account_id: undefined,
@@ -174,6 +200,65 @@ export default function Transaction() {
   const [suggestionsDisabled, setSuggestionsDisabled] = useState(false);
   const lastSuggestionKeyRef = useRef<string | null>(null);
   const { mutateAsync: fetchCategorySuggestion } = useAICategorySuggestion();
+
+  // Last-used account/category for new transactions (see utils/lastTransactionDefaults).
+  // A remembered category is only a *soft* default: autoFilledCategoryId marks
+  // it so the AI suggestion can still run and offer a different category,
+  // until the user picks one themselves.
+  const [lastDefaults, setLastDefaults] = useState<LastTransactionDefaults | null>(null);
+  const [autoFilledCategoryId, setAutoFilledCategoryId] = useState<string | null>(null);
+  const defaultsAppliedRef = useRef(false);
+
+  useEffect(() => {
+    loadLastTransactionDefaults().then(setLastDefaults);
+  }, []);
+
+  useEffect(() => {
+    if (exp_ts_id || prefillTransfer || defaultsAppliedRef.current) return;
+    if (!lastDefaults || accounts.length === 0) return;
+    defaultsAppliedRef.current = true;
+
+    const typeId = getValues('exp_tt_id');
+    if (typeId === 3) return;
+
+    // Only replace values nobody chose yet - the primary account auto-picked
+    // on mount isn't "dirty", but a template or a manual pick is.
+    if (!getFieldState('exp_ts_bank_account_id').isDirty) {
+      const accountId = resolveDefaultAccountId(lastDefaults, accounts);
+      if (accountId) setValue('exp_ts_bank_account_id', accountId);
+    }
+    if (!getValues('exp_tc_id') && !getFieldState('exp_tc_id').isDirty) {
+      const categoryId = resolveDefaultCategoryId(lastDefaults, categories, typeId);
+      if (categoryId) {
+        setValue('exp_tc_id', categoryId);
+        setAutoFilledCategoryId(categoryId);
+      }
+    }
+  }, [exp_ts_id, prefillTransfer, lastDefaults, accounts, categories, getValues, getFieldState, setValue]);
+
+  // "Log" from the Upcoming sheet: fill the form from the recurring item. Set
+  // as dirty so the remembered-defaults effect above never overwrites it.
+  const prefill = useMemo(() => {
+    if (!prefillParam) return null;
+    try {
+      return JSON.parse(prefillParam) as PrefillTransaction;
+    } catch {
+      return null;
+    }
+  }, [prefillParam]);
+
+  useEffect(() => {
+    if (!prefill || exp_ts_id) return;
+    defaultsAppliedRef.current = true;
+    const opts = { shouldDirty: true };
+    if (prefill.typeId === 1 || prefill.typeId === 2) setValue('exp_tt_id', prefill.typeId, opts);
+    if (prefill.title) setValue('exp_ts_title', prefill.title, opts);
+    if (prefill.amount) setValue('exp_ts_amount', prefill.amount, opts);
+    if (prefill.note) setValue('exp_ts_note', prefill.note, opts);
+    if (prefill.categoryId) setValue('exp_tc_id', prefill.categoryId, opts);
+    if (prefill.accountId) setValue('exp_ts_bank_account_id', prefill.accountId, opts);
+    if (prefill.date) setValue('exp_ts_date', prefill.date, opts);
+  }, [prefill, exp_ts_id, setValue]);
   const debouncedTitle = useDebouncedValue(exp_ts_title, 600);
 
   useEffect(() => {
@@ -182,7 +267,7 @@ export default function Transaction() {
 
     if (
       exp_ts_id ||
-      exp_tc_id ||
+      (exp_tc_id && exp_tc_id !== autoFilledCategoryId) ||
       suggestionsDisabled ||
       trimmedTitle.length < 3 ||
       lastSuggestionKeyRef.current === suggestionKey
@@ -193,9 +278,10 @@ export default function Transaction() {
 
     fetchCategorySuggestion({ title: trimmedTitle, exp_tt_id })
       .then((categoryId) => {
-        const category = categoryId
-          ? categories.find((item) => item.exp_tc_id === categoryId)
-          : null;
+        const category =
+          categoryId && categoryId !== exp_tc_id
+            ? categories.find((item) => item.exp_tc_id === categoryId)
+            : null;
         setCategorySuggestion(
           category
             ? {
@@ -216,6 +302,7 @@ export default function Transaction() {
     suggestionsDisabled,
     categories,
     fetchCategorySuggestion,
+    autoFilledCategoryId,
   ]);
 
   useEffect(() => {
@@ -318,9 +405,9 @@ export default function Transaction() {
           );
           finalAttachmentUrl = uploaded.url;
         } catch (err) {
-          console.error('Attachment upload failed', err);
           showToast({
-            text1: 'Failed to upload attachment. Please try again.',
+            text1: 'Couldn’t upload the attachment',
+            text2: getApiErrorMessage(err, 'Please check your connection and try again.'),
             type: 'error',
             position: 'bottom',
           });
@@ -359,10 +446,27 @@ export default function Transaction() {
             deleteAttachment(previousUrl).catch(() => {});
           }
           notifyBudgetThresholdIfCrossed(formattedData.exp_ts_category);
+          if (!exp_ts_id) {
+            rememberTransactionDefaults(
+              data.exp_tt_id,
+              data.exp_ts_bank_account_id,
+              data.exp_tc_id,
+            ).then((next) => next && setLastDefaults(next));
+          }
           if (!isBulk) {
             router.back();
           } else {
-            const primary = accounts.find((a) => a.exp_ba_is_primary);
+            const nextAccountId =
+              data.exp_tt_id === 3
+                ? resolveDefaultAccountId(lastDefaults, accounts)
+                : data.exp_ts_bank_account_id;
+            // The form resets to Expense, so carry the expense category only
+            // if that's what was just saved; otherwise use the remembered one.
+            const nextCategoryId =
+              data.exp_tt_id === 1
+                ? data.exp_tc_id
+                : resolveDefaultCategoryId(lastDefaults, categories, 1);
+            setAutoFilledCategoryId(nextCategoryId ?? null);
             reset(
               {
                 exp_ts_title: '',
@@ -370,10 +474,10 @@ export default function Transaction() {
                 exp_ts_time: getValues('exp_ts_time'),
                 exp_ts_note: '',
                 exp_ts_amount: undefined,
-                exp_tc_id: undefined,
+                exp_tc_id: nextCategoryId,
                 exp_tt_id: 1,
                 exp_st_id: false,
-                exp_ts_bank_account_id: primary?.exp_ba_id || undefined,
+                exp_ts_bank_account_id: nextAccountId,
                 exp_ts_tags: [],
                 exp_ts_attachment_url: null,
               },
@@ -392,30 +496,24 @@ export default function Transaction() {
           });
         });
     } catch (error) {
-      console.error('Error saving transaction:', error);
+      showToast({
+        text1: getApiErrorMessage(error, 'Couldn’t save the transaction'),
+        type: 'error',
+        position: 'bottom',
+      });
     }
   };
 
   const handleDelete = async () => {
     try {
-      const confirmed = await confirm({
-        title: 'Delete this transaction?',
-        message: 'Are you sure you want to delete this transaction?',
-        confirmText: 'Delete',
-        cancelText: 'Cancel',
-        destructive: true,
-      });
-
-      if (!confirmed) return;
-
+      // No "are you sure?" - it goes to Trash and the snackbar offers UNDO.
       if (exp_ts_id)
         deleteTransaction(exp_ts_id)
           .then(() => {
-            showToast({
-              text1: 'The transaction has been removed.',
-              type: 'success',
-              position: 'bottom',
-            });
+            offerUndo(
+              [{ exp_ts_id, exp_ts_transfer_group_id: existingTransaction?.exp_ts_transfer_group_id }],
+              'Transaction moved to Trash',
+            );
             router.back();
           })
           .catch((err) => {
@@ -426,7 +524,11 @@ export default function Transaction() {
             });
           });
     } catch (error) {
-      console.error('Error deleting transaction:', error);
+      showToast({
+        text1: getApiErrorMessage(error, 'Couldn’t delete the transaction'),
+        type: 'error',
+        position: 'bottom',
+      });
     }
   };
 
@@ -595,6 +697,14 @@ export default function Transaction() {
         shouldDirty: true,
       });
       setCategorySuggestion(null);
+      // New transactions start the new type on its last-used category (soft default).
+      const rememberedCategoryId = !exp_ts_id
+        ? resolveDefaultCategoryId(lastDefaults, categories, Number(data))
+        : undefined;
+      if (rememberedCategoryId) {
+        setValue('exp_tc_id', rememberedCategoryId, { shouldDirty: true });
+      }
+      setAutoFilledCategoryId(rememberedCategoryId ?? null);
       // A stale "amount exceeds balance" error is specific to the transfer
       // flow (set manually in onSubmit, since it depends on the selected
       // account's balance) - it must not linger once the type changes away
@@ -612,6 +722,11 @@ export default function Transaction() {
         setValue('exp_ts_to_bank_account_id', undefined);
       } else {
         setValue('exp_ts_to_bank_account_id', undefined);
+        // Coming back from Transfer leaves the account blank - refill it.
+        if (!exp_ts_id && !getValues('exp_ts_bank_account_id')) {
+          const accountId = resolveDefaultAccountId(lastDefaults, accounts);
+          if (accountId) setValue('exp_ts_bank_account_id', accountId);
+        }
       }
 
       // react-hook-form's reValidateMode only re-checks the specific field
@@ -625,7 +740,7 @@ export default function Transaction() {
         trigger();
       }
     },
-    [setValue, clearErrors, isSubmitted, trigger],
+    [setValue, clearErrors, isSubmitted, trigger, exp_ts_id, lastDefaults, categories, accounts, getValues],
   );
 
   return (
@@ -649,7 +764,7 @@ export default function Transaction() {
                   <Spacer height={5} />
                   <ProfileHeader title={exp_ts_id ? 'Edit transaction' : 'Add transaction'}>
                     {!isTransfer && (
-                      <TouchableOpacity
+                      <TouchableOpacity accessibilityRole="button" accessibilityLabel={exp_st_id ? "Remove star" : "Star transaction"}
                         onPress={() => {
                           setValue('exp_st_id', !exp_st_id, {
                             shouldValidate: true,
@@ -760,7 +875,7 @@ export default function Transaction() {
                       <View
                         style={[
                           styles.card,
-                          { backgroundColor: colors.cardBg, borderColor: colors.borderColor },
+                          cardSurface(colors),
                         ]}>
                         <Controller
                           control={control}
@@ -783,7 +898,7 @@ export default function Transaction() {
                                 cursorColor={colors.primary}
                                 selectionColor={colors.primary + '40'}
                                 trailing={
-                                  <TouchableOpacity
+                                  <TouchableOpacity accessibilityRole="button" accessibilityLabel="Open calculator"
                                     onPress={() => setCalculatorVisible(true)}
                                     hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
                                     style={[
@@ -969,17 +1084,20 @@ export default function Transaction() {
                               label="Category"
                               value={exp_tc_id}
                               categories={categoriesList}
-                              onSelect={(id) =>
+                              onSelect={(id) => {
+                                setAutoFilledCategoryId(null);
                                 setValue('exp_tc_id', id, {
                                   shouldDirty: true,
                                   shouldValidate: true,
-                                })
-                              }
+                                });
+                              }}
                               onAddCategory={redirectToCategory}
                               error={errors.exp_tc_id?.message}
+                              suggestedId={categorySuggestion?.id}
                             />
 
-                            {!!categorySuggestion && !exp_tc_id && (
+                            {!!categorySuggestion &&
+                              (!exp_tc_id || exp_tc_id === autoFilledCategoryId) && (
                               <View style={{ paddingTop: Spacing.sm }}>
                                 <CategorySuggestionChip
                                   label={categorySuggestion.label}
@@ -990,6 +1108,7 @@ export default function Transaction() {
                                       shouldDirty: true,
                                       shouldValidate: true,
                                     });
+                                    setAutoFilledCategoryId(null);
                                     setCategorySuggestion(null);
                                   }}
                                   onDismiss={() => {
@@ -1010,7 +1129,7 @@ export default function Transaction() {
                       <View
                         style={[
                           styles.card,
-                          { backgroundColor: colors.cardBg, borderColor: colors.borderColor },
+                          cardSurface(colors),
                         ]}>
                         {!isTransfer && (
                           <Controller
@@ -1097,14 +1216,14 @@ export default function Transaction() {
                 gap: 40,
               }}>
               {!exp_ts_id && !isTransfer && (
-                <TouchableOpacity onPress={handleOpenTemplateModal}>
+                <TouchableOpacity accessibilityRole="button" accessibilityLabel="Save as template" onPress={handleOpenTemplateModal}>
                   <MaterialIcons name="bookmark-add" size={20} color={colors.text} />
                 </TouchableOpacity>
               )}
 
               {exp_ts_id ? (
                 <>
-                  <TouchableOpacity onPress={handleDelete} disabled={isLoading}>
+                  <TouchableOpacity accessibilityRole="button" accessibilityLabel="Delete transaction" onPress={handleDelete} disabled={isLoading}>
                     <FontAwesome5 name="trash" size={20} color={colors.text} />
                   </TouchableOpacity>
                 </>
@@ -1119,6 +1238,7 @@ export default function Transaction() {
                     }}>
                     <Text style={[styles.subText, { color: colors.title }]}>Bulk Add</Text>
                     <CustomSwitch
+                      accessibilityLabel="Bulk Add"
                       value={isBulk}
                       onChange={(value) => {
                         setIsBulk(value);
@@ -1197,7 +1317,7 @@ const styles = StyleSheet.create({
   },
   cardLabel: {
     fontSize: FontSize.sm,
-    fontFamily: 'Inter-600',
+    fontFamily: 'Inter-500',
     letterSpacing: 0.4,
     textTransform: 'uppercase',
     marginBottom: Spacing.sm,
@@ -1205,7 +1325,7 @@ const styles = StyleSheet.create({
   },
   card: {
     borderWidth: 1,
-    borderRadius: 16,
+    borderRadius: 14,
     padding: Spacing.lg,
   },
   transferLockedWrapper: {
@@ -1248,7 +1368,7 @@ const styles = StyleSheet.create({
   transferArrowBadge: {
     width: 30,
     height: 30,
-    borderRadius: 10,
+    borderRadius: 8,
     alignItems: 'center',
     justifyContent: 'center',
     zIndex: 1,
@@ -1310,12 +1430,12 @@ const styles = StyleSheet.create({
   },
   rowGlyph: {
     fontSize: FontSize.base,
-    fontFamily: 'Inter-700',
+    fontFamily: 'Inter-600',
   },
   trailingIconBadge: {
     width: 36,
     height: 36,
-    borderRadius: 10,
+    borderRadius: 8,
     alignItems: 'center',
     justifyContent: 'center',
   },

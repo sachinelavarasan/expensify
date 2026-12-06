@@ -18,6 +18,7 @@ import { ThemedView } from '@/components/ThemedView';
 import ProfileHeader from '@/components/ProfileHeader';
 import TransactionCard from '@/components/TransactionCard';
 import Emptystate from '@/components/Emptystate';
+import LoadErrorState from '@/components/LoadErrorState';
 import OverlayLoader from '@/components/Overlay';
 import Spacer from '@/components/Spacer';
 import ModalCard from '@/components/ModalCard';
@@ -31,10 +32,11 @@ import { formatToCurrency } from '@/utils/formatter';
 import { FontSize } from '@/utils/Typography';
 import { Spacing } from '@/utils/Spacing';
 import { Itransaction } from '@/types';
+import { cardSurface } from '@/utils/cardSurface';
 
 export default function Starred() {
   const { colors } = useThemeContext();
-  const { starred, isLoading, refetch } = useGetStarredTransactions();
+  const { starred, isLoading, error, refetch } = useGetStarredTransactions();
   const { mutateAsync: unstarTransaction, isPending: isUnstarring } = useUnstarTransaction();
 
   const [refreshing, setRefreshing] = useState(false);
@@ -131,22 +133,26 @@ export default function Starred() {
               </>
             }
             ListEmptyComponent={
-              <Emptystate
-                title="No starred transactions added yet"
-                description="Start by adding your income or expenses to see them here."
-              />
+              error ? (
+                <LoadErrorState what="your starred transactions" onRetry={refetch} />
+              ) : (
+                <Emptystate
+                  title="No starred transactions added yet"
+                  description="Start by adding your income or expenses to see them here."
+                />
+              )
             }
             refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
             renderItem={({ item }) => (
               <View
                 style={[
                   styles.row,
-                  { backgroundColor: colors.cardBg, borderColor: colors.borderColor },
+                  cardSurface(colors),
                 ]}>
                 <View style={{ flex: 1 }}>
                   <TransactionCard key={item.exp_ts_id} {...item} isStarred showTsTime={value} />
                 </View>
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button" accessibilityLabel="Remove star"
                   style={[styles.actionButton, { backgroundColor: `${colors.favorite}1A` }]}
                   onPress={() => setPendingUnstar(item)}>
                   <MaterialIcons name="star" size={18} color={colors.favorite} />
@@ -231,13 +237,13 @@ const styles = StyleSheet.create({
   },
   dateHeader: {
     fontSize: FontSize.sm,
-    fontFamily: 'Inter-700',
+    fontFamily: 'Inter-600',
     textTransform: 'uppercase',
     letterSpacing: 0.4,
   },
   totalAmount: {
     fontSize: FontSize.sm,
-    fontFamily: 'Inter-700',
+    fontFamily: 'Inter-600',
   },
   row: {
     flexDirection: 'row',
@@ -259,7 +265,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     flexDirection: 'row',
     justifyContent: 'center',
-    borderRadius: 10,
+    borderRadius: 8,
     paddingHorizontal: Spacing.xl,
     paddingVertical: 9,
   },

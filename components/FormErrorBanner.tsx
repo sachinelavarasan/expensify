@@ -6,6 +6,7 @@ interface Props {
   message?: string | null;
 }
 
+/** Inline error under a form header: soft red card with an icon. */
 const FormErrorBanner = ({ message }: Props) => {
   const { colors } = useThemeContext();
 
@@ -13,11 +14,13 @@ const FormErrorBanner = ({ message }: Props) => {
 
   return (
     <View
+      accessibilityRole="alert"
+      accessibilityLiveRegion="polite"
       style={[
         styles.container,
-        { backgroundColor: colors.danger + '1A', borderColor: colors.danger + '33' },
+        { backgroundColor: colors.danger + '14', borderColor: colors.danger + '40' },
       ]}>
-      <Ionicons name="alert-circle" size={16} color={colors.danger} />
+      <Ionicons name="alert-circle" size={18} color={colors.danger} />
       <Text style={[styles.text, { color: colors.danger }]}>{message}</Text>
     </View>
   );
@@ -29,17 +32,16 @@ const styles = StyleSheet.create({
   container: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: 10,
     borderWidth: 1,
-    borderRadius: 10,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
+    borderRadius: 14,
+    padding: 14,
     width: '100%',
   },
   text: {
     flex: 1,
-    fontSize: 13,
+    fontSize: 14,
     fontFamily: 'Inter-500',
-    lineHeight: 18,
+    lineHeight: 19,
   },
 });

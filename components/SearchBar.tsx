@@ -6,7 +6,7 @@ import { useThemeContext } from '@/contexts/ThemedContext';
 
 interface Props {
   searchPhrase: string;
-  onChange: (e: any) => void;
+  onChange: (text: string) => void;
   onClick?: (searchPhrase: string) => void;
   onClose?: () => void;
   actionsNeeded?: boolean;

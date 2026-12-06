@@ -4,7 +4,7 @@ import * as Haptics from 'expo-haptics';
 
 import { apiClient } from '@/lib/apiClient';
 import { getAsyncValue, setAsyncValue } from '@/utils/functions';
-import { registerForPushNotificationsCheck } from '@/utils/registerForPushNotificationsAsync';
+import { hasNotificationPermission } from '@/utils/registerForPushNotificationsAsync';
 import { getCategoryBudgetStatus } from '@/utils/budgetAlerts';
 import { IBudget } from '@/types';
 
@@ -33,7 +33,7 @@ export async function notifyBudgetThresholdIfCrossed(categoryId: string | undefi
     const guardKey = `budget-alert-notified:${categoryId}:${monthKey}:${tier}`;
     if (await getAsyncValue(guardKey)) return;
 
-    const granted = await registerForPushNotificationsCheck();
+    const granted = await hasNotificationPermission();
     if (!granted) return;
 
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
@@ -51,6 +51,7 @@ export async function notifyBudgetThresholdIfCrossed(categoryId: string | undefi
 
     await setAsyncValue(guardKey, JSON.stringify(true));
   } catch (error) {
-    console.error('Failed to evaluate budget threshold notification', error);
+    // Background check after saving - the save itself already succeeded.
+    console.warn('Failed to evaluate budget threshold notification', error);
   }
 }

@@ -6,12 +6,18 @@ import { useThemeContext } from '@/contexts/ThemedContext';
 interface Props {
   checked: boolean;
   onPress: () => void;
+  accessibilityLabel?: string;
 }
 
-const Checkbox = ({ checked, onPress }: Props) => {
+const Checkbox = ({ checked, onPress, accessibilityLabel }: Props) => {
   const { colors } = useThemeContext();
   return (
-    <Pressable onPress={onPress} hitSlop={8}>
+    <Pressable
+      onPress={onPress}
+      hitSlop={12}
+      accessibilityRole="checkbox"
+      accessibilityState={{ checked }}
+      accessibilityLabel={accessibilityLabel}>
       <View
         style={[
           styles.box,
@@ -30,7 +36,7 @@ const styles = StyleSheet.create({
   box: {
     width: 20,
     height: 20,
-    borderRadius: 6,
+    borderRadius: 8,
     borderWidth: 1.6,
     alignItems: 'center',
     justifyContent: 'center',

@@ -45,11 +45,11 @@ const styles = StyleSheet.create({
   defaultSemiBold: {
     fontSize: 16,
     lineHeight: 24,
-    fontFamily: 'Inter-700',
+    fontFamily: 'Inter-600',
   },
   title: {
     fontSize: 32,
-    fontFamily: 'Inter-700',
+    fontFamily: 'Inter-600',
     lineHeight: 32,
   },
   subtitle: {

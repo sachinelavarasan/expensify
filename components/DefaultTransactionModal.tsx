@@ -22,8 +22,6 @@ const schema = z.object({
 
 type DefaultTT = z.infer<typeof schema>;
 
-const TINT = '#3B82F6';
-
 const DefaultTransactionModal = ({
   transaction_type,
   label,
@@ -105,10 +103,9 @@ const DefaultTransactionModal = ({
   return (
     <>
       <SettingsRow
-        icon={<FontAwesome name="exchange" size={16} color={TINT} />}
-        iconBg={`${TINT}1A`}
+        icon={<FontAwesome name="exchange" size={16} color={colors.primary} />}
         title="Default Transaction"
-        subtitle={label || 'Choose default type: Income or Expense'}
+        value={label || 'Expense'}
         onPress={toggleModal}
         noCard={noCard}
         topDivider={topDivider}

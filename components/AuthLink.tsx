@@ -6,18 +6,29 @@ interface ExtraButtonProps {
   linkText: string;
   description?: string;
 }
-//Touchable opacity default props and custom props for this button
+
+/** "Don't have an account? Sign up" style row: muted text + a brand-coloured link. */
 const AuthLink: React.FC<ExtraButtonProps & TouchableOpacityProps> = ({
   linkText,
   description,
+  disabled,
   ...props
 }) => {
   const { colors } = useThemeContext();
   return (
     <View style={styles.container}>
-      <Text style={[styles.description, { color: colors.description }]}>{description}</Text>
-      <TouchableOpacity {...props}>
-        <Text style={[styles.linkText, { color: colors.primary }]}>{linkText}</Text>
+      {!!description && (
+        <Text style={[styles.description, { color: colors.description }]}>{description}</Text>
+      )}
+      <TouchableOpacity
+        {...props}
+        disabled={disabled}
+        hitSlop={10}
+        accessibilityRole="link"
+        accessibilityState={{ disabled: !!disabled }}>
+        <Text style={[styles.linkText, { color: colors.primary }, disabled && { opacity: 0.5 }]}>
+          {linkText}
+        </Text>
       </TouchableOpacity>
     </View>
   );
@@ -30,15 +41,15 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     flexDirection: 'row',
     justifyContent: 'center',
+    flexWrap: 'wrap',
+    minHeight: 40,
   },
   linkText: {
-    fontSize: 16,
-    textDecorationLine: 'underline',
-    fontFamily: 'Inter-500',
+    fontSize: 15,
+    fontFamily: 'Inter-600',
   },
   description: {
-    fontSize: 16,
-    marginRight: 15,
+    fontSize: 15,
     fontFamily: 'Inter-400',
   },
 });

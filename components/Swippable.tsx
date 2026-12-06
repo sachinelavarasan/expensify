@@ -19,6 +19,10 @@ type Props = {
   onStar?: () => void;
   isStarred?: boolean;
   disabled?: boolean;
+  // Identity of the row's content. In a recycling list (FlashList) the same
+  // instance is reused for a different item; when this changes the row snaps
+  // closed so an open swipe doesn't leak onto another transaction.
+  resetKey?: string | number;
 };
 
 export default function SwipeableRow({
@@ -27,6 +31,7 @@ export default function SwipeableRow({
   onStar,
   isStarred = false,
   disabled = false,
+  resetKey,
 }: Props) {
   const { colors } = useThemeContext();
   const translateX = useSharedValue(0);
@@ -40,6 +45,11 @@ export default function SwipeableRow({
       translateX.value = withSpring(0);
     }
   }, [disabled]);
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/immutability -- Reanimated shared value, safe to mutate outside render
+    translateX.value = 0;
+  }, [resetKey]);
 
   const panGesture = Gesture.Pan()
     .enabled(!disabled)
@@ -91,7 +101,7 @@ export default function SwipeableRow({
     <View style={styles.container}>
       <Animated.View style={[styles.actionsContainer, actionsStyle]}>
         {!!onStar && (
-          <TouchableOpacity style={styles.actionButton} onPress={handleStar}>
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel={isStarred ? "Remove star" : "Star"} style={styles.actionButton} onPress={handleStar}>
             <View style={[styles.actionBadge, { backgroundColor: `${colors.favorite}1A` }]}>
               <MaterialIcons
                 name={isStarred ? 'star' : 'star-outline'}
@@ -101,7 +111,7 @@ export default function SwipeableRow({
             </View>
           </TouchableOpacity>
         )}
-        <TouchableOpacity style={styles.actionButton} onPress={handleDelete}>
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Delete" style={styles.actionButton} onPress={handleDelete}>
           <View style={[styles.actionBadge, { backgroundColor: `${colors.expense}1A` }]}>
             <MaterialIcons name="delete-outline" size={19} color={colors.expense} />
           </View>
@@ -137,7 +147,7 @@ const styles = StyleSheet.create({
   actionBadge: {
     width: 34,
     height: 34,
-    borderRadius: 17,
+    borderRadius: 24,
     alignItems: 'center',
     justifyContent: 'center',
   },

@@ -1,6 +1,7 @@
 import BankCard from '@/components/AccountCard';
 import AddAccount from '@/components/AddAccount';
 import Emptystate from '@/components/Emptystate';
+import LoadErrorState from '@/components/LoadErrorState';
 import ModalCard from '@/components/ModalCard';
 import ProfileHeader from '@/components/ProfileHeader';
 import SafeAreaViewComponent from '@/components/SafeAreaView';
@@ -8,6 +9,8 @@ import Spacer from '@/components/Spacer';
 import { ThemedView } from '@/components/ThemedView';
 import { showToast } from '@/components/ToastMessage';
 import TransactionCard from '@/components/TransactionCard';
+import { LEDGER_DIVIDER_INSET } from '@/components/TransactionDayGroup';
+import { Itransaction } from '@/types';
 import { useThemeContext } from '@/contexts/ThemedContext';
 import {
   useAccountSummary,
@@ -23,12 +26,12 @@ import { formatToCurrency } from '@/utils/formatter';
 import { deviceWidth } from '@/utils/functions';
 import { Feather, MaterialIcons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useCallback, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
+import { FlashList } from '@shopify/flash-list';
 import {
   Text,
   StyleSheet,
   View,
-  SectionList,
   ActivityIndicator,
   RefreshControl,
   TouchableOpacity,
@@ -41,14 +44,11 @@ const cardWidth = width - 30;
 export default function AccountScreen() {
   const { colors } = useThemeContext();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const {
-    account,
-    loading: summaryLoading,
-    refetch: refetchSummary,
-  } = useAccountSummary(id);
+  const { account, refetch: refetchSummary } = useAccountSummary(id);
   const {
     groups,
     loading: transactionsLoading,
+    error: transactionsError,
     refetch: refetchTransactions,
     fetchNextPage,
     hasNextPage,
@@ -64,13 +64,35 @@ export default function AccountScreen() {
 
   const router = useRouter();
 
+  // Flatten sections into header + row items so FlashList can recycle rows.
+  type ListItem =
+    | { type: 'header'; key: string; title: string; income: number; expense: number }
+    | { type: 'row'; key: string; transaction: Itransaction; isLastInDay: boolean };
+  const listItems = useMemo<ListItem[]>(() => {
+    const items: ListItem[] = [];
+    for (const g of groups) {
+      items.push({
+        type: 'header',
+        key: `h-${g.title}`,
+        title: g.title,
+        income: g.income,
+        expense: g.expense,
+      });
+      g.data.forEach((t, i) =>
+        items.push({
+          type: 'row',
+          key: `t-${t.exp_ts_id}`,
+          transaction: t,
+          isLastInDay: i === g.data.length - 1,
+        }),
+      );
+    }
+    return items;
+  }, [groups]);
+
   const onRefresh = useCallback(() => {
     setRefreshing(true);
-    setTimeout(() => {
-      refetchSummary();
-      refetchTransactions();
-      setRefreshing(false);
-    }, 2000);
+    Promise.all([refetchSummary(), refetchTransactions()]).finally(() => setRefreshing(false));
   }, [refetchSummary, refetchTransactions]);
 
   const confirmDelete = () => {
@@ -111,6 +133,8 @@ export default function AccountScreen() {
                     exp_ba_id={account.exp_ba_id}
                   />
                   <TouchableOpacity
+                    accessibilityRole="button"
+                    accessibilityLabel="Delete account"
                     style={[styles.iconButton, { backgroundColor: `${colors.expense}1A` }]}
                     onPress={() => setDeleteConfirmVisible(true)}
                     disabled={isDeleting}>
@@ -121,7 +145,7 @@ export default function AccountScreen() {
             </View>
           </ProfileHeader>
         </View>
-        {summaryLoading || transactionsLoading || !account || isDeleting ? (
+        {!account || isDeleting ? (
           <View style={{ flex: 1, justifyContent: 'center' }}>
             <ActivityIndicator size="large" color={colors.primary} />
           </View>
@@ -145,20 +169,31 @@ export default function AccountScreen() {
                 }}
               />
             </View>
-            <SectionList
+            <FlashList<ListItem>
               ListEmptyComponent={
-                <Emptystate
-                  title="No transactions found"
-                  description="In this account there is no transaction be made."
-                />
+                transactionsLoading ? (
+                  <View style={{ paddingVertical: 40 }}>
+                    <ActivityIndicator color={colors.primary} />
+                  </View>
+                ) : transactionsError ? (
+                  <LoadErrorState
+                    what="this account's transactions"
+                    onRetry={refetchTransactions}
+                  />
+                ) : (
+                  <Emptystate
+                    title="No transactions found"
+                    description="In this account there is no transaction be made."
+                  />
+                )
               }
-              sections={groups}
+              data={listItems}
               bounces={false}
               refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
               showsVerticalScrollIndicator={false}
-              contentContainerStyle={{ paddingBottom: 80 }}
-              style={{ paddingHorizontal: 15 }}
-              keyExtractor={(item, index) => item.exp_ts_id.toString()}
+              contentContainerStyle={{ paddingBottom: 80, paddingHorizontal: 15 }}
+              keyExtractor={(item) => item.key}
+              getItemType={(item) => item.type}
               onEndReached={() => {
                 if (hasNextPage && !isFetchingNextPage) {
                   fetchNextPage();
@@ -172,36 +207,40 @@ export default function AccountScreen() {
                   </View>
                 ) : null
               }
-              renderItem={({ item }) => (
-                <View
-                  style={[
-                    styles.row,
-                    { backgroundColor: colors.cardBg, borderColor: colors.borderColor },
-                  ]}>
-                  <TransactionCard key={item.exp_ts_id} {...item} showTsTime={value} />
-                </View>
-              )}
-              renderSectionHeader={({ section: { title, income, expense } }) => (
-                <View style={styles.sectionHeader}>
-                  <Text style={[styles.dateHeader, { color: colors.lighterTitle }]}>{title}</Text>
+              renderItem={({ item }) =>
+                item.type === 'header' ? (
+                  <View style={styles.sectionHeader}>
+                    <Text style={[styles.dateHeader, { color: colors.lighterTitle }]}>
+                      {item.title}
+                    </Text>
 
-                  <View style={{ flexDirection: 'row', gap: 6 }}>
-                    {!!expense && (
-                      <Text style={[styles.totalAmount, { color: colors.expense }]}>
-                        <Feather name="arrow-up-right" size={14} color={colors.expense} />
-                        {formatToCurrency(expense)}
-                      </Text>
-                    )}
-                    {!!income && (
-                      <Text style={[styles.totalAmount, { color: colors.income }]}>
-                        <Feather name="arrow-down-left" size={14} color={colors.income} />
-                        {formatToCurrency(income)}
-                      </Text>
+                    <View style={{ flexDirection: 'row', gap: 6 }}>
+                      {!!item.expense && (
+                        <Text style={[styles.totalAmount, { color: colors.expense }]}>
+                          <Feather name="arrow-up-right" size={14} color={colors.expense} />
+                          {formatToCurrency(item.expense)}
+                        </Text>
+                      )}
+                      {!!item.income && (
+                        <Text style={[styles.totalAmount, { color: colors.income }]}>
+                          <Feather name="arrow-down-left" size={14} color={colors.income} />
+                          {formatToCurrency(item.income)}
+                        </Text>
+                      )}
+                    </View>
+                  </View>
+                ) : (
+                  <View style={styles.row}>
+                    <TransactionCard {...item.transaction} showTsTime={value} />
+                    {!item.isLastInDay && (
+                      <View
+                        pointerEvents="none"
+                        style={[styles.divider, { backgroundColor: colors.borderColor }]}
+                      />
                     )}
                   </View>
-                </View>
-              )}
-              stickySectionHeadersEnabled={false}
+                )
+              }
             />
           </>
         )}
@@ -211,7 +250,8 @@ export default function AccountScreen() {
           onClose={() => setDeleteConfirmVisible(false)}
           title="Delete this account?"
           closeDisabled={isDeleting}>
-          <Text style={{ color: colors.description, fontFamily: 'Inter-500', fontSize: FontSize.sm }}>
+          <Text
+            style={{ color: colors.description, fontFamily: 'Inter-500', fontSize: FontSize.sm }}>
             This will permanently remove {account?.exp_ba_name || 'this account'} and cannot be
             undone.
           </Text>
@@ -258,16 +298,20 @@ const styles = StyleSheet.create({
   iconButton: {
     width: 40,
     height: 40,
-    borderRadius: 20,
+    borderRadius: 24,
     alignItems: 'center',
     justifyContent: 'center',
   },
   row: {
     marginHorizontal: 5,
-    padding: 10,
-    marginBottom: 8,
-    borderWidth: 1,
-    borderRadius: 14,
+    paddingVertical: 6,
+  },
+  divider: {
+    position: 'absolute',
+    left: LEDGER_DIVIDER_INSET,
+    right: 0,
+    bottom: 0,
+    height: StyleSheet.hairlineWidth,
   },
   sectionHeader: {
     flexDirection: 'row',
@@ -279,20 +323,20 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   dateHeader: {
-    fontSize: FontSize.sm,
-    fontFamily: 'Inter-700',
+    fontSize: 11,
+    fontFamily: 'Inter-600',
     textTransform: 'uppercase',
-    letterSpacing: 0.4,
+    letterSpacing: 0.8,
   },
   totalAmount: {
     fontSize: FontSize.sm,
-    fontFamily: 'Inter-700',
+    fontFamily: 'Inter-600',
   },
   modalButton: {
     alignItems: 'center',
     flexDirection: 'row',
     justifyContent: 'center',
-    borderRadius: 10,
+    borderRadius: 8,
     paddingHorizontal: Spacing.xl,
     paddingVertical: 9,
   },

@@ -4,7 +4,7 @@ import { StyleSheet, View, Text, Image } from 'react-native';
 import { RadioButton } from 'react-native-radio-buttons-group';
 
 interface CustomRadioButtonProps {
-  options: { id: any; label: string }[];
+  options: { id: string | number; label: string }[];
   onChange: (id: number | string) => void;
   value: number | string;
   label?: string;
@@ -74,7 +74,10 @@ export default function CustomRadioButton({
         {options.map((button, index) => (
           <RadioButton
             {...button}
-            key={button.id}
+            // The library types id as string but hands back whatever it was
+            // given; callers rely on getting their numeric ids back unchanged.
+            id={button.id as string}
+            key={String(button.id)}
             labelStyle={[styles.labelStyle, { color: colors.title }]}
             selected={button.id == selectedId}
             onPress={handlePress}

@@ -21,11 +21,11 @@ export default function StarredSummaryCard({ count, totalIncome, totalExpense }:
   const animatedExpense = useCountUp(totalExpense);
 
   return (
-    <View style={[styles.card, { backgroundColor: colors.primary }]}>
+    <View style={[styles.card, { backgroundColor: colors.heroBg }]}>
       <View style={styles.splitRow}>
         <View style={styles.countCol}>
-          <Text style={[styles.label, { color: colors.onPrimary }]}>Starred Transactions</Text>
-          <Text style={[styles.count, { color: colors.onPrimary }]} numberOfLines={1}>
+          <Text style={[styles.label, { color: colors.onHero }]}>Starred Transactions</Text>
+          <Text style={[styles.count, { color: colors.onHero }]} numberOfLines={1}>
             {Math.round(animatedCount)}
           </Text>
         </View>
@@ -34,12 +34,12 @@ export default function StarredSummaryCard({ count, totalIncome, totalExpense }:
           <Animated.View
             entering={FadeInDown.duration(550).delay(180).easing(Easing.out(Easing.quad))}
             style={styles.statRow}>
-            <View style={[styles.iconSquare, { backgroundColor: colors.onPrimaryStrong }]}>
+            <View style={[styles.iconSquare, { backgroundColor: colors.onHeroStrong }]}>
               <Feather name="arrow-down-left" size={13} color={colors.income} />
             </View>
             <View style={styles.statText}>
-              <Text style={[styles.statLabel, { color: colors.onPrimary }]}>Income</Text>
-              <Text style={[styles.statValue, { color: colors.onPrimary }]} numberOfLines={1}>
+              <Text style={[styles.statLabel, { color: colors.onHero }]}>Income</Text>
+              <Text style={[styles.statValue, { color: colors.onHero }]} numberOfLines={1}>
                 {formatToCurrency(animatedIncome, undefined, totalIncome)}
               </Text>
             </View>
@@ -47,12 +47,12 @@ export default function StarredSummaryCard({ count, totalIncome, totalExpense }:
           <Animated.View
             entering={FadeInDown.duration(550).delay(260).easing(Easing.out(Easing.quad))}
             style={styles.statRow}>
-            <View style={[styles.iconSquare, { backgroundColor: colors.onPrimaryStrong }]}>
+            <View style={[styles.iconSquare, { backgroundColor: colors.onHeroStrong }]}>
               <Feather name="arrow-up-right" size={13} color={colors.expense} />
             </View>
             <View style={styles.statText}>
-              <Text style={[styles.statLabel, { color: colors.onPrimary }]}>Expense</Text>
-              <Text style={[styles.statValue, { color: colors.onPrimary }]} numberOfLines={1}>
+              <Text style={[styles.statLabel, { color: colors.onHero }]}>Expense</Text>
+              <Text style={[styles.statValue, { color: colors.onHero }]} numberOfLines={1}>
                 {formatToCurrency(animatedExpense, undefined, totalExpense)}
               </Text>
             </View>
@@ -61,8 +61,8 @@ export default function StarredSummaryCard({ count, totalIncome, totalExpense }:
       </View>
 
       {count === 0 && (
-        <View style={[styles.footer, { borderTopColor: colors.onPrimaryBorder }]}>
-          <Text style={[styles.footerText, { color: colors.onPrimary }]}>
+        <View style={[styles.footer, { borderTopColor: colors.onHeroBorder }]}>
+          <Text style={[styles.footerText, { color: colors.onHero }]}>
             Star a transaction to pin it here for quick access
           </Text>
         </View>
@@ -73,7 +73,7 @@ export default function StarredSummaryCard({ count, totalIncome, totalExpense }:
 
 const styles = StyleSheet.create({
   card: {
-    borderRadius: 20,
+    borderRadius: 24,
     padding: 20,
   },
   splitRow: {
@@ -91,14 +91,14 @@ const styles = StyleSheet.create({
   },
   label: {
     fontSize: FontSize.sm,
-    fontFamily: 'Inter-600',
+    fontFamily: 'Inter-500',
     textTransform: 'uppercase',
     letterSpacing: 0.5,
     opacity: 0.75,
   },
   count: {
     fontSize: FontSize.xl,
-    fontFamily: 'Inter-700',
+    fontFamily: 'Inter-600',
     marginTop: 2,
   },
   statRow: {
@@ -124,7 +124,7 @@ const styles = StyleSheet.create({
   },
   statValue: {
     fontSize: FontSize.base,
-    fontFamily: 'Inter-700',
+    fontFamily: 'Inter-600',
   },
   footer: {
     flexDirection: 'row',

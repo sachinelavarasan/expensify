@@ -46,6 +46,7 @@ import { getAppCurrency } from '@/utils/functions';
 import { Spacing } from '@/utils/Spacing';
 import { FontSize } from '@/utils/Typography';
 import { useConfirm } from '@/hooks/useConfirm';
+import { cardSurface } from '@/utils/cardSurface';
 
 const DEFAULT_REMINDER_TIME = '08:00 AM';
 
@@ -278,7 +279,7 @@ export default function PlannedReminder() {
                   <View
                     style={[
                       styles.card,
-                      { backgroundColor: colors.cardBg, borderColor: colors.borderColor },
+                      cardSurface(colors),
                     ]}>
                     <Controller
                       control={control}
@@ -301,7 +302,7 @@ export default function PlannedReminder() {
                             cursorColor={colors.primary}
                             selectionColor={colors.primary + '40'}
                             trailing={
-                              <TouchableOpacity
+                              <TouchableOpacity accessibilityRole="button" accessibilityLabel="Open calculator"
                                 onPress={() => setCalculatorVisible(true)}
                                 hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
                                 style={styles.trailingIconBadge}>
@@ -442,6 +443,7 @@ export default function PlannedReminder() {
                       }}>
                       <Text style={[styles.label, { color: colors.title }]}>Set an end date</Text>
                       <CustomSwitch
+                        accessibilityLabel="Set an end date"
                         value={hasEndDate}
                         onChange={(value) => {
                           setHasEndDate(value);
@@ -506,7 +508,7 @@ export default function PlannedReminder() {
                   <View
                     style={[
                       styles.card,
-                      { backgroundColor: colors.cardBg, borderColor: colors.borderColor },
+                      cardSurface(colors),
                     ]}>
                     <Controller
                       control={control}
@@ -541,7 +543,7 @@ export default function PlannedReminder() {
         <View style={[styles.footer, { backgroundColor: colors.barBackground }]}>
           <View>
             {existing ? (
-              <TouchableOpacity onPress={handleDelete} disabled={isLoading}>
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel="Delete" onPress={handleDelete} disabled={isLoading}>
                 <FontAwesome5 name="trash" size={20} color={colors.text} />
               </TouchableOpacity>
             ) : null}
@@ -588,7 +590,7 @@ const styles = StyleSheet.create({
   },
   cardLabel: {
     fontSize: FontSize.sm,
-    fontFamily: 'Inter-600',
+    fontFamily: 'Inter-500',
     letterSpacing: 0.4,
     textTransform: 'uppercase',
     marginBottom: Spacing.sm,
@@ -596,17 +598,17 @@ const styles = StyleSheet.create({
   },
   card: {
     borderWidth: 1,
-    borderRadius: 16,
+    borderRadius: 14,
     padding: Spacing.lg,
   },
   rowGlyph: {
     fontSize: FontSize.base,
-    fontFamily: 'Inter-700',
+    fontFamily: 'Inter-600',
   },
   trailingIconBadge: {
     width: 36,
     height: 36,
-    borderRadius: 10,
+    borderRadius: 8,
     alignItems: 'center',
     justifyContent: 'center',
   },

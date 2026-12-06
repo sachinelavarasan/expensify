@@ -15,11 +15,13 @@ import { ICategoryWithCount } from '@/types';
 import OverlayLoader from '@/components/Overlay';
 import Spacer from '@/components/Spacer';
 import Emptystate from '@/components/Emptystate';
+import LoadErrorState from '@/components/LoadErrorState';
 import SegmentedControl from '@/components/SegmentedControl';
 
 import { useThemeContext } from '@/contexts/ThemedContext';
 import { FontSize } from '@/utils/Typography';
 import { formatToCurrency } from '@/utils/formatter';
+import { cardSurface } from '@/utils/cardSurface';
 
 const RING_SIZE = 44;
 const RING_STROKE = 3;
@@ -45,11 +47,12 @@ function CategoryCard({
   onDrag?: () => void;
   reorderable?: boolean;
 }) {
+  const { categoryColor } = useThemeContext();
   const spend = Number(item.total_spend) || 0;
   const hasTxns = Number(item.transaction_count) > 0;
   const sharePct = hasTxns ? Math.round(Math.min(100, (spend / totalSpend) * 100)) : 0;
   const ringDash = RING_CIRCUMFERENCE * (sharePct / 100);
-  const ringColor = locked ? colors.lighterTitle : item.exp_tc_icon_bg_color || colors.categoryFallbackIcon;
+  const ringColor = locked ? colors.lighterTitle : categoryColor(item.exp_tc_icon_bg_color);
 
   return (
     <View
@@ -98,7 +101,7 @@ function CategoryCard({
             <View
               style={[
                 styles.ringPct,
-                { backgroundColor: colors.cardBg, borderColor: colors.borderColor },
+                cardSurface(colors),
               ]}>
               <Text style={[styles.ringPctText, { color: colors.title }]}>{sharePct}%</Text>
             </View>
@@ -130,7 +133,7 @@ function CategoryCard({
       ) : (
         item.exp_tc_user_id &&
         reorderable && (
-          <Pressable
+          <Pressable accessibilityRole="button" accessibilityLabel="Reorder category" accessibilityHint="Long press and drag to reorder"
             onLongPress={onDrag}
             style={{
               alignItems: 'center',
@@ -149,7 +152,12 @@ function CategoryCard({
 
 export default function Category() {
   const { colors } = useThemeContext();
-  const { categories, loading } = useCategoryList();
+  const {
+    categories,
+    loading,
+    error: categoriesError,
+    refetch: refetchCategories,
+  } = useCategoryList();
   const router = useRouter();
   const { mutateAsync: reorderList, isPending: isLoading } = useReorderCategories();
   // const [refreshing, setRefreshing] = useState(false);
@@ -175,7 +183,7 @@ export default function Category() {
             item.exp_tc_transaction_type === 2 && item.exp_tc_user_id !== null,
         )
         .sort(
-          (a: { exp_tc_sort_order: any }, b: { exp_tc_sort_order: any }) =>
+          (a: ICategoryWithCount, b: ICategoryWithCount) =>
             Number(a.exp_tc_sort_order) - Number(b.exp_tc_sort_order),
         ),
     [categories],
@@ -189,7 +197,7 @@ export default function Category() {
             item.exp_tc_transaction_type === 1 && item.exp_tc_user_id !== null,
         )
         .sort(
-          (a: { exp_tc_sort_order: any }, b: { exp_tc_sort_order: any }) =>
+          (a: ICategoryWithCount, b: ICategoryWithCount) =>
             Number(a.exp_tc_sort_order) - Number(b.exp_tc_sort_order),
         ),
     [categories],
@@ -280,21 +288,21 @@ export default function Category() {
         </TouchableOpacity>
         <ProfileHeader title="Categories" />
         {totalSpend > 0 && (
-          <View style={[styles.summary, { backgroundColor: colors.primary }]}>
+          <View style={[styles.summary, { backgroundColor: colors.heroBg }]}>
             <View>
-              <Text style={[styles.summaryLabel, { color: colors.onPrimary }]}>
+              <Text style={[styles.summaryLabel, { color: colors.onHero }]}>
                 {activeTab === 'expense' ? 'Spent this period' : 'Received this period'}
               </Text>
-              <Text style={[styles.summaryAmt, { color: colors.onPrimary }]}>
+              <Text style={[styles.summaryAmt, { color: colors.onHero }]}>
                 {formatToCurrency(totalSpend)}
               </Text>
             </View>
             {!!topCategory && (
               <View style={{ alignItems: 'flex-end' }}>
-                <Text style={[styles.summaryTopLabel, { color: colors.onPrimary }]}>
+                <Text style={[styles.summaryTopLabel, { color: colors.onHero }]}>
                   Top category
                 </Text>
-                <Text style={[styles.summaryTopName, { color: colors.onPrimary }]} numberOfLines={1}>
+                <Text style={[styles.summaryTopName, { color: colors.onHero }]} numberOfLines={1}>
                   {topCategory.exp_tc_label}
                 </Text>
               </View>
@@ -383,7 +391,9 @@ export default function Category() {
             ListFooterComponent={<Spacer height={100} />}
             ListEmptyComponent={
               !loading ? (
-                normalizedQuery && dataList.length > 0 ? (
+                categoriesError && categories.length === 0 ? (
+                  <LoadErrorState what="your categories" onRetry={refetchCategories} />
+                ) : normalizedQuery && dataList.length > 0 ? (
                   <Emptystate
                     title="No matches"
                     description={`No categories match "${searchQuery}".`}
@@ -450,7 +460,7 @@ const styles = StyleSheet.create({
     gap: 6,
     height: 36,
     borderWidth: 1,
-    borderRadius: 9,
+    borderRadius: 8,
     paddingHorizontal: 10,
   },
   searchInput: {
@@ -465,16 +475,16 @@ const styles = StyleSheet.create({
     gap: 4,
     height: 36,
     borderWidth: 1,
-    borderRadius: 9,
+    borderRadius: 8,
     paddingHorizontal: 10,
   },
   sortChipText: {
     fontSize: FontSize.xs,
-    fontFamily: 'Inter-600',
+    fontFamily: 'Inter-500',
   },
   sectionLabel: {
     fontSize: FontSize.xs,
-    fontFamily: 'Inter-600',
+    fontFamily: 'Inter-500',
     textTransform: 'uppercase',
     letterSpacing: 0.4,
     marginBottom: 8,
@@ -529,7 +539,7 @@ const styles = StyleSheet.create({
   },
   ringPctText: {
     fontSize: 8,
-    fontFamily: 'Inter-700',
+    fontFamily: 'Inter-600',
   },
   rowTop: {
     flexDirection: 'row',
@@ -539,12 +549,12 @@ const styles = StyleSheet.create({
   },
   name: {
     fontSize: 13.5,
-    fontFamily: 'Inter-700',
+    fontFamily: 'Inter-600',
     flexShrink: 1,
   },
   amount: {
     fontSize: 13.5,
-    fontFamily: 'Inter-700',
+    fontFamily: 'Inter-600',
     flexShrink: 0,
   },
   stat: {
@@ -557,7 +567,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: 12,
-    borderRadius: 16,
+    borderRadius: 14,
     paddingVertical: 14,
     paddingHorizontal: 16,
     marginHorizontal: 10,
@@ -565,7 +575,7 @@ const styles = StyleSheet.create({
   },
   summaryLabel: {
     fontSize: FontSize.xs,
-    fontFamily: 'Inter-600',
+    fontFamily: 'Inter-500',
     textTransform: 'uppercase',
     letterSpacing: 0.4,
     opacity: 0.78,
@@ -573,7 +583,7 @@ const styles = StyleSheet.create({
   },
   summaryAmt: {
     fontSize: FontSize.display,
-    fontFamily: 'Inter-700',
+    fontFamily: 'Inter-600',
   },
   summaryTopLabel: {
     fontSize: FontSize.xs,
@@ -582,7 +592,7 @@ const styles = StyleSheet.create({
   },
   summaryTopName: {
     fontSize: FontSize.sm,
-    fontFamily: 'Inter-700',
+    fontFamily: 'Inter-600',
   },
   fab: {
     position: 'absolute',
@@ -603,6 +613,6 @@ const styles = StyleSheet.create({
   },
   fabText: {
     fontSize: 13.5,
-    fontFamily: 'Inter-700',
+    fontFamily: 'Inter-600',
   },
 });

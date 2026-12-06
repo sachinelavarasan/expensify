@@ -8,8 +8,17 @@ import useBudgetsForMonth from '@/hooks/useBudget';
 import { useThemeContext } from '@/contexts/ThemedContext';
 import { FontSize } from '@/utils/Typography';
 import { getBudgetAlerts } from '@/utils/budgetAlerts';
+import { cardSurface } from '@/utils/cardSurface';
+import { Itransaction } from '@/types';
+import UpcomingPaymentsCard from '@/components/UpcomingPaymentsCard';
 
-export default function HomeNudges() {
+export default function HomeNudges({
+  transactions,
+  showUpcoming = true,
+}: {
+  transactions: Itransaction[];
+  showUpcoming?: boolean;
+}) {
   const { colors } = useThemeContext();
   const router = useRouter();
   const { recurringTransactions } = useRecurringTransactions();
@@ -33,12 +42,14 @@ export default function HomeNudges() {
         horizontal
         showsHorizontalScrollIndicator={false}
         contentContainerStyle={styles.row}>
+        {showUpcoming && <UpcomingPaymentsCard transactions={transactions} />}
+
         {activeRecurringCount > 0 && (
           <TouchableOpacity
             activeOpacity={0.8}
             style={[
               styles.pill,
-              { backgroundColor: colors.inputColor, borderColor: colors.inputBorder },
+              cardSurface(colors),
             ]}
             onPress={() => router.push('/import-recurring-transactions')}>
             <MaterialIcons name="autorenew" size={14} color={colors.primary} />
@@ -53,7 +64,7 @@ export default function HomeNudges() {
             activeOpacity={0.8}
             style={[
               styles.pill,
-              { backgroundColor: colors.inputColor, borderColor: colors.inputBorder },
+              cardSurface(colors),
             ]}
             onPress={() => router.push('/dashboard/budget')}>
             <MaterialIcons name="warning-amber" size={14} color={colors.accent} />
@@ -71,7 +82,7 @@ export default function HomeNudges() {
 const styles = StyleSheet.create({
   sectionLabel: {
     fontSize: FontSize.sm,
-    fontFamily: 'Inter-600',
+    fontFamily: 'Inter-500',
     textTransform: 'uppercase',
     letterSpacing: 0.4,
     marginTop: 14,

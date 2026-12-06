@@ -84,6 +84,8 @@ export const useBankAccounts = () => {
     data: accounts,
     isLoading: loading,
     isError,
+    isSuccess,
+    isFetching,
     error,
     refetch,
   } = useQuery<BankAccount[], Error>({
@@ -96,12 +98,17 @@ export const useBankAccounts = () => {
   return {
     accounts: accounts || [],
     loading,
+    // `accounts` is [] both before load and when the user has none - these
+    // tell the two apart (used by the first-run onboarding gate).
+    isSuccess,
+    isFetching,
     error: isError ? error?.message : null,
     refetch,
   };
 };
 
 export const useAccountSummary = (accountId: string) => {
+  const queryClient = useQueryClient();
   const {
     data,
     isLoading: loading,
@@ -115,6 +122,15 @@ export const useAccountSummary = (accountId: string) => {
       return res.data;
     },
     enabled: !!accountId,
+    // Show the card instantly from the already-loaded accounts list; the
+    // all-time totals (undefined here, so the card hides that row) fill in
+    // when the request finishes.
+    placeholderData: () => {
+      const cached = queryClient
+        .getQueryData<BankAccount[]>(queryKeys.bankAccounts)
+        ?.find((a) => a.exp_ba_id === accountId);
+      return cached ? (cached as unknown as IAccountSummary) : undefined;
+    },
   });
 
   return {

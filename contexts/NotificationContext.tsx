@@ -42,25 +42,21 @@ export const NotificationProvider = ({ children }: NotificationProviderProps) =>
     );
 
     notificationListener.current = Notifications.addNotificationReceivedListener((notification) => {
-      console.log('🔔 Notification Received: ', notification);
       setNotification(notification);
     });
 
     responseListener.current = Notifications.addNotificationResponseReceivedListener((response) => {
-      console.log(
-        '🔔 Notification Response: ',
-        JSON.stringify(response, null, 2),
-        JSON.stringify(response.notification.request.content.data, null, 2),
-      );
-
       const data = response.notification.request.content.data as {
         type?: string;
         recurringId?: string;
+        debtId?: string;
       };
       if (data?.type === 'recurring-transactions-monthly') {
         router.push('/import-recurring-transactions');
       } else if (data?.type === 'planned-payment-reminder' && data.recurringId) {
         router.push(`/planned-reminder?exp_rt_id=${data.recurringId}`);
+      } else if (data?.type === 'debt-reminder' && data.debtId) {
+        router.push(`/debts/${data.debtId}`);
       }
     });
 

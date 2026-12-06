@@ -58,7 +58,7 @@ export default function BudgetCategoryFilters({
           onBlur={() => setFocused(false)}
         />
         {search.length > 0 ? (
-          <TouchableOpacity onPress={() => onSearchChange('')} hitSlop={10}>
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Clear search" onPress={() => onSearchChange('')} hitSlop={10}>
             <Ionicons name="close-circle" size={17} color={colors.lighterTitle} />
           </TouchableOpacity>
         ) : null}
@@ -123,6 +123,6 @@ const styles = StyleSheet.create({
   },
   chipText: {
     fontSize: FontSize.base,
-    fontFamily: 'Inter-600',
+    fontFamily: 'Inter-500',
   },
 });

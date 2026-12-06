@@ -69,15 +69,15 @@ const styles = StyleSheet.create({
   },
   captionStrong: {
     fontSize: FontSize.sm,
-    fontFamily: 'Inter-700',
+    fontFamily: 'Inter-600',
   },
   track: {
     height: 8,
-    borderRadius: 4,
+    borderRadius: 8,
     overflow: 'hidden',
   },
   fill: {
     height: '100%',
-    borderRadius: 4,
+    borderRadius: 8,
   },
 });

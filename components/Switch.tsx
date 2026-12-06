@@ -18,9 +18,10 @@ const DURATION = 200;
 interface Props {
   value?: boolean;
   onChange?: (value: boolean) => void;
+  accessibilityLabel?: string;
 }
 
-const CustomSwitch = ({ value = false, onChange }: Props) => {
+const CustomSwitch = ({ value = false, onChange, accessibilityLabel }: Props) => {
   const { colors } = useThemeContext();
   const progress = useSharedValue(value ? 1 : 0);
 
@@ -49,7 +50,12 @@ const CustomSwitch = ({ value = false, onChange }: Props) => {
   }));
 
   return (
-    <Pressable onPress={() => onChange?.(!value)} hitSlop={8}>
+    <Pressable
+      onPress={() => onChange?.(!value)}
+      hitSlop={12}
+      accessibilityRole="switch"
+      accessibilityState={{ checked: value }}
+      accessibilityLabel={accessibilityLabel}>
       <Animated.View style={[styles.track, trackStyle]}>
         <Animated.View style={[styles.thumb, thumbStyle]} />
       </Animated.View>

@@ -121,7 +121,7 @@ const styles = StyleSheet.create({
   },
   inputFlat: {
     padding: 0,
-    fontFamily: 'Inter-600',
+    fontFamily: 'Inter-500',
   },
   chipRow: {
     flexDirection: 'row',

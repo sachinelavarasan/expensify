@@ -36,8 +36,8 @@ const TransactionCard = ({
   onPress?: () => void;
   onLongPress?: () => void;
 }) => {
-  const { colors } = useThemeContext();
-  const iconColor = exp_tc_icon_bg_color || colors.categoryFallbackIcon;
+  const { colors, categoryColor } = useThemeContext();
+  const iconColor = categoryColor(exp_tc_icon_bg_color);
 
   // A transfer has no meaningful category (it moves money between the
   // user's own accounts) - show which accounts it moved between instead.
@@ -54,6 +54,26 @@ const TransactionCard = ({
   // release - without suppressing that trailing press, a long-press-to-select
   // would immediately get toggled back off by the press that follows it.
   const wasLongPress = useRef(false);
+
+  // One sentence for screen readers instead of the visual fragments
+  // ("-", "•", badge) read one by one.
+  const kindLabel = isTransfer
+    ? exp_ts_transfer_direction === 'in'
+      ? 'Transfer in'
+      : 'Transfer out'
+    : exp_tt_id === 2
+      ? 'Income'
+      : 'Expense';
+  const a11yLabel = [
+    exp_ts_title,
+    `${kindLabel} ${formatToCurrency(exp_ts_amount)}`,
+    subLabel,
+    !(isTransfer && exp_ts_transfer_counterpart_account_name) ? exp_ba_name : null,
+    showTsTime && exp_ts_time ? timeCoverter(exp_ts_time) : null,
+    exp_st_id ? 'Starred' : null,
+  ]
+    .filter(Boolean)
+    .join(', ');
 
   // Link's `disabled` prop isn't specially handled by expo-router - it just
   // falls through to the underlying TouchableOpacity as React Native's native
@@ -75,9 +95,12 @@ const TransactionCard = ({
         (onPress ?? (() => {}))();
       }}
       activeOpacity={0.2}
+      accessibilityRole="button"
+      accessibilityLabel={a11yLabel}
+      accessibilityHint={onLongPress ? 'Long press to select' : undefined}
       style={{
         width: '100%',
-        borderRadius: 5,
+        borderRadius: 8,
         paddingVertical: 4,
       }}>
       <View style={styles.innerContainer}>
@@ -86,7 +109,7 @@ const TransactionCard = ({
             style={{
               backgroundColor: `${iconColor}2E`,
               padding: 8,
-              borderRadius: 10,
+              borderRadius: 8,
               alignSelf: 'flex-start',
             }}>
             <MaterialIcons
@@ -147,7 +170,7 @@ const TransactionCard = ({
                   style={{
                     borderColor: colors.borderColor,
                     borderWidth: 1,
-                    borderRadius: 4,
+                    borderRadius: 8,
                     paddingHorizontal: 4,
                     paddingVertical: 1,
                     alignItems: 'center',
@@ -180,7 +203,14 @@ const TransactionCard = ({
                       : colors.expense,
               },
             ]}>
-            {exp_tt_id === 3 ? (exp_ts_transfer_direction === 'in' ? '+' : '-') : exp_tt_id === 2 ? '+' : '-'}
+            {/* Sign as well as colour, so amounts read correctly in grayscale. */}
+            {exp_tt_id === 3
+              ? exp_ts_transfer_direction === 'in'
+                ? '+'
+                : '\u2212'
+              : exp_tt_id === 2
+                ? '+'
+                : '\u2212'}
             {formatToCurrency(exp_ts_amount)}
           </Text>
         </View>
@@ -207,7 +237,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    borderRadius: 5,
+    borderRadius: 8,
   },
   name: {
     fontSize: 13,
@@ -243,6 +273,6 @@ const styles = StyleSheet.create({
   },
   amount: {
     fontSize: 15,
-    fontFamily: 'Inter-700',
+    fontFamily: 'Inter-600',
   },
 });

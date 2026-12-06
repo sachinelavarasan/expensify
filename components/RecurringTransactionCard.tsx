@@ -10,6 +10,7 @@ import { recurringFrequencyType } from '@/utils/common-data';
 import { useThemeContext } from '@/contexts/ThemedContext';
 import { RECURRING_DUE_SOON_DAYS, getNextOccurrenceDate } from '@/utils/recurringAlerts';
 import CustomSwitch from './Switch';
+import { cardSurface } from '@/utils/cardSurface';
 
 interface Props extends IRecurringTransaction {
   onToggleActive: (id: string, value: boolean) => void;
@@ -32,9 +33,9 @@ const RecurringTransactionCard = ({
   exp_tc_label,
   onToggleActive,
 }: Props) => {
-  const { colors } = useThemeContext();
+  const { colors, categoryColor } = useThemeContext();
   const router = useRouter();
-  const iconColor = exp_tc_icon_bg_color || colors.categoryFallbackIcon;
+  const iconColor = categoryColor(exp_tc_icon_bg_color);
 
   const frequencyLabel =
     recurringFrequencyType.find((item) => item.id === exp_rt_frequency)?.label || exp_rt_frequency;
@@ -58,7 +59,7 @@ const RecurringTransactionCard = ({
       onPress={() => router.push(`/planned-reminder?exp_rt_id=${exp_rt_id}`)}
       style={[
         styles.innerContainer,
-        { backgroundColor: colors.cardBg, borderColor: colors.borderColor },
+        cardSurface(colors),
         !exp_rt_is_active && styles.paused,
       ]}>
       <View style={styles.left}>
@@ -66,7 +67,7 @@ const RecurringTransactionCard = ({
           style={{
             backgroundColor: `${iconColor}2E`,
             padding: 8,
-            borderRadius: 10,
+            borderRadius: 8,
             alignSelf: 'flex-start',
           }}>
           <MaterialIcons
@@ -110,6 +111,7 @@ const RecurringTransactionCard = ({
           {formatToCurrency(exp_rt_amount)}
         </Text>
         <CustomSwitch
+          accessibilityLabel={`${exp_rt_title} active`}
           value={exp_rt_is_active}
           onChange={(value) => onToggleActive(exp_rt_id, value)}
         />
@@ -144,14 +146,14 @@ const styles = StyleSheet.create({
   },
   chip: {
     alignSelf: 'flex-start',
-    borderRadius: 20,
+    borderRadius: 24,
     paddingHorizontal: 8,
     paddingVertical: 2,
     marginTop: 5,
   },
   chipText: {
     fontSize: 10,
-    fontFamily: 'Inter-700',
+    fontFamily: 'Inter-600',
   },
   left: {
     display: 'flex',
@@ -167,6 +169,6 @@ const styles = StyleSheet.create({
   },
   amount: {
     fontSize: 14,
-    fontFamily: 'Inter-700',
+    fontFamily: 'Inter-600',
   },
 });

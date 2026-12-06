@@ -33,22 +33,22 @@ export default function ProfileAccountsSummaryCard({
   const isBalanceVisible = isBaseBalanceVisible || peeked;
 
   return (
-    <View style={[styles.card, { backgroundColor: colors.primary }]}>
+    <View style={[styles.card, { backgroundColor: colors.heroBg }]}>
       <View style={styles.splitRow}>
         <View style={styles.balanceCol}>
           <View style={styles.labelRow}>
-            <Text style={[styles.label, { color: colors.onPrimary }]}>Total Balance</Text>
+            <Text style={[styles.label, { color: colors.onHero }]}>Total Balance</Text>
             {!isBaseBalanceVisible && (
-              <TouchableOpacity onPress={() => setPeeked((prev) => !prev)} hitSlop={8}>
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel={isBalanceVisible ? "Hide balance" : "Show balance"} onPress={() => setPeeked((prev) => !prev)} hitSlop={16}>
                 <Feather
                   name={isBalanceVisible ? 'eye' : 'eye-off'}
                   size={12}
-                  color={colors.onPrimary}
+                  color={colors.onHero}
                 />
               </TouchableOpacity>
             )}
           </View>
-          <Text style={[styles.balance, { color: colors.onPrimary }]} numberOfLines={1}>
+          <Text style={[styles.balance, { color: colors.onHero }]} numberOfLines={1}>
             {isBalanceVisible
               ? formatToCurrency(animatedBalance, undefined, totalBalance)
               : '••••••'}
@@ -59,12 +59,12 @@ export default function ProfileAccountsSummaryCard({
           <Animated.View
             entering={FadeInDown.duration(550).delay(180).easing(Easing.out(Easing.quad))}
             style={styles.statRow}>
-            <View style={[styles.iconSquare, { backgroundColor: colors.onPrimaryStrong }]}>
-              <Feather name="credit-card" size={13} color={colors.primary} />
+            <View style={[styles.iconSquare, { backgroundColor: colors.onHeroStrong }]}>
+              <Feather name="credit-card" size={13} color={colors.heroBg} />
             </View>
             <View style={styles.statText}>
-              <Text style={[styles.statLabel, { color: colors.onPrimary }]}>Accounts</Text>
-              <Text style={[styles.statValue, { color: colors.onPrimary }]} numberOfLines={1}>
+              <Text style={[styles.statLabel, { color: colors.onHero }]}>Accounts</Text>
+              <Text style={[styles.statValue, { color: colors.onHero }]} numberOfLines={1}>
                 {Math.round(animatedAccountsCount)}
               </Text>
             </View>
@@ -73,12 +73,12 @@ export default function ProfileAccountsSummaryCard({
             <Animated.View
               entering={FadeInDown.duration(550).delay(260).easing(Easing.out(Easing.quad))}
               style={styles.statRow}>
-              <View style={[styles.iconSquare, { backgroundColor: colors.onPrimaryStrong }]}>
-                <Feather name="star" size={13} color={colors.primary} />
+              <View style={[styles.iconSquare, { backgroundColor: colors.onHeroStrong }]}>
+                <Feather name="star" size={13} color={colors.heroBg} />
               </View>
               <View style={styles.statText}>
-                <Text style={[styles.statLabel, { color: colors.onPrimary }]}>Primary</Text>
-                <Text style={[styles.statValue, { color: colors.onPrimary }]} numberOfLines={1}>
+                <Text style={[styles.statLabel, { color: colors.onHero }]}>Primary</Text>
+                <Text style={[styles.statValue, { color: colors.onHero }]} numberOfLines={1}>
                   {primaryAccountName}
                 </Text>
               </View>
@@ -88,8 +88,8 @@ export default function ProfileAccountsSummaryCard({
       </View>
 
       {accountsCount === 0 && (
-        <View style={[styles.footer, { borderTopColor: colors.onPrimaryBorder }]}>
-          <Text style={[styles.footerText, { color: colors.onPrimary }]}>
+        <View style={[styles.footer, { borderTopColor: colors.onHeroBorder }]}>
+          <Text style={[styles.footerText, { color: colors.onHero }]}>
             Add your first account to get started
           </Text>
         </View>
@@ -100,7 +100,7 @@ export default function ProfileAccountsSummaryCard({
 
 const styles = StyleSheet.create({
   card: {
-    borderRadius: 20,
+    borderRadius: 24,
     padding: 20,
   },
   splitRow: {
@@ -118,7 +118,7 @@ const styles = StyleSheet.create({
   },
   label: {
     fontSize: FontSize.sm,
-    fontFamily: 'Inter-600',
+    fontFamily: 'Inter-500',
     textTransform: 'uppercase',
     letterSpacing: 0.5,
     opacity: 0.75,
@@ -130,7 +130,7 @@ const styles = StyleSheet.create({
   },
   balance: {
     fontSize: FontSize.xl,
-    fontFamily: 'Inter-700',
+    fontFamily: 'Inter-600',
     marginTop: 2,
   },
   statRow: {
@@ -156,7 +156,7 @@ const styles = StyleSheet.create({
   },
   statValue: {
     fontSize: FontSize.base,
-    fontFamily: 'Inter-700',
+    fontFamily: 'Inter-600',
   },
   footer: {
     flexDirection: 'row',

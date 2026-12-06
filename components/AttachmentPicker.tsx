@@ -12,6 +12,7 @@ import * as ImagePicker from 'expo-image-picker';
 import * as DocumentPicker from 'expo-document-picker';
 import * as FileSystem from 'expo-file-system/legacy';
 import { BottomSheetBackdrop, BottomSheetModal, BottomSheetView } from '@gorhom/bottom-sheet';
+import type { BottomSheetBackdropProps } from '@gorhom/bottom-sheet';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FontAwesome6, MaterialIcons } from '@expo/vector-icons';
 
@@ -55,7 +56,7 @@ export default function AttachmentPicker({ value, onChange, showDivider }: Props
   }, []);
 
   const renderBackdrop = useCallback(
-    (props: any) => (
+    (props: BottomSheetBackdropProps) => (
       <BottomSheetBackdrop
         {...props}
         pressBehavior="close"
@@ -182,8 +183,7 @@ export default function AttachmentPicker({ value, onChange, showDivider }: Props
         });
         return;
       }
-      Linking.openURL(displayUri).catch((err) => {
-        console.error('Failed to open PDF attachment', err);
+      Linking.openURL(displayUri).catch(() => {
         showToast({
           text1: 'Unable to open file. It may not be viewable yet.',
           type: 'error',
@@ -211,7 +211,7 @@ export default function AttachmentPicker({ value, onChange, showDivider }: Props
         onPress={value ? handleView : openOptions}
         trailing={
           value ? (
-            <TouchableOpacity onPress={handleRemove} hitSlop={10}>
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel="Remove attachment" onPress={handleRemove} hitSlop={10}>
               <FontAwesome6 name="xmark" size={16} color={colors.description} />
             </TouchableOpacity>
           ) : (
@@ -296,7 +296,7 @@ const styles = StyleSheet.create({
   optionIconBadge: {
     width: 40,
     height: 40,
-    borderRadius: 20,
+    borderRadius: 24,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -308,6 +308,6 @@ const styles = StyleSheet.create({
   previewImage: {
     width: '100%',
     aspectRatio: 1,
-    borderRadius: 12,
+    borderRadius: 14,
   },
 });
