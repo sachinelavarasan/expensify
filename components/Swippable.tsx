@@ -19,9 +19,9 @@ type Props = {
   onStar?: () => void;
   isStarred?: boolean;
   disabled?: boolean;
-  // Identity of the row's content. In a recycling list (FlashList) the same
-  // instance is reused for a different item; when this changes the row snaps
-  // closed so an open swipe doesn't leak onto another transaction.
+  // Identity of the row's content. If the same instance is ever reused for a
+  // different item, the row snaps closed so an open swipe doesn't leak onto
+  // another transaction.
   resetKey?: string | number;
 };
 

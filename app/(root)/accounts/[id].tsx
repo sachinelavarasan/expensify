@@ -27,8 +27,8 @@ import { deviceWidth } from '@/utils/functions';
 import { Feather, MaterialIcons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
-import { FlashList } from '@shopify/flash-list';
 import {
+  FlatList,
   Text,
   StyleSheet,
   View,
@@ -64,7 +64,7 @@ export default function AccountScreen() {
 
   const router = useRouter();
 
-  // Flatten sections into header + row items so FlashList can recycle rows.
+  // Flatten sections into header + row items for a single FlatList.
   type ListItem =
     | { type: 'header'; key: string; title: string; income: number; expense: number }
     | { type: 'row'; key: string; transaction: Itransaction; isLastInDay: boolean };
@@ -169,7 +169,7 @@ export default function AccountScreen() {
                 }}
               />
             </View>
-            <FlashList<ListItem>
+            <FlatList<ListItem>
               ListEmptyComponent={
                 transactionsLoading ? (
                   <View style={{ paddingVertical: 40 }}>
@@ -193,7 +193,6 @@ export default function AccountScreen() {
               showsVerticalScrollIndicator={false}
               contentContainerStyle={{ paddingBottom: 80, paddingHorizontal: 15 }}
               keyExtractor={(item) => item.key}
-              getItemType={(item) => item.type}
               onEndReached={() => {
                 if (hasNextPage && !isFetchingNextPage) {
                   fetchNextPage();

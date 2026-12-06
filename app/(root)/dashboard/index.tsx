@@ -1,6 +1,7 @@
 import { useState, useCallback, useEffect, useMemo, useRef } from 'react';
 import {
   BackHandler,
+  FlatList,
   RefreshControl,
   ScrollView,
   StyleSheet,
@@ -17,7 +18,6 @@ import { useQueryClient } from '@tanstack/react-query';
 
 import Emptystate from '@/components/Emptystate';
 import LoadErrorState from '@/components/LoadErrorState';
-import { FlashList } from '@shopify/flash-list';
 import {
   TransactionDayHeader,
   TransactionListItem,
@@ -611,7 +611,7 @@ export default function Index() {
           </View>
         </View>
       )}
-      <FlashList<TransactionListItem>
+      <FlatList<TransactionListItem>
         bounces
         showsVerticalScrollIndicator={false}
         data={listItems}
@@ -649,7 +649,9 @@ export default function Index() {
             />
           )
         }
-        getItemType={(item) => item.type}
+        initialNumToRender={15}
+        maxToRenderPerBatch={15}
+        windowSize={11}
         keyExtractor={(item) => item.key}
       />
 

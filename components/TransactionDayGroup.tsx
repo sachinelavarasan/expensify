@@ -27,8 +27,8 @@ export interface TransactionRowActions {
 
 /**
  * The home list is virtualized as a flat sequence of day headers and
- * transaction rows (rather than one item per day) so FlashList can recycle
- * individual rows - a busy day no longer becomes one huge, non-recyclable cell.
+ * transaction rows (rather than one item per day) so the FlatList can window
+ * individual rows - a busy day no longer becomes one huge cell.
  */
 export type TransactionListItem =
   | { type: 'header'; key: string; date: string; credit: number; debit: number }
@@ -65,7 +65,7 @@ export function formatDayLabel(date: Date): string {
 export const LEDGER_DIVIDER_INSET = 44;
 
 // Only the first screenful animates in; rows mounted later while scrolling
-// (or recycled) must not replay an entering animation.
+// must not replay an entering animation.
 const ANIMATED_ITEM_LIMIT = 10;
 const entering = (index: number) =>
   index < ANIMATED_ITEM_LIMIT ? FadeInDown.duration(300).delay(Math.min(index, 6) * 40) : undefined;
