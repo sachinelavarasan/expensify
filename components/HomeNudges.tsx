@@ -9,8 +9,16 @@ import { useThemeContext } from '@/contexts/ThemedContext';
 import { FontSize } from '@/utils/Typography';
 import { getBudgetAlerts } from '@/utils/budgetAlerts';
 import { cardSurface } from '@/utils/cardSurface';
+import { Itransaction } from '@/types';
+import UpcomingPaymentsCard from '@/components/UpcomingPaymentsCard';
 
-export default function HomeNudges() {
+export default function HomeNudges({
+  transactions,
+  showUpcoming = true,
+}: {
+  transactions: Itransaction[];
+  showUpcoming?: boolean;
+}) {
   const { colors } = useThemeContext();
   const router = useRouter();
   const { recurringTransactions } = useRecurringTransactions();
@@ -34,6 +42,8 @@ export default function HomeNudges() {
         horizontal
         showsHorizontalScrollIndicator={false}
         contentContainerStyle={styles.row}>
+        {showUpcoming && <UpcomingPaymentsCard transactions={transactions} />}
+
         {activeRecurringCount > 0 && (
           <TouchableOpacity
             activeOpacity={0.8}

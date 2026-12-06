@@ -28,8 +28,8 @@ function dayLabel(date: Date) {
 }
 
 /**
- * One compact row on Home (the header there doesn't scroll, so this must stay
- * short): the next item due plus a 7-day count/total. Tapping opens a sheet
+ * One pill in Home's Important Actions row (HomeNudges): the next item due
+ * plus a 7-day count/total. Tapping opens a sheet
  * listing everything due this week, each with a Log action that opens the
  * add-transaction form pre-filled from that recurring item / reminder.
  *
@@ -94,17 +94,17 @@ export default function UpcomingPaymentsCard({
           styles.strip,
           cardSurface(colors),
         ]}>
-        <MaterialIcons name="event" size={16} color={colors.primary} />
+        <MaterialIcons name="event" size={14} color={colors.primary} />
         <Text style={[styles.stripText, { color: colors.title }]} numberOfLines={1}>
           <Text style={{ color: colors.description }}>Next: </Text>
           {next.item.exp_rt_title}
           <Text style={{ color: colors.description }}> · {dayLabel(next.date)}</Text>
         </Text>
         <Text style={[styles.stripMeta, { color: colors.description }]} numberOfLines={1}>
-          {payments.length} this week ·{' '}
+          · {payments.length} this week ·{' '}
           <Text style={{ color: totalColor, fontFamily: 'Inter-600' }}>{totalLabel}</Text>
         </Text>
-        <MaterialIcons name="chevron-right" size={18} color={colors.lighterTitle} />
+        <MaterialIcons name="chevron-right" size={16} color={colors.lighterTitle} />
       </TouchableOpacity>
 
       <ModalCard
@@ -200,19 +200,19 @@ function PaymentRow({ payment, onLog }: { payment: UpcomingPayment; onLog: () =>
 }
 
 const styles = StyleSheet.create({
+  // Pill sized to match the other Important Actions chips in HomeNudges'
+  // horizontal row.
   strip: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: 6,
     borderWidth: 1,
-    borderRadius: 14,
-    paddingVertical: 8,
+    borderRadius: 50,
+    paddingVertical: 6,
     paddingHorizontal: 12,
-    marginTop: 10,
   },
   stripText: {
-    flex: 1,
-    minWidth: 0,
+    maxWidth: 200,
     fontSize: FontSize.sm,
     fontFamily: 'Inter-500',
   },

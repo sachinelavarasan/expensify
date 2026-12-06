@@ -33,7 +33,6 @@ import { format, parse } from 'date-fns';
 import { useRouter } from 'expo-router';
 import HomeSummaryCard from '@/components/HomeSummaryCard';
 import HomeNudges from '@/components/HomeNudges';
-import UpcomingPaymentsCard from '@/components/UpcomingPaymentsCard';
 import CalendarGrid from '@/components/CalendarGrid';
 import CategorySelector from '@/components/CategorySelector';
 import ModalCard from '@/components/ModalCard';
@@ -468,8 +467,7 @@ export default function Index() {
             onSelectDate={refetch}
             switcherDisabled={!!customDateRange}
           />
-          <HomeNudges />
-          {!selectionMode && <UpcomingPaymentsCard transactions={transactions} />}
+          <HomeNudges transactions={transactions} showUpcoming={!selectionMode} />
         </Animated.View>
         {(hasActiveFilters || !!selectedDay) && (
           <ScrollView
