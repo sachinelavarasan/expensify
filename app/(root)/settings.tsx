@@ -30,6 +30,7 @@ import ModalCard from '@/components/ModalCard';
 import PinSetupModal, { PinSetupMode } from '@/components/PinSetupModal';
 import { useAppLock } from '@/contexts/AppLockContext';
 import { LOCK_TIMEOUT_OPTIONS } from '@/lib/appLock';
+import { cardSurface } from '@/utils/cardSurface';
 
 export default function Setting() {
   const { colors } = useThemeContext();
@@ -161,7 +162,7 @@ export default function Setting() {
                   <View
                     style={[
                       styles.section,
-                      { backgroundColor: colors.cardBg, borderColor: colors.borderColor },
+                      cardSurface(colors),
                     ]}>
                     <ThemeToggle noCard />
                   </View>
@@ -173,7 +174,7 @@ export default function Setting() {
                   <View
                     style={[
                       styles.section,
-                      { backgroundColor: colors.cardBg, borderColor: colors.borderColor },
+                      cardSurface(colors),
                     ]}>
                     <CurrencyModal
                       currency={generalSettings?.currency}
@@ -205,7 +206,7 @@ export default function Setting() {
                   <View
                     style={[
                       styles.section,
-                      { backgroundColor: colors.cardBg, borderColor: colors.borderColor },
+                      cardSurface(colors),
                     ]}>
                     <SettingsRow
                       icon={<MaterialIcons name="lock-outline" size={18} color="#6366F1" />}
@@ -255,7 +256,7 @@ export default function Setting() {
                   <View
                     style={[
                       styles.section,
-                      { backgroundColor: colors.cardBg, borderColor: colors.borderColor },
+                      cardSurface(colors),
                     ]}>
                     <SettingsRow
                       icon={<MaterialIcons name="access-alarm" size={18} color="#F59E0B" />}
@@ -307,7 +308,7 @@ export default function Setting() {
                   <View
                     style={[
                       styles.section,
-                      { backgroundColor: colors.cardBg, borderColor: colors.borderColor },
+                      cardSurface(colors),
                     ]}>
                     <SettingsRow
                       icon={

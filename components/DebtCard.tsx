@@ -9,6 +9,7 @@ import { FontSize } from '@/utils/Typography';
 import { IDebt } from '@/types';
 import ProgressBar from './ProgressBar';
 import { describeDueStatus, getDebtDueStatus } from '@/utils/debtReminders';
+import { cardSurface } from '@/utils/cardSurface';
 
 interface Props {
   debt: IDebt;
@@ -28,7 +29,7 @@ export default function DebtCard({ debt, onPress }: Props) {
 
   return (
     <TouchableOpacity
-      style={[styles.card, { backgroundColor: colors.inputColor, borderColor: colors.inputBorder }]}
+      style={[styles.card, cardSurface(colors)]}
       onPress={onPress}>
       <View style={styles.header}>
         <View style={styles.left}>

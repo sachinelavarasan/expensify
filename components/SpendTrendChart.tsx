@@ -8,6 +8,7 @@ import { formatToCurrency } from '@/utils/formatter';
 import { deviceWidth } from '@/utils/functions';
 import { Spacing } from '@/utils/Spacing';
 import { FontSize } from '@/utils/Typography';
+import { cardSurface } from '@/utils/cardSurface';
 
 const chartWidth = deviceWidth() - 30 - 40;
 
@@ -75,7 +76,7 @@ export default function SpendTrendChart({ months = 6 }: { months?: number }) {
 
   return (
     <View
-      style={[styles.container, { backgroundColor: colors.cardBg, borderColor: colors.borderColor }]}
+      style={[styles.container, cardSurface(colors)]}
       accessibilityLabel={`Income and expense trend for the last ${months} months`}>
       <View style={styles.headerRow}>
         <View style={{ flexShrink: 1 }}>

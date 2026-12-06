@@ -30,6 +30,7 @@ import { currencyOptions } from '@/utils/common-data';
 import { loadCurrencySettings } from '@/utils/functions';
 import { FontSize } from '@/utils/Typography';
 import { ONBOARDING_DISMISSED_KEY } from '@/utils/onboarding';
+import { cardSurface } from '@/utils/cardSurface';
 
 type Step = 0 | 1 | 2;
 type IconName = React.ComponentProps<typeof MaterialIcons>['name'];
@@ -227,7 +228,7 @@ export default function Onboarding() {
                 <View
                   style={[
                     styles.toggleRow,
-                    { backgroundColor: colors.cardBg, borderColor: colors.borderColor },
+                    cardSurface(colors),
                   ]}>
                   <View style={{ flex: 1 }}>
                     <Text style={[styles.toggleTitle, { color: colors.title }]}>

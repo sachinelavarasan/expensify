@@ -10,6 +10,7 @@ import { recurringFrequencyType } from '@/utils/common-data';
 import { useThemeContext } from '@/contexts/ThemedContext';
 import { RECURRING_DUE_SOON_DAYS, getNextOccurrenceDate } from '@/utils/recurringAlerts';
 import CustomSwitch from './Switch';
+import { cardSurface } from '@/utils/cardSurface';
 
 interface Props extends IRecurringTransaction {
   onToggleActive: (id: string, value: boolean) => void;
@@ -58,7 +59,7 @@ const RecurringTransactionCard = ({
       onPress={() => router.push(`/planned-reminder?exp_rt_id=${exp_rt_id}`)}
       style={[
         styles.innerContainer,
-        { backgroundColor: colors.cardBg, borderColor: colors.borderColor },
+        cardSurface(colors),
         !exp_rt_is_active && styles.paused,
       ]}>
       <View style={styles.left}>

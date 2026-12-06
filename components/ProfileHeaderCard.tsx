@@ -9,6 +9,7 @@ import ProfileImageUploader from './ProfileUpload';
 import { useThemeContext } from '@/contexts/ThemedContext';
 import { FontSize } from '@/utils/Typography';
 import { IExpUser } from '@/types';
+import { cardSurface } from '@/utils/cardSurface';
 
 const AVATAR_SIZE = 64;
 const RING_WIDTH = 2.5;
@@ -44,7 +45,7 @@ export default function ProfileHeaderCard({
 
   return (
     <View
-      style={[styles.card, { backgroundColor: colors.cardBg, borderColor: colors.borderColor }]}>
+      style={[styles.card, cardSurface(colors)]}>
       <LinearGradient colors={colors.floatingBtnBg as [string, string]} style={styles.strip}>
         <View style={styles.profileRow}>
           <View style={styles.avatarCol}>

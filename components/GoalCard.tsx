@@ -9,6 +9,7 @@ import { formatToCurrency } from '@/utils/formatter';
 import { FontSize } from '@/utils/Typography';
 import { GoalProgress, getGoalProgress } from '@/utils/goalProgress';
 import { IGoal } from '@/types';
+import { cardSurface } from '@/utils/cardSurface';
 
 type ThemeColors = ReturnType<typeof useThemeContext>['colors'];
 
@@ -70,7 +71,7 @@ export default function GoalCard({ goal, onPress }: Props) {
     <TouchableOpacity
       accessibilityRole="button"
       accessibilityLabel={`${goal.exp_gl_name}, ${Math.round(progress.percentage)} percent saved`}
-      style={[styles.card, { backgroundColor: colors.inputColor, borderColor: colors.inputBorder }]}
+      style={[styles.card, cardSurface(colors)]}
       onPress={onPress}>
       <BudgetRing
         size={58}

@@ -2,7 +2,7 @@ import React, { memo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { Feather } from '@expo/vector-icons';
-import { format } from 'date-fns';
+import { format, isThisYear } from 'date-fns';
 
 import TransactionCard from '@/components/TransactionCard';
 import SwipeableRow from '@/components/Swippable';
@@ -56,6 +56,14 @@ export function flattenDayGroups(groups: TransactionDayGroupData[]): Transaction
   return items;
 }
 
+/** Ledger-style day label: "MON, 2 DEC" (year added when it isn't this year). */
+export function formatDayLabel(date: Date): string {
+  return format(date, isThisYear(date) ? 'EEE, d MMM' : 'EEE, d MMM yyyy').toUpperCase();
+}
+
+// Divider starts under the title text, past the category icon (36) + gap (8).
+export const LEDGER_DIVIDER_INSET = 44;
+
 // Only the first screenful animates in; rows mounted later while scrolling
 // (or recycled) must not replay an entering animation.
 const ANIMATED_ITEM_LIMIT = 10;
@@ -80,19 +88,19 @@ export const TransactionDayHeader = memo(function TransactionDayHeader({
   return (
     <Animated.View entering={entering(index)} style={styles.header}>
       <Text style={[styles.dateHeader, { color: colors.lighterTitle }]}>
-        {format(new Date(date), 'dd MMMM yyyy')}
+        {formatDayLabel(new Date(date))}
       </Text>
 
-      <View style={{ flexDirection: 'row', gap: 6 }}>
+      <View style={{ flexDirection: 'row', gap: 10 }}>
         {!!debit && (
-          <Text style={[styles.totalAmount, { color: colors.title }]}>
-            <Feather name="arrow-up-right" size={12} color={colors.expense} />
+          <Text style={[styles.totalAmount, { color: colors.description }]}>
+            <Feather name="arrow-up-right" size={11} color={colors.expense} />
             {formatToCurrency(debit)}
           </Text>
         )}
         {!!credit && (
-          <Text style={[styles.totalAmount, { color: colors.title }]}>
-            <Feather name="arrow-down-left" size={12} color={colors.income} />
+          <Text style={[styles.totalAmount, { color: colors.description }]}>
+            <Feather name="arrow-down-left" size={11} color={colors.income} />
             {formatToCurrency(credit)}
           </Text>
         )}
@@ -126,9 +134,19 @@ export const TransactionListRow = memo(function TransactionListRow({
   actions,
 }: RowProps) {
   const id = transaction.exp_ts_id;
+  const { colors } = useThemeContext();
 
   return (
     <Animated.View entering={entering(index)} style={[styles.row, isLastInDay && styles.lastRow]}>
+      {!isLastInDay && (
+        <View
+          pointerEvents="none"
+          style={[
+            styles.divider,
+            { backgroundColor: colors.borderColor, left: 20 + (selectionMode ? 32 : 0) + LEDGER_DIVIDER_INSET },
+          ]}
+        />
+      )}
       <SwipeableRow resetKey={id} disabled={selectionMode} onDelete={() => actions.onDelete(id)}>
         <View style={{ flexDirection: 'row', alignItems: 'center' }}>
           {selectionMode && (
@@ -160,21 +178,30 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingTop: 6,
+    paddingTop: 18,
+    paddingBottom: 6,
     paddingHorizontal: 20,
   },
   row: {
     paddingHorizontal: 20,
+    paddingVertical: 6,
   },
   lastRow: {
-    paddingBottom: 6,
+    paddingBottom: 8,
+  },
+  divider: {
+    position: 'absolute',
+    right: 20,
+    bottom: 0,
+    height: StyleSheet.hairlineWidth,
   },
   dateHeader: {
-    fontSize: FontSize.sm,
-    fontFamily: 'Inter-500',
+    fontSize: 11,
+    fontFamily: 'Inter-600',
+    letterSpacing: 0.8,
   },
   totalAmount: {
-    fontSize: FontSize.base,
+    fontSize: FontSize.sm,
     fontFamily: 'Inter-500',
   },
 });

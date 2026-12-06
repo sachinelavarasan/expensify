@@ -46,6 +46,7 @@ import { getAppCurrency } from '@/utils/functions';
 import { Spacing } from '@/utils/Spacing';
 import { FontSize } from '@/utils/Typography';
 import { useConfirm } from '@/hooks/useConfirm';
+import { cardSurface } from '@/utils/cardSurface';
 
 const DEFAULT_REMINDER_TIME = '08:00 AM';
 
@@ -278,7 +279,7 @@ export default function PlannedReminder() {
                   <View
                     style={[
                       styles.card,
-                      { backgroundColor: colors.cardBg, borderColor: colors.borderColor },
+                      cardSurface(colors),
                     ]}>
                     <Controller
                       control={control}
@@ -507,7 +508,7 @@ export default function PlannedReminder() {
                   <View
                     style={[
                       styles.card,
-                      { backgroundColor: colors.cardBg, borderColor: colors.borderColor },
+                      cardSurface(colors),
                     ]}>
                     <Controller
                       control={control}

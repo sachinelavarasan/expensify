@@ -203,7 +203,14 @@ const TransactionCard = ({
                       : colors.expense,
               },
             ]}>
-            {exp_tt_id === 3 ? (exp_ts_transfer_direction === 'in' ? '+' : '-') : exp_tt_id === 2 ? '+' : '-'}
+            {/* Sign as well as colour, so amounts read correctly in grayscale. */}
+            {exp_tt_id === 3
+              ? exp_ts_transfer_direction === 'in'
+                ? '+'
+                : '\u2212'
+              : exp_tt_id === 2
+                ? '+'
+                : '\u2212'}
             {formatToCurrency(exp_ts_amount)}
           </Text>
         </View>

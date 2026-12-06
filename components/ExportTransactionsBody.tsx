@@ -22,6 +22,7 @@ import { MaterialIcons } from '@expo/vector-icons';
 import { useThemeContext } from '@/contexts/ThemedContext';
 import { FontSize } from '@/utils/Typography';
 import { DATE_RANGE_PRESETS as DATE_PRESETS, DateRangePresetId as PresetId, getPresetRange } from '@/utils/functions';
+import { cardSurface } from '@/utils/cardSurface';
 
 const FORMAT_OPTIONS: {
   id: string;
@@ -161,7 +162,7 @@ export default function ExportTransactionsBody() {
           <View
             style={[
               styles.card,
-              { backgroundColor: colors.cardBg, borderColor: colors.borderColor },
+              cardSurface(colors),
             ]}>
             <Text style={[styles.sectionLabel, { color: colors.description }]}>Date Range</Text>
             <View style={styles.chipRow}>
@@ -231,7 +232,7 @@ export default function ExportTransactionsBody() {
           <View
             style={[
               styles.card,
-              { backgroundColor: colors.cardBg, borderColor: colors.borderColor },
+              cardSurface(colors),
             ]}>
             <Text style={[styles.sectionLabel, { color: colors.description }]}>Format</Text>
             <View style={styles.chipRow}>
@@ -270,7 +271,7 @@ export default function ExportTransactionsBody() {
           <View
             style={[
               styles.card,
-              { backgroundColor: colors.cardBg, borderColor: colors.borderColor },
+              cardSurface(colors),
             ]}>
             <Text style={[styles.sectionLabel, { color: colors.description }]}>
               Transaction Type
@@ -321,7 +322,7 @@ export default function ExportTransactionsBody() {
               <View
                 style={[
                   styles.card,
-                  { backgroundColor: colors.cardBg, borderColor: colors.borderColor },
+                  cardSurface(colors),
                 ]}>
                 <View style={styles.cardLabelRow}>
                   <Text style={[styles.sectionLabel, { color: colors.description, marginBottom: 0 }]}>
@@ -429,7 +430,7 @@ export default function ExportTransactionsBody() {
 
         <Spacer height={28} />
         <View
-          style={[styles.card, { backgroundColor: colors.cardBg, borderColor: colors.borderColor }]}>
+          style={[styles.card, cardSurface(colors)]}>
           <Text style={[styles.sectionLabel, { color: colors.description }]}>
             Monthly Statement
           </Text>

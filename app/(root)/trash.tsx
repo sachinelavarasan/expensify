@@ -32,6 +32,7 @@ import { formatToCurrency } from '@/utils/formatter';
 import { FontSize } from '@/utils/Typography';
 import { Itransaction } from '@/types';
 import { useConfirm } from '@/hooks/useConfirm';
+import { cardSurface } from '@/utils/cardSurface';
 
 const TRASH_RETENTION_DAYS = 30;
 
@@ -180,7 +181,7 @@ export default function Trash() {
                 <View
                   style={[
                     styles.row,
-                    { backgroundColor: colors.cardBg, borderColor: colors.borderColor },
+                    cardSurface(colors),
                   ]}>
                   <View style={{ flex: 1 }}>
                     <TransactionCard key={item.exp_ts_id} {...item} showTsTime={value} noRedirect />

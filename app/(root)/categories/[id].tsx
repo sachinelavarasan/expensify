@@ -34,6 +34,7 @@ import { getApiErrorMessage } from '@/lib/apiClient';
 import { getCategoryIconName } from '@/utils/categoryIcon';
 import { Spacing } from '@/utils/Spacing';
 import { FontSize } from '@/utils/Typography';
+import { cardSurface } from '@/utils/cardSurface';
 
 const Category = () => {
   const router = useRouter();
@@ -225,7 +226,7 @@ const Category = () => {
               <View
                 style={[
                   styles.card,
-                  { backgroundColor: colors.cardBg, borderColor: colors.borderColor },
+                  cardSurface(colors),
                 ]}>
                 <RowInput
                   icon={<Text style={[styles.rowGlyph, { color: colors.primary }]}>Aa</Text>}

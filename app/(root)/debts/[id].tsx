@@ -52,6 +52,7 @@ import {
   syncDebtReminders,
 } from '@/utils/debtReminders';
 import { registerForPushNotificationsCheck } from '@/utils/registerForPushNotificationsAsync';
+import { cardSurface } from '@/utils/cardSurface';
 
 const repaymentSchema = z.object({
   exp_dr_amount: z
@@ -260,7 +261,7 @@ export default function DebtDetail() {
               <View
                 style={[
                   styles.summaryCard,
-                  { backgroundColor: colors.inputColor, borderColor: colors.inputBorder },
+                  cardSurface(colors),
                 ]}>
                 <View style={styles.summaryHeader}>
                   <View
@@ -377,7 +378,7 @@ export default function DebtDetail() {
                   <View
                     style={[
                       styles.reminderRow,
-                      { backgroundColor: colors.inputColor, borderColor: colors.inputBorder },
+                      cardSurface(colors),
                     ]}>
                     <Ionicons
                       name={
@@ -412,7 +413,7 @@ export default function DebtDetail() {
                     <View
                       style={[
                         styles.reminderTimeRow,
-                        { backgroundColor: colors.inputColor, borderColor: colors.inputBorder },
+                        cardSurface(colors),
                       ]}>
                       <View style={{ flex: 1 }}>
                         <Text style={[styles.reminderTitle, { color: colors.title }]}>
@@ -445,7 +446,7 @@ export default function DebtDetail() {
             <View
               style={[
                 styles.repaymentRow,
-                { backgroundColor: colors.inputColor, borderColor: colors.inputBorder },
+                cardSurface(colors),
               ]}>
               <View style={{ flex: 1 }}>
                 <Text style={[styles.repaymentAmount, { color: colors.title }]}>

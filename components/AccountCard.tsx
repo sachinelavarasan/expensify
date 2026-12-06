@@ -5,6 +5,7 @@ import { formatToCurrency } from '@/utils/formatter';
 import { useThemeContext } from '@/contexts/ThemedContext';
 import { FontSize } from '@/utils/Typography';
 import useCountUp from '@/hooks/useCountUp';
+import { cardSurface } from '@/utils/cardSurface';
 
 type BankCardProps = {
   bankName: string;
@@ -75,7 +76,7 @@ const BankCard = ({
         disabled={!onPress}
         style={[
           styles.ratioCard,
-          { backgroundColor: colors.cardBg, borderColor: colors.borderColor },
+          cardSurface(colors),
           otherStyle,
         ]}>
         <View style={styles.idRow}>
@@ -180,7 +181,7 @@ const BankCard = ({
       disabled={!onPress}
       style={[
         styles.card,
-        { backgroundColor: colors.cardBg, borderColor: colors.borderColor },
+        cardSurface(colors),
         otherStyle,
       ]}>
       <View style={styles.topRow}>

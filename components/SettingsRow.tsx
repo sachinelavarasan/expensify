@@ -3,6 +3,7 @@ import { StyleSheet, Text, TouchableOpacity, View, ViewStyle } from 'react-nativ
 import { MaterialIcons } from '@expo/vector-icons';
 import { useThemeContext } from '@/contexts/ThemedContext';
 import { FontSize } from '@/utils/Typography';
+import { cardSurface } from '@/utils/cardSurface';
 
 interface Props {
   icon: React.ReactNode;
@@ -48,7 +49,7 @@ export default function SettingsRow({
         noCard ? styles.rowFlat : styles.card,
         noCard
           ? topDivider && { borderTopWidth: 1, borderTopColor: colors.borderColor }
-          : { backgroundColor: colors.cardBg, borderColor: colors.borderColor },
+          : cardSurface(colors),
         style,
       ]}>
       <View style={styles.left}>

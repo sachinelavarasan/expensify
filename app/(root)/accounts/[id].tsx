@@ -8,6 +8,7 @@ import Spacer from '@/components/Spacer';
 import { ThemedView } from '@/components/ThemedView';
 import { showToast } from '@/components/ToastMessage';
 import TransactionCard from '@/components/TransactionCard';
+import { LEDGER_DIVIDER_INSET } from '@/components/TransactionDayGroup';
 import { Itransaction } from '@/types';
 import { useThemeContext } from '@/contexts/ThemedContext';
 import {
@@ -64,7 +65,7 @@ export default function AccountScreen() {
   // Flatten sections into header + row items so FlashList can recycle rows.
   type ListItem =
     | { type: 'header'; key: string; title: string; income: number; expense: number }
-    | { type: 'row'; key: string; transaction: Itransaction };
+    | { type: 'row'; key: string; transaction: Itransaction; isLastInDay: boolean };
   const listItems = useMemo<ListItem[]>(() => {
     const items: ListItem[] = [];
     for (const g of groups) {
@@ -75,7 +76,14 @@ export default function AccountScreen() {
         income: g.income,
         expense: g.expense,
       });
-      for (const t of g.data) items.push({ type: 'row', key: `t-${t.exp_ts_id}`, transaction: t });
+      g.data.forEach((t, i) =>
+        items.push({
+          type: 'row',
+          key: `t-${t.exp_ts_id}`,
+          transaction: t,
+          isLastInDay: i === g.data.length - 1,
+        }),
+      );
     }
     return items;
   }, [groups]);
@@ -215,12 +223,14 @@ export default function AccountScreen() {
                     </View>
                   </View>
                 ) : (
-                  <View
-                    style={[
-                      styles.row,
-                      { backgroundColor: colors.cardBg, borderColor: colors.borderColor },
-                    ]}>
+                  <View style={styles.row}>
                     <TransactionCard {...item.transaction} showTsTime={value} />
+                    {!item.isLastInDay && (
+                      <View
+                        pointerEvents="none"
+                        style={[styles.divider, { backgroundColor: colors.borderColor }]}
+                      />
+                    )}
                   </View>
                 )
               }
@@ -287,10 +297,14 @@ const styles = StyleSheet.create({
   },
   row: {
     marginHorizontal: 5,
-    padding: 10,
-    marginBottom: 8,
-    borderWidth: 1,
-    borderRadius: 14,
+    paddingVertical: 6,
+  },
+  divider: {
+    position: 'absolute',
+    left: LEDGER_DIVIDER_INSET,
+    right: 0,
+    bottom: 0,
+    height: StyleSheet.hairlineWidth,
   },
   sectionHeader: {
     flexDirection: 'row',
@@ -302,10 +316,10 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   dateHeader: {
-    fontSize: FontSize.sm,
+    fontSize: 11,
     fontFamily: 'Inter-600',
     textTransform: 'uppercase',
-    letterSpacing: 0.4,
+    letterSpacing: 0.8,
   },
   totalAmount: {
     fontSize: FontSize.sm,

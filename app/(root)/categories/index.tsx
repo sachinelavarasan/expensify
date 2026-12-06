@@ -20,6 +20,7 @@ import SegmentedControl from '@/components/SegmentedControl';
 import { useThemeContext } from '@/contexts/ThemedContext';
 import { FontSize } from '@/utils/Typography';
 import { formatToCurrency } from '@/utils/formatter';
+import { cardSurface } from '@/utils/cardSurface';
 
 const RING_SIZE = 44;
 const RING_STROKE = 3;
@@ -98,7 +99,7 @@ function CategoryCard({
             <View
               style={[
                 styles.ringPct,
-                { backgroundColor: colors.cardBg, borderColor: colors.borderColor },
+                cardSurface(colors),
               ]}>
               <Text style={[styles.ringPctText, { color: colors.title }]}>{sharePct}%</Text>
             </View>

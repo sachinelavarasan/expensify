@@ -25,6 +25,7 @@ import { useGetUserBankAccounts } from '@/hooks/useBankAccountOperation';
 import { showToast } from '@/components/ToastMessage';
 import { useThemeContext } from '@/contexts/ThemedContext';
 import { useConfirm } from '@/hooks/useConfirm';
+import { cardSurface } from '@/utils/cardSurface';
 
 type HeadersMap = {
   title: string;
@@ -616,7 +617,7 @@ export default function ImportTransactionsBody() {
                 <View
                   style={[
                     styles.fileChip,
-                    { backgroundColor: colors.inputColor, borderColor: colors.inputBorder },
+                    cardSurface(colors),
                   ]}>
                   <Feather name="file-text" size={14} color={colors.primary} />
                   <Text
@@ -652,7 +653,7 @@ export default function ImportTransactionsBody() {
               <Text style={[styles.sectionLabel, { color: colors.description }]}>Import Into</Text>
               <Spacer height={6} />
               <View
-                style={[styles.mapCard, { backgroundColor: colors.cardBg, borderColor: colors.borderColor }]}>
+                style={[styles.mapCard, cardSurface(colors)]}>
                 <RowSelectInput
                   icon={<MaterialIcons name="account-balance" size={17} color={colors.primary} />}
                   label="Choose account"
@@ -669,7 +670,7 @@ export default function ImportTransactionsBody() {
               <Text style={[styles.sectionLabel, { color: colors.description }]}>Map Columns</Text>
               <Spacer height={6} />
               <View
-                style={[styles.mapCard, { backgroundColor: colors.cardBg, borderColor: colors.borderColor }]}>
+                style={[styles.mapCard, cardSurface(colors)]}>
                 <RowSelectInput
                   icon={<MaterialIcons name="text-fields" size={17} color={colors.primary} />}
                   label="Title"
@@ -787,7 +788,7 @@ export default function ImportTransactionsBody() {
               <View
                 style={[
                   styles.targetCard,
-                  { backgroundColor: colors.cardBg, borderColor: colors.borderColor },
+                  cardSurface(colors),
                 ]}>
                 <View style={[styles.targetIcon, { backgroundColor: colors.primary }]}>
                   <MaterialIcons name="account-balance" size={18} color={colors.onPrimary} />
@@ -814,7 +815,7 @@ export default function ImportTransactionsBody() {
                 <View
                   style={[
                     styles.previewRow,
-                    { backgroundColor: colors.cardBg, borderColor: colors.borderColor },
+                    cardSurface(colors),
                   ]}>
                   <View style={styles.previewRowTop}>
                     <View style={styles.previewRowLabel}>
@@ -839,7 +840,7 @@ export default function ImportTransactionsBody() {
                   <View
                     style={[
                       styles.previewRow,
-                      { backgroundColor: colors.cardBg, borderColor: colors.borderColor },
+                      cardSurface(colors),
                     ]}>
                     <View style={styles.previewRowTop}>
                       <View style={styles.previewRowLabel}>
@@ -878,7 +879,7 @@ export default function ImportTransactionsBody() {
                   <View
                     style={[
                       styles.previewRow,
-                      { backgroundColor: colors.cardBg, borderColor: colors.borderColor },
+                      cardSurface(colors),
                     ]}>
                     <View style={styles.previewRowTop}>
                       <View style={styles.previewRowLabel}>

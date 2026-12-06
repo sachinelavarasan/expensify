@@ -19,6 +19,7 @@ import {
   UpcomingPayment,
   UPCOMING_WINDOW_DAYS,
 } from '@/utils/upcomingPayments';
+import { cardSurface } from '@/utils/cardSurface';
 
 function dayLabel(date: Date) {
   if (isToday(date)) return 'Today';
@@ -91,7 +92,7 @@ export default function UpcomingPaymentsCard({
         accessibilityLabel={`${payments.length} payments due in the next ${UPCOMING_WINDOW_DAYS} days. Next: ${next.item.exp_rt_title}, ${dayLabel(next.date)}`}
         style={[
           styles.strip,
-          { backgroundColor: colors.inputColor, borderColor: colors.inputBorder },
+          cardSurface(colors),
         ]}>
         <MaterialIcons name="event" size={16} color={colors.primary} />
         <Text style={[styles.stripText, { color: colors.title }]} numberOfLines={1}>

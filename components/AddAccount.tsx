@@ -27,6 +27,7 @@ import { getApiErrorMessage } from '@/lib/apiClient';
 import { formatToCurrency } from '@/utils/formatter';
 import { FontSize } from '@/utils/Typography';
 import CustomSwitch from './Switch';
+import { cardSurface } from '@/utils/cardSurface';
 
 const schema = z.object({
   exp_ba_name: z.string().trim().min(3, { message: 'Name should be minimum 3 characters' }),
@@ -207,7 +208,7 @@ const AddAccount = ({ account, exp_ba_id }: { account?: BankAccount; exp_ba_id?:
           <View
             style={[
               styles.primaryCard,
-              { backgroundColor: colors.inputColor, borderColor: colors.inputBorder },
+              cardSurface(colors),
             ]}>
             <View style={{ flex: 1 }}>
               <Text style={[styles.primaryTitle, { color: colors.title }]}>Primary Account</Text>
@@ -221,7 +222,7 @@ const AddAccount = ({ account, exp_ba_id }: { account?: BankAccount; exp_ba_id?:
           <View
             style={[
               styles.primaryCard,
-              { backgroundColor: colors.inputColor, borderColor: colors.inputBorder },
+              cardSurface(colors),
             ]}>
             <View style={{ flex: 1 }}>
               <Text style={[styles.primaryTitle, { color: colors.title }]}>Set as Primary</Text>

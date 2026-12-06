@@ -72,6 +72,7 @@ import { formatFullCurrency } from '@/utils/formatter';
 import { getAppCurrency } from '@/utils/functions';
 import { getApiErrorMessage } from '@/lib/apiClient';
 import { useConfirm } from '@/hooks/useConfirm';
+import { cardSurface } from '@/utils/cardSurface';
 
 export default function Transaction() {
   const [isBulk, setIsBulk] = useState(false);
@@ -866,7 +867,7 @@ export default function Transaction() {
                       <View
                         style={[
                           styles.card,
-                          { backgroundColor: colors.cardBg, borderColor: colors.borderColor },
+                          cardSurface(colors),
                         ]}>
                         <Controller
                           control={control}
@@ -1119,7 +1120,7 @@ export default function Transaction() {
                       <View
                         style={[
                           styles.card,
-                          { backgroundColor: colors.cardBg, borderColor: colors.borderColor },
+                          cardSurface(colors),
                         ]}>
                         {!isTransfer && (
                           <Controller

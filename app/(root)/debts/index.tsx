@@ -16,6 +16,7 @@ import { FontSize } from '@/utils/Typography';
 import { formatToCurrency } from '@/utils/formatter';
 import { getDebtDueStatus } from '@/utils/debtReminders';
 import { IDebt } from '@/types';
+import { cardSurface } from '@/utils/cardSurface';
 
 const remainingOf = (d: IDebt) =>
   Math.max(Number(d.exp_dt_amount) - (Number(d.repaid_amount) || 0), 0);
@@ -92,7 +93,7 @@ export default function Debts() {
           <View
             style={[
               styles.summaryCard,
-              { backgroundColor: colors.inputColor, borderColor: colors.inputBorder },
+              cardSurface(colors),
             ]}>
             <View style={styles.summaryRow}>
               <View style={{ flex: 1 }}>

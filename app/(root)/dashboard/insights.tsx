@@ -8,6 +8,7 @@ import AiMonthlySummaryCard from '@/components/AiMonthlySummaryCard';
 import QuickAddCard from '@/components/QuickAddCard';
 import { useThemeContext } from '@/contexts/ThemedContext';
 import { FontSize } from '@/utils/Typography';
+import { cardSurface } from '@/utils/cardSurface';
 
 // Home for the app's AI features. Contextual helpers (category suggestions,
 // import title cleanup) stay where they're used and are only listed here.
@@ -50,7 +51,7 @@ export default function Insights() {
         <Spacer height={24} />
         <Text style={[styles.sectionLabel, { color: colors.description }]}>Also working for you</Text>
         <View
-          style={[styles.section, { backgroundColor: colors.cardBg, borderColor: colors.borderColor }]}>
+          style={[styles.section, cardSurface(colors)]}>
           {BUILT_IN.map((item, i) => (
             <View
               key={item.title}

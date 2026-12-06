@@ -31,6 +31,7 @@ import { formatToCurrency } from '@/utils/formatter';
 import { FontSize } from '@/utils/Typography';
 import { Spacing } from '@/utils/Spacing';
 import { Itransaction } from '@/types';
+import { cardSurface } from '@/utils/cardSurface';
 
 export default function Starred() {
   const { colors } = useThemeContext();
@@ -141,7 +142,7 @@ export default function Starred() {
               <View
                 style={[
                   styles.row,
-                  { backgroundColor: colors.cardBg, borderColor: colors.borderColor },
+                  cardSurface(colors),
                 ]}>
                 <View style={{ flex: 1 }}>
                   <TransactionCard key={item.exp_ts_id} {...item} isStarred showTsTime={value} />

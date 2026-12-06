@@ -15,6 +15,7 @@ import { ParsedQuickAdd, useParseQuickAdd } from '@/hooks/useParseQuickAdd';
 import { getApiErrorMessage } from '@/lib/apiClient';
 import type { PrefillTransaction } from '@/utils/upcomingPayments';
 import { FontSize } from '@/utils/Typography';
+import { cardSurface } from '@/utils/cardSurface';
 
 const EXAMPLES = [
   'Spent 450 on Swiggy yesterday',
@@ -66,7 +67,7 @@ export default function QuickAddCard() {
   };
 
   return (
-    <View style={[styles.card, { backgroundColor: colors.cardBg, borderColor: colors.borderColor }]}>
+    <View style={[styles.card, cardSurface(colors)]}>
       <View style={styles.headerRow}>
         <View style={[styles.badge, { backgroundColor: `${colors.primary}1A` }]}>
           <Ionicons name="chatbubble-ellipses-outline" size={16} color={colors.primary} />

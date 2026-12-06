@@ -8,6 +8,7 @@ import useBudgetsForMonth from '@/hooks/useBudget';
 import { useThemeContext } from '@/contexts/ThemedContext';
 import { FontSize } from '@/utils/Typography';
 import { getBudgetAlerts } from '@/utils/budgetAlerts';
+import { cardSurface } from '@/utils/cardSurface';
 
 export default function HomeNudges() {
   const { colors } = useThemeContext();
@@ -38,7 +39,7 @@ export default function HomeNudges() {
             activeOpacity={0.8}
             style={[
               styles.pill,
-              { backgroundColor: colors.inputColor, borderColor: colors.inputBorder },
+              cardSurface(colors),
             ]}
             onPress={() => router.push('/import-recurring-transactions')}>
             <MaterialIcons name="autorenew" size={14} color={colors.primary} />
@@ -53,7 +54,7 @@ export default function HomeNudges() {
             activeOpacity={0.8}
             style={[
               styles.pill,
-              { backgroundColor: colors.inputColor, borderColor: colors.inputBorder },
+              cardSurface(colors),
             ]}
             onPress={() => router.push('/dashboard/budget')}>
             <MaterialIcons name="warning-amber" size={14} color={colors.accent} />

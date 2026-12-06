@@ -41,6 +41,7 @@ import { formatToCurrency } from '@/utils/formatter';
 import { getAppCurrency } from '@/utils/functions';
 import { getGoalProgress } from '@/utils/goalProgress';
 import { FontSize } from '@/utils/Typography';
+import { cardSurface } from '@/utils/cardSurface';
 
 const contributionSchema = z.object({
   amount: z.string().refine((val) => /^(\d+)(\.\d{1,2})?$/.test(val) && parseFloat(val) > 0, {
@@ -239,7 +240,7 @@ export default function GoalDetail() {
               <View
                 style={[
                   styles.summaryCard,
-                  { backgroundColor: colors.inputColor, borderColor: colors.inputBorder },
+                  cardSurface(colors),
                 ]}>
                 <BudgetRing
                   size={150}
@@ -320,7 +321,7 @@ export default function GoalDetail() {
               <View
                 style={[
                   styles.historyRow,
-                  { backgroundColor: colors.inputColor, borderColor: colors.inputBorder },
+                  cardSurface(colors),
                 ]}>
                 <View
                   style={[

@@ -35,6 +35,7 @@ import BudgetEmptyIllustration from '@/components/BudgetEmptyIllustration';
 import { useFocusEffect } from 'expo-router';
 import { getApiErrorMessage } from '@/lib/apiClient';
 import { FontSize } from '@/utils/Typography';
+import { cardSurface } from '@/utils/cardSurface';
 
 function FadeInView({ children }: { children: React.ReactNode }) {
   const opacity = useSharedValue(0);
@@ -289,7 +290,7 @@ const Budget = () => {
                     <View
                       style={[
                         styles.unbudgetedRow,
-                        { backgroundColor: colors.cardBg, borderColor: colors.borderColor },
+                        cardSurface(colors),
                       ]}>
                       <View
                         style={[

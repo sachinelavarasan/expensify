@@ -11,6 +11,7 @@ import { formatToCurrency } from '@/utils/formatter';
 import { CategoryChange, DateWindow, RangeType } from '@/utils/periodComparison';
 import { FontSize } from '@/utils/Typography';
 import SegmentedControl from './SegmentedControl';
+import { cardSurface } from '@/utils/cardSurface';
 
 const COLLAPSED_ROWS = 4;
 
@@ -77,7 +78,7 @@ export default function PeriodComparisonCard({ transactions, viewedDate, rangeTy
 
   return (
     <View
-      style={[styles.card, { backgroundColor: colors.cardBg, borderColor: colors.borderColor }]}>
+      style={[styles.card, cardSurface(colors)]}>
       <SegmentedControl
         options={[
           { id: 1, label: 'Spending' },

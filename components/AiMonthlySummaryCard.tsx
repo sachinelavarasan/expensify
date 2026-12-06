@@ -15,6 +15,7 @@ import { useAiMonthlySummary, useGenerateAiMonthlySummary } from '@/hooks/useAiM
 import { useShareMonthlyStatement } from '@/hooks/useExportTransactions';
 import { getApiErrorMessage } from '@/lib/apiClient';
 import { FontSize } from '@/utils/Typography';
+import { cardSurface } from '@/utils/cardSurface';
 
 /**
  * Plain-language recap of one month. Generating is always an explicit tap
@@ -47,7 +48,7 @@ export default function AiMonthlySummaryCard() {
 
   return (
     <View
-      style={[styles.card, { backgroundColor: colors.cardBg, borderColor: colors.borderColor }]}>
+      style={[styles.card, cardSurface(colors)]}>
       <View style={styles.headerRow}>
         <View style={[styles.badge, { backgroundColor: `${colors.primary}1A` }]}>
           <Ionicons name="sparkles" size={16} color={colors.primary} />

@@ -20,6 +20,7 @@ import ProfileAccountsSummaryCard from '@/components/ProfileAccountsSummaryCard'
 import SettingsRow from '@/components/SettingsRow';
 import { FontSize } from '@/utils/Typography';
 import { useGetSettingsFromStore } from '@/hooks/useGetSettingsValue';
+import { cardSurface } from '@/utils/cardSurface';
 
 type MenuItem = {
   href: Href;
@@ -135,7 +136,7 @@ const Profile = () => {
         <View
           style={[
             styles.section,
-            { backgroundColor: colors.cardBg, borderColor: colors.borderColor },
+            cardSurface(colors),
           ]}>
           <SettingsRow
             icon={<MaterialIcons name="account-balance" size={20} color={colors.primary} />}
@@ -191,7 +192,7 @@ const Profile = () => {
             <View
               style={[
                 styles.section,
-                { backgroundColor: colors.cardBg, borderColor: colors.borderColor },
+                cardSurface(colors),
               ]}>
               {group.items.map((item, index) => (
                 <Link key={String(item.href)} href={item.href} asChild>

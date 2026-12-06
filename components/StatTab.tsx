@@ -9,6 +9,7 @@ import { useThemeContext } from '@/contexts/ThemedContext';
 import SegmentedControl from './SegmentedControl';
 import { FontSize } from '@/utils/Typography';
 import { Spacing } from '@/utils/Spacing';
+import { cardSurface } from '@/utils/cardSurface';
 
 interface progressBar {
   category: string;
@@ -42,7 +43,7 @@ function CategoryDonut({
     <View
       style={[
         styles.donutSection,
-        { backgroundColor: colors.cardBg, borderColor: colors.borderColor },
+        cardSurface(colors),
       ]}>
       <View style={styles.donutWrap}>
         <PieChart
@@ -171,7 +172,7 @@ export default function IncomeExpenseTabs({ transactions }: { transactions: Itra
     <View
       style={[
         styles.container,
-        { backgroundColor: colors.cardBg, borderColor: colors.borderColor },
+        cardSurface(colors),
       ]}>
       <View style={{ marginBottom: Spacing.lg }}>
         <SegmentedControl
@@ -198,7 +199,7 @@ export default function IncomeExpenseTabs({ transactions }: { transactions: Itra
           <View
             style={[
               styles.card,
-              { backgroundColor: colors.cardBg, borderColor: colors.borderColor },
+              cardSurface(colors),
             ]}>
             <View style={[styles.dot, { backgroundColor: item.color || colors.categoryFallbackIcon }]} />
             <View style={styles.left}>

@@ -19,6 +19,7 @@ import Emptystate from './Emptystate';
 import { FontSize } from '@/utils/Typography';
 import BudgetRing from './BudgetRing';
 import { getBudgetTier } from '@/utils/budgetAlerts';
+import { cardSurface } from '@/utils/cardSurface';
 
 
 export function BudgetedCategoriesList({
@@ -159,7 +160,7 @@ function CollapsibleCategoryCard({
     <View
       style={[
         styles.subMenuContainer,
-        { backgroundColor: colors.cardBg, borderColor: colors.borderColor },
+        cardSurface(colors),
       ]}>
       <View style={{ flex: 1 }}>
         <TouchableOpacity activeOpacity={0.7} onPress={toggleExpand}>
@@ -180,7 +181,7 @@ function CollapsibleCategoryCard({
               <View
                 style={[
                   styles.ringPct,
-                  { backgroundColor: colors.cardBg, borderColor: colors.borderColor },
+                  cardSurface(colors),
                 ]}>
                 {isExceeded ? (
                   <MaterialIcons name="priority-high" size={10} color={tier.color} />
