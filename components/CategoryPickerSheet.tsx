@@ -15,6 +15,7 @@ import { Spacing } from '@/utils/Spacing';
 import RowField from '@/components/RowField';
 import { getCategoryIconName } from '@/utils/categoryIcon';
 import { ICategory, ICategoryWithCount } from '@/types';
+import useDismissOnBlur from '@/hooks/useDismissOnBlur';
 
 interface Props {
   icon?: React.ReactNode;
@@ -50,6 +51,7 @@ export default function CategoryPickerSheet({
   const { colors, categoryColor } = useThemeContext();
   const insets = useSafeAreaInsets();
   const sheetRef = useRef<BottomSheetModal>(null);
+  useDismissOnBlur(sheetRef);
   const [query, setQuery] = useState('');
 
   const snapPoints = useMemo(() => ['85%'], []);

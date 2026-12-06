@@ -21,6 +21,7 @@ import RowField from './RowField';
 import { showToast } from './ToastMessage';
 import { useThemeContext } from '@/contexts/ThemedContext';
 import { FontSize } from '@/utils/Typography';
+import useDismissOnBlur from '@/hooks/useDismissOnBlur';
 
 const MAX_FILE_SIZE_BYTES = 1 * 1024 * 1024;
 const ALLOWED_MIME_TYPES = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp', 'application/pdf'];
@@ -45,6 +46,7 @@ export default function AttachmentPicker({ value, onChange, showDivider }: Props
   const insets = useSafeAreaInsets();
 
   const bottomSheetModalRef = useRef<BottomSheetModal>(null);
+  useDismissOnBlur(bottomSheetModalRef);
   const [previewVisible, setPreviewVisible] = useState(false);
 
   const openOptions = useCallback(() => {

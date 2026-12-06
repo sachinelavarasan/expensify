@@ -14,6 +14,7 @@ import { Spacing } from '@/utils/Spacing';
 import RowField from '@/components/RowField';
 import { getCategoryIconName } from '@/utils/categoryIcon';
 import { materialIconList } from '@/utils/common-data';
+import useDismissOnBlur from '@/hooks/useDismissOnBlur';
 
 interface Props {
   value: string;
@@ -46,6 +47,7 @@ export default function IconPickerSheet({
   const { colors, categoryColor } = useThemeContext();
   const insets = useSafeAreaInsets();
   const sheetRef = useRef<BottomSheetModal>(null);
+  useDismissOnBlur(sheetRef);
 
   const open = useCallback(() => sheetRef.current?.present(), []);
   const close = useCallback(() => sheetRef.current?.dismiss(), []);

@@ -16,6 +16,7 @@ import { useThemeContext } from '@/contexts/ThemedContext';
 import { cardSurface } from '@/utils/cardSurface';
 import { useGetUserData } from '@/hooks/useUserStore';
 import UserAvatar from './UserAvatar';
+import useDismissOnBlur from '@/hooks/useDismissOnBlur';
 
 export type LogoutSheetHandle = { open: () => void };
 
@@ -37,6 +38,7 @@ const LogoutButton = ({
   const { user } = useGetUserData();
 
   const bottomSheetModalRef = useRef<BottomSheetModal>(null);
+  useDismissOnBlur(bottomSheetModalRef);
   const [loading, setLoading] = useState(false);
 
   const openModal = useCallback(() => {

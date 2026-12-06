@@ -8,6 +8,7 @@ import { useThemeContext } from '@/contexts/ThemedContext';
 import { FontSize } from '@/utils/Typography';
 import { Spacing } from '@/utils/Spacing';
 import RowField from '@/components/RowField';
+import useDismissOnBlur from '@/hooks/useDismissOnBlur';
 
 interface Option {
   key: string | number;
@@ -48,6 +49,7 @@ export default function RowSelectInput({
   const { colors } = useThemeContext();
   const insets = useSafeAreaInsets();
   const sheetRef = useRef<BottomSheetModal>(null);
+  useDismissOnBlur(sheetRef);
 
   const selectedOption = options.find((option) => option.key === value);
 

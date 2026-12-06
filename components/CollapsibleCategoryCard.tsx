@@ -19,6 +19,7 @@ import Emptystate from './Emptystate';
 import { FontSize } from '@/utils/Typography';
 import { BUDGET_ALERT_THRESHOLD } from '@/utils/budgetAlerts';
 import { cardSurface } from '@/utils/cardSurface';
+import useDismissOnBlur from '@/hooks/useDismissOnBlur';
 
 // Row geometry: the hairline divider and the progress bar both start under
 // the text column, i.e. past the icon tile (36) and its gap (10).
@@ -76,6 +77,7 @@ function CollapsibleCategoryCard({
   const animatedHeight = useSharedValue(0);
   const contentHeight = useRef(0);
   const validSheetRef = useRef<BottomSheetModal>(null);
+  useDismissOnBlur(validSheetRef);
   const insets = useSafeAreaInsets();
   const { categoryColor } = useThemeContext();
 

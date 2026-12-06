@@ -8,6 +8,7 @@ import { Entypo, Ionicons } from '@expo/vector-icons';
 import { dataGroupingType } from '@/utils/common-data';
 import CustomRadioButton from './CustomRadioButton';
 import { useThemeContext } from '@/contexts/ThemedContext';
+import useDismissOnBlur from '@/hooks/useDismissOnBlur';
 
 const GroupingModal = ({
   grouping,
@@ -27,6 +28,7 @@ const GroupingModal = ({
   const { colors } = useThemeContext();
   const insets = useSafeAreaInsets();
   const bottomSheetModalRef = useRef<BottomSheetModal>(null);
+  useDismissOnBlur(bottomSheetModalRef);
   const [selection, setSelection] = useState<'daily' | 'weekly' | 'monthly'>('monthly');
 
   useEffect(() => {

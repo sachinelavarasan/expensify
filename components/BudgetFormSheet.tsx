@@ -10,7 +10,7 @@ import { BottomSheetBackdrop, BottomSheetModal, BottomSheetView } from '@gorhom/
 import type { BottomSheetBackdropProps } from '@gorhom/bottom-sheet';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { MaterialIcons } from '@expo/vector-icons';
-import { useFocusEffect } from 'expo-router';
+import useDismissOnBlur from '@/hooks/useDismissOnBlur';
 import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -83,15 +83,7 @@ const BudgetFormSheet = forwardRef<BudgetFormSheetRef, Props>(function BudgetFor
     dismiss: () => sheetRef.current?.dismiss(),
   }));
 
-  // The sheet is portalled above the navigator, so it would stay on top of the
-  // next screen (tab switch, push, notification). Close it when the host
-  // screen loses focus.
-  useFocusEffect(
-    useCallback(() => {
-      const sheet = sheetRef.current;
-      return () => sheet?.dismiss();
-    }, []),
-  );
+  useDismissOnBlur(sheetRef);
 
   const renderBackdrop = useCallback(
     (props: BottomSheetBackdropProps) => (

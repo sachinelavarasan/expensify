@@ -17,7 +17,10 @@ import { cardSurface } from '@/utils/cardSurface';
 // 3:2), not a near-circle.
 const INSET = 6;
 const PILL_HEIGHT = 48;
-const BAR_HEIGHT = PILL_HEIGHT + INSET * 2;
+// Outline around the whole bar. The bar grows by it on each side so the pill
+// keeps its INSET gap inside the border.
+const BORDER = 1;
+const BAR_HEIGHT = PILL_HEIGHT + INSET * 2 + BORDER * 2;
 
 // expo-router bundles react-navigation, so take the props type from Tabs.
 type BottomTabBarProps = Parameters<NonNullable<React.ComponentProps<typeof Tabs>['tabBar']>>[0];
@@ -60,7 +63,7 @@ export default function BottomTab({ state, descriptors, navigation }: BottomTabB
   // One navy pill for the whole bar that slides to the active tab, rather
   // than a pill per tab switching on and off.
   const [barWidth, setBarWidth] = useState(0);
-  const tabWidth = barWidth > 0 ? (barWidth - INSET * 2) / state.routes.length : 0;
+  const tabWidth = barWidth > 0 ? (barWidth - INSET * 2 - BORDER * 2) / state.routes.length : 0;
   const pillX = useSharedValue(0);
   // Zero width (so invisible) until the bar is measured.
   const placed = useRef(false);
@@ -96,6 +99,8 @@ export default function BottomTab({ state, descriptors, navigation }: BottomTabB
           cardSurface(colors),
           {
             backgroundColor: colors.tabBar,
+            borderWidth: BORDER,
+            borderColor: colors.borderColor,
             shadowOpacity: theme === 'dark' ? 0 : 0.08,
             shadowRadius: 16,
             shadowOffset: { width: 0, height: 4 },

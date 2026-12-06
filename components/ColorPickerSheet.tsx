@@ -12,6 +12,7 @@ import RowField from '@/components/RowField';
 import { toColumnMajorOrder } from '@/utils/gridLayout';
 import { customColors } from '@/utils/common-data';
 import { SwatchCheckColor } from '@/utils/Colors';
+import useDismissOnBlur from '@/hooks/useDismissOnBlur';
 
 interface Props {
   value: string;
@@ -40,6 +41,7 @@ export default function ColorPickerSheet({
   const { colors } = useThemeContext();
   const insets = useSafeAreaInsets();
   const sheetRef = useRef<BottomSheetModal>(null);
+  useDismissOnBlur(sheetRef);
 
   const selected = customColors.find((c) => c.hex === value);
 

@@ -21,6 +21,7 @@ import UpdateProfile, { UpdateProfileHandle } from './UpdateProfile';
 import { useThemeContext } from '@/contexts/ThemedContext';
 import { useGetUserData, useRemoveProfileImage, useUploadProfileImage } from '@/hooks/useUserStore';
 import { IExpUser } from '@/types';
+import useDismissOnBlur from '@/hooks/useDismissOnBlur';
 
 const AVATAR_SIZE = 56;
 const MAX_FILE_SIZE_BYTES = 1 * 1024 * 1024;
@@ -60,6 +61,7 @@ export default function ProfileImageUploader({
   const { mutateAsync: removeImage, isPending: removing } = useRemoveProfileImage();
 
   const bottomSheetModalRef = useRef<BottomSheetModal>(null);
+  useDismissOnBlur(bottomSheetModalRef);
   const updateProfileRef = useRef<UpdateProfileHandle>(null);
   const [showPreview, setShowPreview] = useState(false);
 
