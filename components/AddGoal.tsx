@@ -295,18 +295,18 @@ export default function AddGoal({ goal }: { goal?: IGoalDetail }) {
 }
 
 const styles = StyleSheet.create({
-  rowGlyph: { fontSize: FontSize.base, fontFamily: 'Inter-700' },
+  rowGlyph: { fontSize: FontSize.base, fontFamily: 'Inter-600' },
   trailingIconBadge: {
     width: 36,
     height: 36,
-    borderRadius: 10,
+    borderRadius: 8,
     alignItems: 'center',
     justifyContent: 'center',
   },
   iconChoice: {
     width: 42,
     height: 42,
-    borderRadius: 21,
+    borderRadius: 24,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -321,15 +321,15 @@ const styles = StyleSheet.create({
   addButton: {
     paddingVertical: 10,
     paddingHorizontal: 16,
-    borderRadius: 10,
+    borderRadius: 8,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  addText: { fontSize: 14, fontFamily: 'Inter-600' },
+  addText: { fontSize: 14, fontFamily: 'Inter-500' },
   iconWrapper: {
     width: 40,
     height: 40,
-    borderRadius: 20,
+    borderRadius: 24,
     alignItems: 'center',
     justifyContent: 'center',
   },

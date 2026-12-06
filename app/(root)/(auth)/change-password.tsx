@@ -185,11 +185,11 @@ const styles = StyleSheet.create({
   },
   email: {
     fontSize: 15,
-    fontFamily: 'Inter-600',
+    fontFamily: 'Inter-500',
   },
   fieldLabel: {
     fontSize: 13,
-    fontFamily: 'Inter-600',
+    fontFamily: 'Inter-500',
   },
   otpWrap: {
     gap: 8,
@@ -200,7 +200,7 @@ const styles = StyleSheet.create({
   otpBox: {
     width: OTP_BOX,
     height: OTP_BOX + 4,
-    borderRadius: 12,
+    borderRadius: 14,
     borderWidth: 1,
     borderBottomWidth: 1,
     margin: 0,

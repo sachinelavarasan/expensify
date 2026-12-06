@@ -111,7 +111,7 @@ const KEY_SIZE = 72;
 const styles = StyleSheet.create({
   wrap: { alignItems: 'center' },
   dots: { flexDirection: 'row', gap: 18, marginBottom: 36 },
-  dot: { width: 14, height: 14, borderRadius: 7, borderWidth: 1.5 },
+  dot: { width: 14, height: 14, borderRadius: 8, borderWidth: 1.5 },
   grid: {
     width: KEY_SIZE * 3 + 24 * 2,
     flexDirection: 'row',

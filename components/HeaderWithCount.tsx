@@ -46,7 +46,7 @@ export default HeaderWithCount;
 const styles = StyleSheet.create({
   header: {
     fontSize: 24,
-    fontFamily: 'Inter-700',
+    fontFamily: 'Inter-600',
     textTransform: 'capitalize',
   },
   count: {
@@ -55,7 +55,7 @@ const styles = StyleSheet.create({
   },
   countSpan: {
     // backgroundColor: 'rgba(255,200,58,0.78)',
-    borderRadius: 4,
+    borderRadius: 8,
     marginLeft: 10,
     display: 'flex',
     flexDirection: 'row',
@@ -69,6 +69,6 @@ const styles = StyleSheet.create({
   },
   subTitle: {
     fontSize: 18,
-    fontFamily: 'Inter-700',
+    fontFamily: 'Inter-600',
   },
 });

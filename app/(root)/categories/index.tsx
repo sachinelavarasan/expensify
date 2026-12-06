@@ -450,7 +450,7 @@ const styles = StyleSheet.create({
     gap: 6,
     height: 36,
     borderWidth: 1,
-    borderRadius: 9,
+    borderRadius: 8,
     paddingHorizontal: 10,
   },
   searchInput: {
@@ -465,16 +465,16 @@ const styles = StyleSheet.create({
     gap: 4,
     height: 36,
     borderWidth: 1,
-    borderRadius: 9,
+    borderRadius: 8,
     paddingHorizontal: 10,
   },
   sortChipText: {
     fontSize: FontSize.xs,
-    fontFamily: 'Inter-600',
+    fontFamily: 'Inter-500',
   },
   sectionLabel: {
     fontSize: FontSize.xs,
-    fontFamily: 'Inter-600',
+    fontFamily: 'Inter-500',
     textTransform: 'uppercase',
     letterSpacing: 0.4,
     marginBottom: 8,
@@ -529,7 +529,7 @@ const styles = StyleSheet.create({
   },
   ringPctText: {
     fontSize: 8,
-    fontFamily: 'Inter-700',
+    fontFamily: 'Inter-600',
   },
   rowTop: {
     flexDirection: 'row',
@@ -539,12 +539,12 @@ const styles = StyleSheet.create({
   },
   name: {
     fontSize: 13.5,
-    fontFamily: 'Inter-700',
+    fontFamily: 'Inter-600',
     flexShrink: 1,
   },
   amount: {
     fontSize: 13.5,
-    fontFamily: 'Inter-700',
+    fontFamily: 'Inter-600',
     flexShrink: 0,
   },
   stat: {
@@ -557,7 +557,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: 12,
-    borderRadius: 16,
+    borderRadius: 14,
     paddingVertical: 14,
     paddingHorizontal: 16,
     marginHorizontal: 10,
@@ -565,7 +565,7 @@ const styles = StyleSheet.create({
   },
   summaryLabel: {
     fontSize: FontSize.xs,
-    fontFamily: 'Inter-600',
+    fontFamily: 'Inter-500',
     textTransform: 'uppercase',
     letterSpacing: 0.4,
     opacity: 0.78,
@@ -573,7 +573,7 @@ const styles = StyleSheet.create({
   },
   summaryAmt: {
     fontSize: FontSize.display,
-    fontFamily: 'Inter-700',
+    fontFamily: 'Inter-600',
   },
   summaryTopLabel: {
     fontSize: FontSize.xs,
@@ -582,7 +582,7 @@ const styles = StyleSheet.create({
   },
   summaryTopName: {
     fontSize: FontSize.sm,
-    fontFamily: 'Inter-700',
+    fontFamily: 'Inter-600',
   },
   fab: {
     position: 'absolute',
@@ -603,6 +603,6 @@ const styles = StyleSheet.create({
   },
   fabText: {
     fontSize: 13.5,
-    fontFamily: 'Inter-700',
+    fontFamily: 'Inter-600',
   },
 });

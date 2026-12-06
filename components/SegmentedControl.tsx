@@ -83,7 +83,7 @@ const styles = StyleSheet.create({
   },
   track: {
     flexDirection: 'row',
-    borderRadius: 12,
+    borderRadius: 14,
     padding: 3,
     gap: 2,
   },
@@ -92,7 +92,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     paddingVertical: Spacing.sm,
-    borderRadius: 9,
+    borderRadius: 8,
   },
   segmentSelected: {
     shadowOffset: { width: 0, height: 1 },
@@ -102,7 +102,7 @@ const styles = StyleSheet.create({
   },
   segmentLabel: {
     fontSize: FontSize.base,
-    fontFamily: 'Inter-600',
+    fontFamily: 'Inter-500',
   },
   segmentContent: {
     flexDirection: 'row',
@@ -119,6 +119,6 @@ const styles = StyleSheet.create({
   },
   badgeLabel: {
     fontSize: FontSize.xs,
-    fontFamily: 'Inter-600',
+    fontFamily: 'Inter-500',
   },
 });

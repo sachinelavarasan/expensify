@@ -69,7 +69,7 @@ export default function ProfileHeader({
               {
                 width: 40,
                 height: 40,
-                borderRadius: 20,
+                borderRadius: 24,
                 alignItems: 'center',
                 justifyContent: 'center',
               },

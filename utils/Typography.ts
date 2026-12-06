@@ -15,8 +15,8 @@ export const Typography = {
   body: { fontSize: FontSize.base, fontFamily: 'Inter-500' },
   bodySemiBold: { fontSize: FontSize.base, fontFamily: 'Inter-600' },
   subtitle: { fontSize: FontSize.xl, fontFamily: 'Inter-500' },
-  title: { fontSize: FontSize.xxl, fontFamily: 'Inter-700' },
-  display: { fontSize: FontSize.display, fontFamily: 'Inter-700' },
+  title: { fontSize: FontSize.xxl, fontFamily: 'Inter-600' },
+  display: { fontSize: FontSize.display, fontFamily: 'Inter-600' },
 } as const;
 
 export type TypographyKey = keyof typeof Typography;

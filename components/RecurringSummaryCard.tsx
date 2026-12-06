@@ -77,7 +77,7 @@ export default function RecurringSummaryCard({
 
 const styles = StyleSheet.create({
   card: {
-    borderRadius: 20,
+    borderRadius: 24,
     padding: 16,
   },
   splitRow: {
@@ -95,14 +95,14 @@ const styles = StyleSheet.create({
   },
   label: {
     fontSize: FontSize.sm,
-    fontFamily: 'Inter-600',
+    fontFamily: 'Inter-500',
     textTransform: 'uppercase',
     letterSpacing: 0.5,
     opacity: 0.75,
   },
   amount: {
     fontSize: FontSize.xl,
-    fontFamily: 'Inter-700',
+    fontFamily: 'Inter-600',
     marginTop: 2,
   },
   statRow: {
@@ -128,7 +128,7 @@ const styles = StyleSheet.create({
   },
   statValue: {
     fontSize: FontSize.base,
-    fontFamily: 'Inter-700',
+    fontFamily: 'Inter-600',
   },
   footer: {
     flexDirection: 'row',
@@ -145,6 +145,6 @@ const styles = StyleSheet.create({
     flexShrink: 1,
   },
   footerValue: {
-    fontFamily: 'Inter-700',
+    fontFamily: 'Inter-600',
   },
 });

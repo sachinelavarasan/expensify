@@ -167,7 +167,7 @@ const styles = StyleSheet.create({
   legendDot: {
     width: 8,
     height: 8,
-    borderRadius: 4,
+    borderRadius: 8,
   },
   legendText: {
     fontSize: FontSize.sm,
@@ -175,7 +175,7 @@ const styles = StyleSheet.create({
   },
   valueLabel: {
     fontSize: 10,
-    fontFamily: 'Inter-600',
+    fontFamily: 'Inter-500',
     marginBottom: 2,
   },
   loaderContainer: {

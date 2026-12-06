@@ -52,19 +52,19 @@ export default function ImportSummaryCard({ count, income, expense }: Props) {
 
 const styles = StyleSheet.create({
   card: {
-    borderRadius: 20,
+    borderRadius: 24,
     padding: 16,
   },
   label: {
     fontSize: FontSize.sm,
-    fontFamily: 'Inter-600',
+    fontFamily: 'Inter-500',
     textTransform: 'uppercase',
     letterSpacing: 0.5,
     opacity: 0.75,
   },
   count: {
     fontSize: FontSize.display,
-    fontFamily: 'Inter-700',
+    fontFamily: 'Inter-600',
     marginTop: 2,
   },
   row: {
@@ -80,26 +80,26 @@ const styles = StyleSheet.create({
   },
   statPill: {
     backgroundColor: 'rgba(255,255,255,0.14)',
-    borderRadius: 11,
+    borderRadius: 14,
     padding: 10,
   },
   dot: {
     width: 22,
     height: 22,
-    borderRadius: 6,
+    borderRadius: 8,
     alignItems: 'center',
     justifyContent: 'center',
   },
   statLabel: {
     fontSize: 10,
-    fontFamily: 'Inter-600',
+    fontFamily: 'Inter-500',
     textTransform: 'uppercase',
     letterSpacing: 0.3,
     opacity: 0.75,
   },
   statValue: {
     fontSize: FontSize.base,
-    fontFamily: 'Inter-700',
+    fontFamily: 'Inter-600',
     marginTop: 1,
   },
 });

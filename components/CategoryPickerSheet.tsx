@@ -226,7 +226,7 @@ const styles = StyleSheet.create({
   },
   editLink: {
     fontSize: FontSize.base,
-    fontFamily: 'Inter-600',
+    fontFamily: 'Inter-500',
   },
   grid: {
     flexDirection: 'column',
@@ -269,6 +269,6 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   itemLabelActive: {
-    fontFamily: 'Inter-700',
+    fontFamily: 'Inter-600',
   },
 });

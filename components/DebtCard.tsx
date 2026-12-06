@@ -94,7 +94,7 @@ export default function DebtCard({ debt, onPress }: Props) {
 const styles = StyleSheet.create({
   card: {
     borderWidth: 1,
-    borderRadius: 12,
+    borderRadius: 14,
     padding: 12,
   },
   header: {
@@ -112,7 +112,7 @@ const styles = StyleSheet.create({
   iconBadge: {
     width: 36,
     height: 36,
-    borderRadius: 10,
+    borderRadius: 8,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -127,11 +127,11 @@ const styles = StyleSheet.create({
   },
   amount: {
     fontSize: FontSize.base,
-    fontFamily: 'Inter-700',
+    fontFamily: 'Inter-600',
   },
   settledLabel: {
     fontSize: FontSize.sm,
-    fontFamily: 'Inter-600',
+    fontFamily: 'Inter-500',
     marginTop: 2,
   },
   progress: {

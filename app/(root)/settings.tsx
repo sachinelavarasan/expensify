@@ -431,7 +431,7 @@ export default function Setting() {
 const styles = StyleSheet.create({
   sectionLabel: {
     fontSize: FontSize.sm,
-    fontFamily: 'Inter-600',
+    fontFamily: 'Inter-500',
     textTransform: 'uppercase',
     letterSpacing: 0.4,
     marginBottom: 8,
@@ -444,7 +444,7 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
   },
   section: {
-    borderRadius: 16,
+    borderRadius: 14,
     borderWidth: 1,
     overflow: 'hidden',
   },

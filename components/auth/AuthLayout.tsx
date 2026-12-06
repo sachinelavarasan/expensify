@@ -100,7 +100,7 @@ const styles = StyleSheet.create({
   markTile: {
     width: 40,
     height: 40,
-    borderRadius: 12,
+    borderRadius: 14,
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: 'rgba(255,255,255,0.12)',
@@ -114,14 +114,14 @@ const styles = StyleSheet.create({
   brandText: {
     color: '#FFFFFF',
     fontSize: 17,
-    fontFamily: 'Inter-700',
+    fontFamily: 'Inter-600',
     letterSpacing: -0.3,
   },
   heroTitle: {
     color: '#FFFFFF',
     fontSize: 30,
     lineHeight: 36,
-    fontFamily: 'Inter-700',
+    fontFamily: 'Inter-600',
     letterSpacing: -0.6,
     marginTop: 32,
   },

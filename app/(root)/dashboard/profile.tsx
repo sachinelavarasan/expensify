@@ -230,20 +230,20 @@ const styles = StyleSheet.create({
   },
   screenTitle: {
     fontSize: FontSize.xxl,
-    fontFamily: 'Inter-700',
+    fontFamily: 'Inter-600',
   },
   btnContainer: {
     alignItems: 'center',
     marginTop: 20,
   },
   section: {
-    borderRadius: 16,
+    borderRadius: 14,
     borderWidth: 1,
     overflow: 'hidden',
   },
   sectionLabel: {
     fontSize: FontSize.sm,
-    fontFamily: 'Inter-600',
+    fontFamily: 'Inter-500',
     textTransform: 'uppercase',
     letterSpacing: 0.4,
     marginBottom: 8,

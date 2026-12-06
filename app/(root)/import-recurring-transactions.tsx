@@ -135,7 +135,7 @@ export default function ImportRecurringTransactions() {
           style={{
             backgroundColor: `${iconColor}2E`,
             padding: 8,
-            borderRadius: 10,
+            borderRadius: 8,
           }}>
           <MaterialIcons
             name={item.exp_tc_icon as React.ComponentProps<typeof MaterialIcons>['name']}
@@ -262,22 +262,22 @@ const styles = StyleSheet.create({
   },
   groupLabel: {
     fontSize: FontSize.sm,
-    fontFamily: 'Inter-700',
+    fontFamily: 'Inter-600',
     textTransform: 'uppercase',
     letterSpacing: 0.4,
   },
   countPill: {
-    borderRadius: 20,
+    borderRadius: 24,
     paddingHorizontal: 8,
     paddingVertical: 1,
   },
   countText: {
     fontSize: 10,
-    fontFamily: 'Inter-700',
+    fontFamily: 'Inter-600',
   },
   groupToggle: {
     fontSize: 12,
-    fontFamily: 'Inter-700',
+    fontFamily: 'Inter-600',
   },
   row: {
     flexDirection: 'row',
@@ -300,7 +300,7 @@ const styles = StyleSheet.create({
   },
   amount: {
     fontSize: 14,
-    fontFamily: 'Inter-700',
+    fontFamily: 'Inter-600',
   },
   footer: {
     elevation: 10,

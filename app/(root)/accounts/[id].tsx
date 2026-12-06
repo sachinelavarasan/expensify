@@ -281,7 +281,7 @@ const styles = StyleSheet.create({
   iconButton: {
     width: 40,
     height: 40,
-    borderRadius: 20,
+    borderRadius: 24,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -303,19 +303,19 @@ const styles = StyleSheet.create({
   },
   dateHeader: {
     fontSize: FontSize.sm,
-    fontFamily: 'Inter-700',
+    fontFamily: 'Inter-600',
     textTransform: 'uppercase',
     letterSpacing: 0.4,
   },
   totalAmount: {
     fontSize: FontSize.sm,
-    fontFamily: 'Inter-700',
+    fontFamily: 'Inter-600',
   },
   modalButton: {
     alignItems: 'center',
     flexDirection: 'row',
     justifyContent: 'center',
-    borderRadius: 10,
+    borderRadius: 8,
     paddingHorizontal: Spacing.xl,
     paddingVertical: 9,
   },

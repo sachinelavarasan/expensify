@@ -176,7 +176,7 @@ const styles = StyleSheet.create({
   clearText: {
     fontSize: 12,
     marginBottom: 6,
-    fontFamily: 'Inter-600',
+    fontFamily: 'Inter-500',
   },
   error: {
     fontSize: 12,

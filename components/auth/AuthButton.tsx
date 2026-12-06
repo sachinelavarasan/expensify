@@ -43,7 +43,7 @@ export default function AuthButton({
 const styles = StyleSheet.create({
   button: {
     minHeight: 52,
-    borderRadius: 12,
+    borderRadius: 14,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 20,
@@ -55,7 +55,7 @@ const styles = StyleSheet.create({
   },
   text: {
     fontSize: 16,
-    fontFamily: 'Inter-600',
+    fontFamily: 'Inter-500',
   },
   disabled: {
     opacity: 0.45,

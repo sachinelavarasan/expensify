@@ -94,7 +94,7 @@ export default function CustomTimePicker({
             current={selectedDate}
             selected={selectedDate}
             mode="time"
-            style={{ borderRadius: 10, borderColor: colors.borderColor, borderWidth: 1 }}
+            style={{ borderRadius: 8, borderColor: colors.borderColor, borderWidth: 1 }}
           />
         </View>
       )}
@@ -103,7 +103,7 @@ export default function CustomTimePicker({
 }
 const styles = StyleSheet.create({
   inputContainer: {
-    borderRadius: 6,
+    borderRadius: 8,
     borderWidth: 1,
     marginBottom: 0,
   },

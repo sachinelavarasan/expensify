@@ -360,7 +360,7 @@ const styles = StyleSheet.create({
   heroAvatar: {
     width: 76,
     height: 76,
-    borderRadius: 22,
+    borderRadius: 24,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -370,7 +370,7 @@ const styles = StyleSheet.create({
   },
   cardLabel: {
     fontSize: FontSize.sm,
-    fontFamily: 'Inter-600',
+    fontFamily: 'Inter-500',
     letterSpacing: 0.4,
     textTransform: 'uppercase',
     marginBottom: Spacing.sm,
@@ -378,12 +378,12 @@ const styles = StyleSheet.create({
   },
   card: {
     borderWidth: 1,
-    borderRadius: 16,
+    borderRadius: 14,
     padding: Spacing.lg,
   },
   rowGlyph: {
     fontSize: FontSize.base,
-    fontFamily: 'Inter-700',
+    fontFamily: 'Inter-600',
   },
   footer: {
     elevation: 10,
@@ -414,7 +414,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     flexDirection: 'row',
     justifyContent: 'center',
-    borderRadius: 10,
+    borderRadius: 8,
     paddingHorizontal: Spacing.xl,
     paddingVertical: 9,
   },

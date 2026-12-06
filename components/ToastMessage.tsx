@@ -237,12 +237,12 @@ const styles = StyleSheet.create({
   },
   action: {
     marginLeft: 4,
-    borderRadius: 10,
+    borderRadius: 8,
     paddingVertical: 6,
     paddingHorizontal: 12,
   },
   actionText: {
     fontSize: 13,
-    fontFamily: 'Inter-700',
+    fontFamily: 'Inter-600',
   },
 });

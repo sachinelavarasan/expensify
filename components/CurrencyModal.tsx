@@ -158,7 +158,7 @@ const CurrencyModal = ({
               style={{
                 padding: 6,
                 backgroundColor: watchCurrency === item.id ? colors.primary : 'transparent',
-                borderRadius: 20,
+                borderRadius: 24,
                 width: 100,
                 alignItems: 'center',
                 justifyContent: 'center',

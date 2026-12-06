@@ -261,7 +261,7 @@ const styles = StyleSheet.create({
   categoryIcon: {
     width: 46,
     height: 46,
-    borderRadius: 23,
+    borderRadius: 24,
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
@@ -284,7 +284,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     flexDirection: 'row',
     justifyContent: 'center',
-    borderRadius: 12,
+    borderRadius: 14,
     paddingHorizontal: Spacing.xl,
     paddingVertical: 12,
   },

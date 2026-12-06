@@ -256,7 +256,7 @@ export default function GoalDetail() {
                 <Spacer height={12} />
                 <Text style={[styles.goalName, { color: colors.title }]}>{goal.exp_gl_name}</Text>
                 <Text style={[styles.subText, { color: colors.description }]}>
-                  <Text style={{ color: colors.title, fontFamily: 'Inter-700' }}>
+                  <Text style={{ color: colors.title, fontFamily: 'Inter-600' }}>
                     {formatToCurrency(progress.saved)}
                   </Text>{' '}
                   of {formatToCurrency(progress.target)}
@@ -472,20 +472,20 @@ const styles = StyleSheet.create({
   iconButton: {
     width: 40,
     height: 40,
-    borderRadius: 20,
+    borderRadius: 24,
     alignItems: 'center',
     justifyContent: 'center',
   },
   summaryCard: {
     borderWidth: 1,
-    borderRadius: 16,
+    borderRadius: 14,
     padding: 18,
     alignItems: 'center',
   },
-  ringPercent: { fontSize: 24, fontFamily: 'Inter-700', marginTop: 2 },
-  goalName: { fontSize: FontSize.lg, fontFamily: 'Inter-700', textAlign: 'center' },
+  ringPercent: { fontSize: 24, fontFamily: 'Inter-600', marginTop: 2 },
+  goalName: { fontSize: FontSize.lg, fontFamily: 'Inter-600', textAlign: 'center' },
   subText: { fontSize: FontSize.sm, fontFamily: 'Inter-500', marginTop: 3, textAlign: 'center' },
-  status: { fontSize: FontSize.sm, fontFamily: 'Inter-600', marginTop: 6 },
+  status: { fontSize: FontSize.sm, fontFamily: 'Inter-500', marginTop: 6 },
   statsGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -498,23 +498,23 @@ const styles = StyleSheet.create({
   stat: { width: '50%', alignItems: 'center' },
   statLabel: {
     fontSize: FontSize.xs,
-    fontFamily: 'Inter-600',
+    fontFamily: 'Inter-500',
     textTransform: 'uppercase',
     letterSpacing: 0.4,
   },
-  statValue: { fontSize: FontSize.base, fontFamily: 'Inter-700', marginTop: 2 },
+  statValue: { fontSize: FontSize.base, fontFamily: 'Inter-600', marginTop: 2 },
   noteText: { fontSize: FontSize.sm, fontFamily: 'Inter-400', marginTop: 12, alignSelf: 'stretch' },
   button: {
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: 12,
+    borderRadius: 14,
     paddingVertical: 12,
   },
   buttonText: { fontSize: FontSize.base, fontFamily: 'Inter-600' },
   disable: { opacity: 0.5 },
   sectionLabel: {
     fontSize: FontSize.sm,
-    fontFamily: 'Inter-600',
+    fontFamily: 'Inter-500',
     textTransform: 'uppercase',
     letterSpacing: 0.4,
   },
@@ -523,17 +523,17 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 12,
     borderWidth: 1,
-    borderRadius: 12,
+    borderRadius: 14,
     padding: 12,
   },
   historyIcon: {
     width: 32,
     height: 32,
-    borderRadius: 10,
+    borderRadius: 8,
     alignItems: 'center',
     justifyContent: 'center',
   },
   historyAmount: { fontSize: FontSize.base, fontFamily: 'Inter-600' },
-  rowGlyph: { fontSize: FontSize.base, fontFamily: 'Inter-700' },
+  rowGlyph: { fontSize: FontSize.base, fontFamily: 'Inter-600' },
   hint: { fontSize: FontSize.xs, fontFamily: 'Inter-500', marginTop: 10 },
 });

@@ -256,13 +256,13 @@ const styles = StyleSheet.create({
   },
   dateHeader: {
     fontSize: FontSize.sm,
-    fontFamily: 'Inter-700',
+    fontFamily: 'Inter-600',
     textTransform: 'uppercase',
     letterSpacing: 0.4,
   },
   totalAmount: {
     fontSize: FontSize.sm,
-    fontFamily: 'Inter-700',
+    fontFamily: 'Inter-600',
   },
   row: {
     flexDirection: 'row',
@@ -289,7 +289,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     alignSelf: 'flex-start',
     gap: 5,
-    borderRadius: 20,
+    borderRadius: 24,
     paddingVertical: 3,
     paddingHorizontal: 8,
     marginTop: 2,
@@ -302,13 +302,13 @@ const styles = StyleSheet.create({
   },
   daysText: {
     fontSize: FontSize.xs,
-    fontFamily: 'Inter-700',
+    fontFamily: 'Inter-600',
   },
   policyNote: {
     flexDirection: 'row',
     alignItems: 'flex-start',
     gap: 8,
-    borderRadius: 12,
+    borderRadius: 14,
     padding: 12,
     marginTop: 10,
   },

@@ -117,6 +117,6 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   labelActive: {
-    fontFamily: 'Inter-700',
+    fontFamily: 'Inter-600',
   },
 });

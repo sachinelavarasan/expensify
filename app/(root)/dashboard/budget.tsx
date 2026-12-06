@@ -375,19 +375,19 @@ const styles = StyleSheet.create({
   unbudgetedIcon: {
     width: 46,
     height: 46,
-    borderRadius: 23,
+    borderRadius: 24,
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
   },
   setLimitButton: {
-    borderRadius: 20,
+    borderRadius: 24,
     paddingHorizontal: 14,
     paddingVertical: 8,
   },
   setLimitText: {
     fontSize: FontSize.sm,
-    fontFamily: 'Inter-700',
+    fontFamily: 'Inter-600',
   },
 });
 

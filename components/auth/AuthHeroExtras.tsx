@@ -67,7 +67,7 @@ const styles = StyleSheet.create({
     gap: 12,
     paddingVertical: 12,
     paddingHorizontal: 14,
-    borderRadius: 16,
+    borderRadius: 14,
   },
   peekTitle: {
     color: '#FFFFFF',
@@ -93,11 +93,11 @@ const styles = StyleSheet.create({
     gap: 6,
     paddingVertical: 6,
     paddingHorizontal: 12,
-    borderRadius: 20,
+    borderRadius: 24,
   },
   chipText: {
     color: '#FFFFFF',
     fontSize: 13,
-    fontFamily: 'Inter-600',
+    fontFamily: 'Inter-500',
   },
 });

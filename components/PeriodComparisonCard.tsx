@@ -180,7 +180,7 @@ function CategoryRow({ row, tone }: { row: CategoryChange; tone: string }) {
 
 const styles = StyleSheet.create({
   card: {
-    borderRadius: 16,
+    borderRadius: 14,
     borderWidth: 1,
     padding: 14,
   },
@@ -212,7 +212,7 @@ const styles = StyleSheet.create({
   },
   pillText: {
     fontSize: FontSize.sm,
-    fontFamily: 'Inter-600',
+    fontFamily: 'Inter-500',
   },
   list: {
     marginTop: 12,
@@ -227,7 +227,7 @@ const styles = StyleSheet.create({
   },
   iconBadge: {
     padding: 7,
-    borderRadius: 10,
+    borderRadius: 8,
   },
   rowName: {
     fontSize: FontSize.base,
@@ -243,6 +243,6 @@ const styles = StyleSheet.create({
   },
   toggleText: {
     fontSize: FontSize.sm,
-    fontFamily: 'Inter-600',
+    fontFamily: 'Inter-500',
   },
 });

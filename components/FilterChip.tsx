@@ -52,7 +52,7 @@ export default function FilterChip({
               style={{
                 color: isSolid ? tintColor : colors.title,
                 textTransform: 'capitalize',
-                fontFamily: 'Inter-700',
+                fontFamily: 'Inter-600',
               }}>
               {value}
             </Text>

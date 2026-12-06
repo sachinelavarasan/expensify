@@ -36,7 +36,7 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 21,
     lineHeight: 27,
-    fontFamily: 'Inter-700',
+    fontFamily: 'Inter-600',
     letterSpacing: -0.4,
   },
   subtitle: {

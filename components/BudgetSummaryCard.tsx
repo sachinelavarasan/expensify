@@ -92,7 +92,7 @@ export default function BudgetSummaryCard({ totalBudget, totalSpent, totalRemain
 
 const styles = StyleSheet.create({
   card: {
-    borderRadius: 20,
+    borderRadius: 24,
     padding: 16,
   },
   topRow: {
@@ -106,7 +106,7 @@ const styles = StyleSheet.create({
   },
   ringPct: {
     fontSize: FontSize.lg,
-    fontFamily: 'Inter-700',
+    fontFamily: 'Inter-600',
   },
   ringCaption: {
     fontSize: 9,
@@ -122,14 +122,14 @@ const styles = StyleSheet.create({
   },
   label: {
     fontSize: FontSize.sm,
-    fontFamily: 'Inter-600',
+    fontFamily: 'Inter-500',
     textTransform: 'uppercase',
     letterSpacing: 0.5,
     opacity: 0.75,
   },
   balance: {
     fontSize: FontSize.xl,
-    fontFamily: 'Inter-700',
+    fontFamily: 'Inter-600',
     marginTop: 2,
   },
   divider: {
@@ -145,7 +145,7 @@ const styles = StyleSheet.create({
   dot: {
     width: 6,
     height: 6,
-    borderRadius: 3,
+    borderRadius: 8,
   },
   statLabel: {
     flex: 1,
@@ -155,7 +155,7 @@ const styles = StyleSheet.create({
   },
   statValue: {
     fontSize: FontSize.base,
-    fontFamily: 'Inter-700',
+    fontFamily: 'Inter-600',
   },
   footNote: {
     fontSize: FontSize.sm,

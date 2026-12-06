@@ -147,7 +147,7 @@ const styles = StyleSheet.create({
   actionBadge: {
     width: 34,
     height: 34,
-    borderRadius: 17,
+    borderRadius: 24,
     alignItems: 'center',
     justifyContent: 'center',
   },

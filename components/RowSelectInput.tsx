@@ -173,7 +173,7 @@ const styles = StyleSheet.create({
     fontFamily: 'Inter-500',
   },
   optionTextActive: {
-    fontFamily: 'Inter-700',
+    fontFamily: 'Inter-600',
   },
   separator: {
     height: 1,

@@ -368,18 +368,18 @@ export default function ExportTransactionsBody() {
             <MaterialIcons name="info-outline" size={16} color={colors.primary} />
             <Text style={[styles.recapText, { color: colors.title }]}>
               Ready to export{' '}
-              <Text style={{ fontFamily: 'Inter-700', color: colors.primary }}>
+              <Text style={{ fontFamily: 'Inter-600', color: colors.primary }}>
                 {TRAN_TYPE_OPTIONS.find((o) => o.id === tranType)?.label}
               </Text>{' '}
               transactions as{' '}
-              <Text style={{ fontFamily: 'Inter-700', color: colors.primary }}>
+              <Text style={{ fontFamily: 'Inter-600', color: colors.primary }}>
                 {FORMAT_OPTIONS.find((o) => o.id === docType)?.label}
               </Text>
               {!!rangeLabel && (
                 <>
                   {' '}
                   for{' '}
-                  <Text style={{ fontFamily: 'Inter-700', color: colors.primary }}>
+                  <Text style={{ fontFamily: 'Inter-600', color: colors.primary }}>
                     {rangeLabel}
                   </Text>
                 </>
@@ -388,7 +388,7 @@ export default function ExportTransactionsBody() {
                 <>
                   {' '}
                   from{' '}
-                  <Text style={{ fontFamily: 'Inter-700', color: colors.primary }}>
+                  <Text style={{ fontFamily: 'Inter-600', color: colors.primary }}>
                     {selectedAccountIds.length} of {accounts.length} accounts
                   </Text>
                 </>
@@ -519,7 +519,7 @@ const styles = StyleSheet.create({
   },
   sectionLabel: {
     fontSize: FontSize.sm,
-    fontFamily: 'Inter-600',
+    fontFamily: 'Inter-500',
     textTransform: 'uppercase',
     letterSpacing: 0.4,
     marginBottom: 10,
@@ -540,7 +540,7 @@ const styles = StyleSheet.create({
   },
   chip: {
     borderWidth: 1,
-    borderRadius: 20,
+    borderRadius: 24,
     paddingVertical: 8,
     paddingHorizontal: 14,
   },
@@ -549,20 +549,20 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 6,
     borderWidth: 1,
-    borderRadius: 20,
+    borderRadius: 24,
     paddingVertical: 8,
     paddingHorizontal: 14,
   },
   chipLabel: {
     fontSize: FontSize.base,
-    fontFamily: 'Inter-600',
+    fontFamily: 'Inter-500',
   },
   rangeSummary: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
     borderWidth: 1,
-    borderRadius: 10,
+    borderRadius: 8,
     paddingVertical: 10,
     paddingHorizontal: 12,
   },
@@ -574,7 +574,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'flex-start',
     gap: 8,
-    borderRadius: 12,
+    borderRadius: 14,
     paddingVertical: 10,
     paddingHorizontal: 12,
   },
@@ -594,7 +594,7 @@ const styles = StyleSheet.create({
   },
   monthLabel: {
     fontSize: FontSize.md,
-    fontFamily: 'Inter-600',
+    fontFamily: 'Inter-500',
   },
   textDisable: { opacity: 0 },
   loader: {

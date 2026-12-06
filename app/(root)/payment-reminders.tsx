@@ -183,23 +183,23 @@ const styles = StyleSheet.create({
   },
   sectionLabel: {
     fontSize: FontSize.sm,
-    fontFamily: 'Inter-700',
+    fontFamily: 'Inter-600',
     textTransform: 'uppercase',
     letterSpacing: 0.4,
   },
   countPill: {
-    borderRadius: 20,
+    borderRadius: 24,
     paddingHorizontal: 8,
     paddingVertical: 1,
   },
   countText: {
     fontSize: 10,
-    fontFamily: 'Inter-700',
+    fontFamily: 'Inter-600',
   },
   actionButton: {
     width: 34,
     height: 34,
-    borderRadius: 17,
+    borderRadius: 24,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -208,7 +208,7 @@ const styles = StyleSheet.create({
   },
   countHeaderText: {
     fontSize: FontSize.lg,
-    fontFamily: 'Inter-700',
+    fontFamily: 'Inter-600',
   },
   countHeaderSubtext: {
     fontSize: FontSize.sm,

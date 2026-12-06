@@ -134,7 +134,7 @@ const styles = StyleSheet.create({
   rowSwatch: {
     width: 22,
     height: 22,
-    borderRadius: 7,
+    borderRadius: 8,
   },
   value: {
     fontSize: FontSize.base,
@@ -167,7 +167,7 @@ const styles = StyleSheet.create({
   cellSwatch: {
     width: SWATCH_SIZE,
     height: SWATCH_SIZE,
-    borderRadius: 12,
+    borderRadius: 14,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -179,6 +179,6 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   cellNameActive: {
-    fontFamily: 'Inter-700',
+    fontFamily: 'Inter-600',
   },
 });

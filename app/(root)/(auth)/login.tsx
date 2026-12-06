@@ -188,6 +188,6 @@ const styles = StyleSheet.create({
   },
   forgot: {
     fontSize: 13,
-    fontFamily: 'Inter-600',
+    fontFamily: 'Inter-500',
   },
 });

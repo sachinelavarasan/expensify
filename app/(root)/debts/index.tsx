@@ -208,7 +208,7 @@ const styles = StyleSheet.create({
   },
   summaryValue: {
     fontSize: FontSize.md,
-    fontFamily: 'Inter-700',
+    fontFamily: 'Inter-600',
     marginTop: 2,
   },
   overdueText: {
@@ -229,12 +229,12 @@ const styles = StyleSheet.create({
   },
   filterChip: {
     borderWidth: 1,
-    borderRadius: 20,
+    borderRadius: 24,
     paddingVertical: 6,
     paddingHorizontal: 12,
   },
   filterChipText: {
     fontSize: FontSize.sm,
-    fontFamily: 'Inter-600',
+    fontFamily: 'Inter-500',
   },
 });

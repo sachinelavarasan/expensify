@@ -138,7 +138,7 @@ export default function QuickAddCard() {
 const styles = StyleSheet.create({
   card: {
     borderWidth: 1,
-    borderRadius: 16,
+    borderRadius: 14,
     padding: 16,
     gap: 12,
   },
@@ -150,13 +150,13 @@ const styles = StyleSheet.create({
   badge: {
     width: 30,
     height: 30,
-    borderRadius: 10,
+    borderRadius: 8,
     alignItems: 'center',
     justifyContent: 'center',
   },
   title: {
     fontSize: FontSize.md,
-    fontFamily: 'Inter-700',
+    fontFamily: 'Inter-600',
   },
   hint: {
     fontSize: FontSize.sm,
@@ -165,7 +165,7 @@ const styles = StyleSheet.create({
   },
   input: {
     borderWidth: 1,
-    borderRadius: 12,
+    borderRadius: 14,
     paddingHorizontal: 14,
     paddingVertical: 12,
     fontSize: FontSize.base,
@@ -178,7 +178,7 @@ const styles = StyleSheet.create({
   },
   example: {
     borderWidth: 1,
-    borderRadius: 20,
+    borderRadius: 24,
     paddingVertical: 6,
     paddingHorizontal: 12,
   },
@@ -192,7 +192,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   button: {
-    borderRadius: 10,
+    borderRadius: 8,
     paddingVertical: 12,
     alignItems: 'center',
   },

@@ -427,7 +427,7 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: FontSize.xxl,
-    fontFamily: 'Inter-700',
+    fontFamily: 'Inter-600',
   },
   subtitle: {
     fontSize: FontSize.base,
@@ -522,6 +522,6 @@ const styles = StyleSheet.create({
   },
   secondaryText: {
     fontSize: FontSize.base,
-    fontFamily: 'Inter-600',
+    fontFamily: 'Inter-500',
   },
 });

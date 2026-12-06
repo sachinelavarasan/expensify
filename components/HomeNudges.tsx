@@ -71,7 +71,7 @@ export default function HomeNudges() {
 const styles = StyleSheet.create({
   sectionLabel: {
     fontSize: FontSize.sm,
-    fontFamily: 'Inter-600',
+    fontFamily: 'Inter-500',
     textTransform: 'uppercase',
     letterSpacing: 0.4,
     marginTop: 14,

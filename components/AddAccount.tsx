@@ -277,7 +277,7 @@ const AddAccount = ({ account, exp_ba_id }: { account?: BankAccount; exp_ba_id?:
                       style={{
                         backgroundColor: selectedIcon === item ? colors.primary : colors.cardBg,
                         padding: 5,
-                        borderRadius: 5,
+                        borderRadius: 8,
                       }}>
                       <MaterialIcons
                         name={item as React.ComponentProps<typeof MaterialIcons>['name']}
@@ -385,12 +385,12 @@ const styles = StyleSheet.create({
   iconWrapper: {
     width: 40,
     height: 40,
-    borderRadius: 20,
+    borderRadius: 24,
     alignItems: 'center',
     justifyContent: 'center',
   },
   text: {
     fontSize: 14,
-    fontFamily: 'Inter-600',
+    fontFamily: 'Inter-500',
   },
 });

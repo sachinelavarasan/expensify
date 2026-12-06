@@ -87,7 +87,7 @@ const styles = StyleSheet.create({
   },
   screenTitle: {
     fontSize: FontSize.xxl,
-    fontFamily: 'Inter-700',
+    fontFamily: 'Inter-600',
   },
   subtitle: {
     marginTop: 4,
@@ -96,13 +96,13 @@ const styles = StyleSheet.create({
   },
   sectionLabel: {
     fontSize: FontSize.sm,
-    fontFamily: 'Inter-600',
+    fontFamily: 'Inter-500',
     textTransform: 'uppercase',
     letterSpacing: 0.4,
     marginBottom: 10,
   },
   section: {
-    borderRadius: 16,
+    borderRadius: 14,
     borderWidth: 1,
     overflow: 'hidden',
   },
@@ -116,7 +116,7 @@ const styles = StyleSheet.create({
   rowIcon: {
     width: 34,
     height: 34,
-    borderRadius: 10,
+    borderRadius: 8,
     alignItems: 'center',
     justifyContent: 'center',
   },

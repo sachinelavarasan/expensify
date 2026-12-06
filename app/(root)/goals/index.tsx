@@ -89,10 +89,10 @@ const styles = StyleSheet.create({
   totals: { marginBottom: 14 },
   totalsLabel: {
     fontSize: FontSize.sm,
-    fontFamily: 'Inter-600',
+    fontFamily: 'Inter-500',
     textTransform: 'uppercase',
     letterSpacing: 0.4,
   },
-  totalsValue: { fontSize: 26, fontFamily: 'Inter-700', marginTop: 2 },
+  totalsValue: { fontSize: 26, fontFamily: 'Inter-600', marginTop: 2 },
   totalsOf: { fontSize: FontSize.base, fontFamily: 'Inter-500' },
 });

@@ -145,7 +145,7 @@ const styles = StyleSheet.create({
   },
   yearText: {
     fontSize: 16,
-    fontFamily: 'Inter-700',
+    fontFamily: 'Inter-600',
     minWidth: 60,
     textAlign: 'center',
   },
@@ -157,12 +157,12 @@ const styles = StyleSheet.create({
   monthChip: {
     paddingHorizontal: 14,
     paddingVertical: 8,
-    borderRadius: 20,
+    borderRadius: 24,
     alignItems: 'center',
     justifyContent: 'center',
   },
   monthChipText: {
     fontSize: 13,
-    fontFamily: 'Inter-600',
+    fontFamily: 'Inter-500',
   },
 });

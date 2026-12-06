@@ -66,7 +66,7 @@ const RecurringTransactionCard = ({
           style={{
             backgroundColor: `${iconColor}2E`,
             padding: 8,
-            borderRadius: 10,
+            borderRadius: 8,
             alignSelf: 'flex-start',
           }}>
           <MaterialIcons
@@ -145,14 +145,14 @@ const styles = StyleSheet.create({
   },
   chip: {
     alignSelf: 'flex-start',
-    borderRadius: 20,
+    borderRadius: 24,
     paddingHorizontal: 8,
     paddingVertical: 2,
     marginTop: 5,
   },
   chipText: {
     fontSize: 10,
-    fontFamily: 'Inter-700',
+    fontFamily: 'Inter-600',
   },
   left: {
     display: 'flex',
@@ -168,6 +168,6 @@ const styles = StyleSheet.create({
   },
   amount: {
     fontSize: 14,
-    fontFamily: 'Inter-700',
+    fontFamily: 'Inter-600',
   },
 });

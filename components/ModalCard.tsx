@@ -137,7 +137,7 @@ const styles = StyleSheet.create({
   card: {
     width: width - 60,
     maxHeight: height * 0.8,
-    borderRadius: 20,
+    borderRadius: 24,
     paddingHorizontal: 22,
     paddingTop: 18,
     paddingBottom: 22,
@@ -190,7 +190,7 @@ const styles = StyleSheet.create({
   },
   badgeText: {
     fontSize: 12,
-    fontFamily: 'Inter-700',
+    fontFamily: 'Inter-600',
   },
   footer: {
     marginTop: 12,

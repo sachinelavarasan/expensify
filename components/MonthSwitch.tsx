@@ -295,7 +295,7 @@ const MonthSwitcher = ({
 const styles = StyleSheet.create({
   month: {
     fontSize: 14,
-    fontFamily: 'Inter-700',
+    fontFamily: 'Inter-600',
     textTransform: 'uppercase',
     flexShrink: 1,
     minWidth: 0,
@@ -319,13 +319,13 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   bar: {
-    borderRadius: 20,
+    borderRadius: 24,
     paddingVertical: 10,
     paddingHorizontal: 14,
   },
   periodLabel: {
     fontSize: 13,
-    fontFamily: 'Inter-700',
+    fontFamily: 'Inter-600',
     flexShrink: 0,
   },
   rangeGroup: {
@@ -350,7 +350,7 @@ const styles = StyleSheet.create({
   },
   yearText: {
     fontSize: 16,
-    fontFamily: 'Inter-700',
+    fontFamily: 'Inter-600',
     minWidth: 60,
     textAlign: 'center',
   },
@@ -363,7 +363,7 @@ const styles = StyleSheet.create({
   monthCell: {
     width: '22%',
     paddingVertical: 12,
-    borderRadius: 12,
+    borderRadius: 14,
     alignItems: 'center',
     justifyContent: 'center',
   },

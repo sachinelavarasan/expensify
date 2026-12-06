@@ -83,7 +83,7 @@ const DatePickerWithOutValue = forwardRef<any, Props>(
               borderWidth: 1,
               paddingHorizontal: 12,
               paddingVertical: 6,
-              borderRadius: 20,
+              borderRadius: 24,
               borderColor: colors.inputBorder,
               flexDirection: 'row',
               alignItems: 'center',

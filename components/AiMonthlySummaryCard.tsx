@@ -173,7 +173,7 @@ export default function AiMonthlySummaryCard() {
 const styles = StyleSheet.create({
   card: {
     borderWidth: 1,
-    borderRadius: 16,
+    borderRadius: 14,
     padding: 16,
     gap: 12,
   },
@@ -185,13 +185,13 @@ const styles = StyleSheet.create({
   badge: {
     width: 30,
     height: 30,
-    borderRadius: 10,
+    borderRadius: 8,
     alignItems: 'center',
     justifyContent: 'center',
   },
   title: {
     fontSize: FontSize.md,
-    fontFamily: 'Inter-700',
+    fontFamily: 'Inter-600',
   },
   monthRow: {
     flexDirection: 'row',
@@ -200,10 +200,10 @@ const styles = StyleSheet.create({
   },
   monthLabel: {
     fontSize: FontSize.base,
-    fontFamily: 'Inter-600',
+    fontFamily: 'Inter-500',
   },
   body: {
-    borderRadius: 12,
+    borderRadius: 14,
     padding: 14,
     minHeight: 80,
     justifyContent: 'center',
@@ -230,7 +230,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   button: {
-    borderRadius: 10,
+    borderRadius: 8,
     paddingVertical: 12,
     alignItems: 'center',
   },

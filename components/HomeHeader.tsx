@@ -166,7 +166,7 @@ const styles = StyleSheet.create({
   },
   name: {
     fontSize: 15,
-    fontFamily: 'Inter-700',
+    fontFamily: 'Inter-600',
     flexShrink: 1,
   },
   wave: {
@@ -187,13 +187,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     borderWidth: 1,
-    borderRadius: 10,
+    borderRadius: 8,
     paddingVertical: 7,
     paddingHorizontal: 8,
     gap: 2,
   },
   accountPillText: {
     fontSize: 12,
-    fontFamily: 'Inter-700',
+    fontFamily: 'Inter-600',
   },
 });

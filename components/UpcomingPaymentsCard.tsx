@@ -204,7 +204,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 8,
     borderWidth: 1,
-    borderRadius: 12,
+    borderRadius: 14,
     paddingVertical: 8,
     paddingHorizontal: 12,
     marginTop: 10,
@@ -239,7 +239,7 @@ const styles = StyleSheet.create({
   },
   iconBadge: {
     padding: 7,
-    borderRadius: 10,
+    borderRadius: 8,
   },
   rowTitle: {
     fontSize: FontSize.base,
@@ -262,7 +262,7 @@ const styles = StyleSheet.create({
   },
   logText: {
     fontSize: FontSize.sm,
-    fontFamily: 'Inter-600',
+    fontFamily: 'Inter-500',
   },
   manage: {
     alignItems: 'center',
@@ -270,6 +270,6 @@ const styles = StyleSheet.create({
   },
   manageText: {
     fontSize: FontSize.sm,
-    fontFamily: 'Inter-600',
+    fontFamily: 'Inter-500',
   },
 });

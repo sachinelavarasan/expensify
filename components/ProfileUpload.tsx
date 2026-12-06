@@ -288,7 +288,7 @@ const styles = StyleSheet.create({
     bottom: -2,
     right: -2,
     padding: 5,
-    borderRadius: 20,
+    borderRadius: 24,
   },
 
   sheetContent: {
@@ -313,7 +313,7 @@ const styles = StyleSheet.create({
   optionIconBadge: {
     width: 40,
     height: 40,
-    borderRadius: 20,
+    borderRadius: 24,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -339,6 +339,6 @@ const styles = StyleSheet.create({
   previewImage: {
     width: '100%',
     aspectRatio: 1,
-    borderRadius: 12,
+    borderRadius: 14,
   },
 });

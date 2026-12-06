@@ -123,6 +123,6 @@ const styles = StyleSheet.create({
   },
   chipText: {
     fontSize: FontSize.base,
-    fontFamily: 'Inter-600',
+    fontFamily: 'Inter-500',
   },
 });

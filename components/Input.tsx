@@ -270,13 +270,13 @@ const styles = StyleSheet.create({
   },
   fieldLabel: {
     fontSize: 13,
-    fontFamily: 'Inter-600',
+    fontFamily: 'Inter-500',
   },
   fieldBox: {
     flexDirection: 'row',
     alignItems: 'center',
     borderWidth: 1,
-    borderRadius: 12,
+    borderRadius: 14,
     minHeight: 52,
   },
   fieldInput: {
@@ -307,7 +307,7 @@ const styles = StyleSheet.create({
   },
   fieldToggleText: {
     fontSize: 13,
-    fontFamily: 'Inter-600',
+    fontFamily: 'Inter-500',
   },
   inputContainer: {
     marginBottom: 0,
@@ -347,7 +347,7 @@ const styles = StyleSheet.create({
   },
   borderNone: {
     borderWidth: 0,
-    borderRadius: 6,
+    borderRadius: 8,
   },
   inputFlat: {
     paddingHorizontal: 0,

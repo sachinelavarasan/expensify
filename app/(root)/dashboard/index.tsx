@@ -739,7 +739,7 @@ const styles = StyleSheet.create({
   floatingButton: {
     width: 45,
     height: 45,
-    borderRadius: 20,
+    borderRadius: 24,
     justifyContent: 'center',
     alignItems: 'center',
     position: 'absolute',
@@ -760,7 +760,7 @@ const styles = StyleSheet.create({
   },
   sectionLabel: {
     fontSize: FontSize.sm,
-    fontFamily: 'Inter-600',
+    fontFamily: 'Inter-500',
     textTransform: 'uppercase',
     letterSpacing: 0.4,
   },
@@ -782,13 +782,13 @@ const styles = StyleSheet.create({
     gap: 4,
     paddingHorizontal: 12,
     paddingVertical: 7,
-    borderRadius: 17,
+    borderRadius: 24,
     borderWidth: 1,
   },
   bulkActionButton: {
     width: 34,
     height: 34,
-    borderRadius: 17,
+    borderRadius: 24,
     alignItems: 'center',
     justifyContent: 'center',
   },

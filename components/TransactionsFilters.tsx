@@ -341,7 +341,7 @@ const styles = StyleSheet.create({
     right: -2,
     width: 10,
     height: 10,
-    borderRadius: 5,
+    borderRadius: 8,
     borderWidth: 1.5,
   },
   button: {

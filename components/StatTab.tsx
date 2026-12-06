@@ -96,7 +96,7 @@ function ProgressBar({ percentage, color }: { percentage: number; color: string 
       style={{
         height: 6,
         backgroundColor: colors.barBackground,
-        borderRadius: 4,
+        borderRadius: 8,
         overflow: 'hidden',
         marginTop: 6,
         width: 50,
@@ -106,7 +106,7 @@ function ProgressBar({ percentage, color }: { percentage: number; color: string 
           {
             height: '100%',
             backgroundColor: color || colors.primary,
-            borderRadius: 4,
+            borderRadius: 8,
           },
           animatedStyle,
         ]}
@@ -239,19 +239,19 @@ const styles = StyleSheet.create({
   dot: {
     width: 10,
     height: 10,
-    borderRadius: 5,
+    borderRadius: 8,
     flexShrink: 0,
   },
   amount: {
     fontSize: FontSize.md,
-    fontFamily: 'Inter-700',
+    fontFamily: 'Inter-600',
   },
   left: {
     flex: 1,
   },
   name: {
     fontSize: FontSize.base,
-    fontFamily: 'Inter-700',
+    fontFamily: 'Inter-600',
   },
   subText: {
     fontSize: FontSize.sm,
@@ -261,7 +261,7 @@ const styles = StyleSheet.create({
   donutSection: {
     padding: Spacing.md,
     borderWidth: 1,
-    borderRadius: 6,
+    borderRadius: 8,
     marginBottom: 10,
     alignItems: 'center',
   },
@@ -291,7 +291,7 @@ const styles = StyleSheet.create({
     width: 10,
     height: 10,
     marginRight: 6,
-    borderRadius: 3,
+    borderRadius: 8,
   },
   legendText: {
     fontSize: FontSize.sm,

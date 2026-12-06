@@ -395,7 +395,7 @@ const styles = StyleSheet.create({
   },
   ringPctText: {
     fontSize: 8,
-    fontFamily: 'Inter-800',
+    fontFamily: 'Inter-600',
   },
   titleRow: {
     flexDirection: 'row',
@@ -405,13 +405,13 @@ const styles = StyleSheet.create({
   editBadge: {
     width: 24,
     height: 24,
-    borderRadius: 12,
+    borderRadius: 14,
     alignItems: 'center',
     justifyContent: 'center',
   },
   remaining: {
     fontSize: 13,
-    fontFamily: 'Inter-700',
+    fontFamily: 'Inter-600',
   },
   cardTitle: {
     fontSize: 15,
@@ -454,7 +454,7 @@ const styles = StyleSheet.create({
   sheetIconBox: {
     width: 34,
     height: 34,
-    borderRadius: 10,
+    borderRadius: 8,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -466,19 +466,19 @@ const styles = StyleSheet.create({
   },
   statChip: {
     flex: 1,
-    borderRadius: 10,
+    borderRadius: 8,
     paddingVertical: 8,
     paddingHorizontal: 10,
   },
   statChipLabel: {
     fontSize: 10,
-    fontFamily: 'Inter-600',
+    fontFamily: 'Inter-500',
     textTransform: 'uppercase',
     letterSpacing: 0.3,
   },
   statChipValue: {
     fontSize: FontSize.sm,
-    fontFamily: 'Inter-600',
+    fontFamily: 'Inter-500',
     marginTop: 2,
   },
   dateHeaderRow: {

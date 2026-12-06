@@ -95,7 +95,7 @@ export default function ProfileHeaderCard({
 
 const styles = StyleSheet.create({
   card: {
-    borderRadius: 18,
+    borderRadius: 24,
     borderWidth: 1,
     overflow: 'hidden',
   },
@@ -153,11 +153,11 @@ const styles = StyleSheet.create({
   },
   verifiedText: {
     fontSize: FontSize.xs,
-    fontFamily: 'Inter-700',
+    fontFamily: 'Inter-600',
   },
   name: {
     fontSize: FontSize.lg,
-    fontFamily: 'Inter-800',
+    fontFamily: 'Inter-600',
   },
   metaRow: {
     flexDirection: 'row',

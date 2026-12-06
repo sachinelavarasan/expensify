@@ -88,7 +88,7 @@ const TimePickerPaperWithButton = ({
           borderWidth: 1,
           paddingHorizontal: 12,
           paddingVertical: 5,
-          borderRadius: 20,
+          borderRadius: 24,
           borderColor: 'transparent',
           flexDirection: 'row',
           alignItems: 'center',

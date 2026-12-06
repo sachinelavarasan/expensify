@@ -118,7 +118,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 14,
     borderWidth: 1,
-    borderRadius: 16,
+    borderRadius: 14,
     padding: 14,
   },
   titleRow: {
@@ -130,11 +130,11 @@ const styles = StyleSheet.create({
   name: {
     flex: 1,
     fontSize: FontSize.md,
-    fontFamily: 'Inter-700',
+    fontFamily: 'Inter-600',
   },
   percent: {
     fontSize: FontSize.sm,
-    fontFamily: 'Inter-700',
+    fontFamily: 'Inter-600',
   },
   amounts: {
     fontSize: FontSize.sm,
@@ -143,7 +143,7 @@ const styles = StyleSheet.create({
   },
   status: {
     fontSize: FontSize.xs,
-    fontFamily: 'Inter-600',
+    fontFamily: 'Inter-500',
     marginTop: 4,
   },
 });

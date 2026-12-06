@@ -142,7 +142,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  title: { fontSize: FontSize.xl, fontFamily: 'Inter-700', marginTop: 16 },
+  title: { fontSize: FontSize.xl, fontFamily: 'Inter-600', marginTop: 16 },
   message: {
     fontSize: FontSize.sm,
     fontFamily: 'Inter-500',
@@ -150,5 +150,5 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     minHeight: 18,
   },
-  forgot: { fontSize: FontSize.base, fontFamily: 'Inter-600' },
+  forgot: { fontSize: FontSize.base, fontFamily: 'Inter-500' },
 });

@@ -185,11 +185,11 @@ const styles = StyleSheet.create({
   },
   clearLabel: {
     fontSize: FontSize.sm,
-    fontFamily: 'Inter-600',
+    fontFamily: 'Inter-500',
   },
   expression: {
     fontSize: FontSize.display,
-    fontFamily: 'Inter-700',
+    fontFamily: 'Inter-600',
     textAlign: 'right',
     marginTop: Spacing.xs,
   },
@@ -218,7 +218,7 @@ const styles = StyleSheet.create({
   },
   keyLabel: {
     fontSize: FontSize.lg,
-    fontFamily: 'Inter-600',
+    fontFamily: 'Inter-500',
   },
   applyButton: {
     marginTop: Spacing.lg,

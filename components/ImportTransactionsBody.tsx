@@ -1213,11 +1213,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 8,
     borderWidth: 1,
-    borderRadius: 10,
+    borderRadius: 8,
     paddingVertical: 8,
     paddingHorizontal: 12,
   },
-  fileChipText: { flex: 1, fontSize: FontSize.base, fontFamily: 'Inter-600' },
+  fileChipText: { flex: 1, fontSize: FontSize.base, fontFamily: 'Inter-500' },
   fileChipMeta: { fontSize: FontSize.sm, fontFamily: 'Inter-500' },
 
   // mapping warnings
@@ -1226,7 +1226,7 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
     gap: 8,
     borderWidth: 1,
-    borderRadius: 10,
+    borderRadius: 8,
     padding: 10,
   },
   warningText: { flex: 1, fontSize: FontSize.sm, fontFamily: 'Inter-500', lineHeight: 18 },
@@ -1242,16 +1242,16 @@ const styles = StyleSheet.create({
   stepDot: {
     width: 26,
     height: 26,
-    borderRadius: 13,
+    borderRadius: 14,
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: 6,
   },
   stepDotActive: {},
   stepDotInactive: {},
-  stepDotText: { fontSize: FontSize.sm, fontFamily: 'Inter-700' },
+  stepDotText: { fontSize: FontSize.sm, fontFamily: 'Inter-600' },
   stepLabel: { fontSize: FontSize.sm, fontFamily: 'Inter-500' },
-  stepLabelActive: { fontFamily: 'Inter-600' },
+  stepLabelActive: { fontFamily: 'Inter-500' },
   stepLabelInactive: { fontFamily: 'Inter-500' },
   stepLine: { width: 20, height: 2, marginHorizontal: 8, borderRadius: 2 },
   stepLineActive: {},
@@ -1276,20 +1276,20 @@ const styles = StyleSheet.create({
   targetIcon: {
     width: 36,
     height: 36,
-    borderRadius: 10,
+    borderRadius: 8,
     alignItems: 'center',
     justifyContent: 'center',
   },
   targetLabel: { fontSize: FontSize.sm, fontFamily: 'Inter-500' },
-  targetName: { fontSize: FontSize.base, fontFamily: 'Inter-700', marginTop: 1 },
-  targetTotal: { fontSize: FontSize.md, fontFamily: 'Inter-700' },
+  targetName: { fontSize: FontSize.base, fontFamily: 'Inter-600', marginTop: 1 },
+  targetTotal: { fontSize: FontSize.md, fontFamily: 'Inter-600' },
   targetTotalLabel: { fontSize: FontSize.sm, fontFamily: 'Inter-500' },
 
   // preview
   previewRows: { gap: 10 },
   previewRow: {
     borderWidth: 1,
-    borderRadius: 10,
+    borderRadius: 8,
     padding: 12,
   },
   previewRowTop: {
@@ -1299,16 +1299,16 @@ const styles = StyleSheet.create({
   },
   previewRowLabel: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   previewRowTitle: { fontFamily: 'Inter-600', fontSize: FontSize.base },
-  previewRowCount: { fontFamily: 'Inter-700', fontSize: FontSize.base },
+  previewRowCount: { fontFamily: 'Inter-600', fontSize: FontSize.base },
   previewRowAction: { flexDirection: 'row', alignItems: 'center', gap: 2 },
   previewRowActionText: { fontFamily: 'Inter-600', fontSize: FontSize.sm },
   sectionLabel: {
     fontSize: FontSize.sm,
-    fontFamily: 'Inter-600',
+    fontFamily: 'Inter-500',
     textTransform: 'uppercase',
     letterSpacing: 0.4,
   },
-  moreLink: { fontSize: FontSize.base, fontFamily: 'Inter-600', marginTop: 2 },
+  moreLink: { fontSize: FontSize.base, fontFamily: 'Inter-500', marginTop: 2 },
 
   // start over
   startOverButton: {
@@ -1323,19 +1323,19 @@ const styles = StyleSheet.create({
   // import progress
   importProgressTrack: {
     height: 8,
-    borderRadius: 4,
+    borderRadius: 8,
     overflow: 'hidden',
   },
   importProgressFill: {
     height: '100%',
-    borderRadius: 4,
+    borderRadius: 8,
   },
 
   // invalid reason breakdown
   reasonList: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 8 },
   reasonChip: {
     borderWidth: 1,
-    borderRadius: 20,
+    borderRadius: 24,
     paddingVertical: 3,
     paddingHorizontal: 10,
   },
@@ -1346,7 +1346,7 @@ const styles = StyleSheet.create({
   itemContainer: {
     padding: 8,
     marginBottom: 12,
-    borderRadius: 6,
+    borderRadius: 8,
     flexDirection: 'row',
     justifyContent: 'space-between',
   },
@@ -1404,7 +1404,7 @@ const styles = StyleSheet.create({
   confirmButton: {
     flex: 1,
     paddingVertical: 12,
-    borderRadius: 10,
+    borderRadius: 8,
     alignItems: 'center',
     justifyContent: 'center',
   },

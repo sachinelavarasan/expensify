@@ -138,7 +138,7 @@ export default function CalendarGrid({
                   { color: strong ? colors.onPrimary : colors.title },
                   isToday && {
                     color: strong ? colors.onPrimary : colors.primary,
-                    fontFamily: 'Inter-700',
+                    fontFamily: 'Inter-600',
                   },
                 ]}>
                 {date.day}
@@ -197,7 +197,7 @@ const styles = StyleSheet.create({
   cell: {
     width: 42,
     height: 44,
-    borderRadius: 10,
+    borderRadius: 8,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 2,
@@ -221,7 +221,7 @@ const styles = StyleSheet.create({
     right: 4,
     width: 5,
     height: 5,
-    borderRadius: 3,
+    borderRadius: 8,
   },
   legend: {
     flexDirection: 'row',
@@ -239,12 +239,12 @@ const styles = StyleSheet.create({
   legendSwatch: {
     width: 12,
     height: 12,
-    borderRadius: 3,
+    borderRadius: 8,
   },
   legendDot: {
     width: 6,
     height: 6,
-    borderRadius: 3,
+    borderRadius: 8,
     marginLeft: 8,
   },
 });

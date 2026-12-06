@@ -290,12 +290,12 @@ export default AddDebt;
 const styles = StyleSheet.create({
   rowGlyph: {
     fontSize: FontSize.base,
-    fontFamily: 'Inter-700',
+    fontFamily: 'Inter-600',
   },
   trailingIconBadge: {
     width: 36,
     height: 36,
-    borderRadius: 10,
+    borderRadius: 8,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -329,19 +329,19 @@ const styles = StyleSheet.create({
   addButton: {
     paddingVertical: 10,
     paddingHorizontal: 16,
-    borderRadius: 10,
+    borderRadius: 8,
     alignItems: 'center',
     justifyContent: 'center',
   },
   iconWrapper: {
     width: 40,
     height: 40,
-    borderRadius: 20,
+    borderRadius: 24,
     alignItems: 'center',
     justifyContent: 'center',
   },
   text: {
     fontSize: 14,
-    fontFamily: 'Inter-600',
+    fontFamily: 'Inter-500',
   },
 });

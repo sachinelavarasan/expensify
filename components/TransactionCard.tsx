@@ -100,7 +100,7 @@ const TransactionCard = ({
       accessibilityHint={onLongPress ? 'Long press to select' : undefined}
       style={{
         width: '100%',
-        borderRadius: 5,
+        borderRadius: 8,
         paddingVertical: 4,
       }}>
       <View style={styles.innerContainer}>
@@ -109,7 +109,7 @@ const TransactionCard = ({
             style={{
               backgroundColor: `${iconColor}2E`,
               padding: 8,
-              borderRadius: 10,
+              borderRadius: 8,
               alignSelf: 'flex-start',
             }}>
             <MaterialIcons
@@ -170,7 +170,7 @@ const TransactionCard = ({
                   style={{
                     borderColor: colors.borderColor,
                     borderWidth: 1,
-                    borderRadius: 4,
+                    borderRadius: 8,
                     paddingHorizontal: 4,
                     paddingVertical: 1,
                     alignItems: 'center',
@@ -230,7 +230,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    borderRadius: 5,
+    borderRadius: 8,
   },
   name: {
     fontSize: 13,
@@ -266,6 +266,6 @@ const styles = StyleSheet.create({
   },
   amount: {
     fontSize: 15,
-    fontFamily: 'Inter-700',
+    fontFamily: 'Inter-600',
   },
 });
