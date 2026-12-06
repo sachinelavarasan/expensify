@@ -152,7 +152,7 @@ const TransactionFilters = ({
   return (
     <>
       <View style={styles.triggerWrap}>
-        <TouchableOpacity
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Filters"
           onPress={openModal}
           style={[styles.trigger, { backgroundColor: colors.barBackground }]}>
           <Ionicons name="filter" size={16} color={colors.primary} />
@@ -238,7 +238,7 @@ const TransactionFilters = ({
               );
             })}
             {datePreset !== 'none' && (
-              <TouchableOpacity onPress={clearDateRange} style={styles.dateChip}>
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel="Clear date range" onPress={clearDateRange} style={styles.dateChip}>
                 <MaterialIcons name="close" size={14} color={colors.expense} />
               </TouchableOpacity>
             )}

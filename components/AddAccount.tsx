@@ -231,7 +231,13 @@ const AddAccount = ({ account, exp_ba_id }: { account?: BankAccount; exp_ba_id?:
             </View>
             <Controller
               control={control}
-              render={({ field }) => <CustomSwitch value={field.value} onChange={field.onChange} />}
+              render={({ field }) => (
+                <CustomSwitch
+                  accessibilityLabel="Set as Primary"
+                  value={field.value}
+                  onChange={field.onChange}
+                />
+              )}
               name="exp_ba_is_primary"
             />
           </View>
@@ -258,7 +264,7 @@ const AddAccount = ({ account, exp_ba_id }: { account?: BankAccount; exp_ba_id?:
             renderItem={({ item }) => {
               return (
                 <View style={{ padding: 5 }}>
-                  <Pressable
+                  <Pressable accessibilityRole="button" accessibilityLabel={`Icon ${item}`} accessibilityState={{ selected: selectedIcon === item }}
                     key={item}
                     style={[styles.iconBox]}
                     onPress={() => {

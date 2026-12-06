@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useEffect, useRef, useState, ReactNode } from 'react';
 import { AppState } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useQueryClient } from '@tanstack/react-query';
 
 import { getStoredTokens, setStoredTokens, clearStoredTokens } from '@/lib/secureStorage';
@@ -8,6 +9,10 @@ import { useNotification } from '@/contexts/NotificationContext';
 import { useEnableNotificationToken, useDisableNotificationToken } from '@/hooks/useSettings';
 import { showToast } from '@/components/ToastMessage';
 import { syncPlannedPaymentReminders } from '@/utils/plannedPaymentReminders';
+import { refreshHomeWidget, resetHomeWidget } from '@/widgets/refreshWidget';
+import { clearQuickActions, enableQuickActions } from '@/utils/quickActions';
+import { clearLastTransactionDefaults } from '@/utils/lastTransactionDefaults';
+import { ONBOARDING_DISMISSED_KEY } from '@/utils/onboarding';
 
 interface AuthTokens {
   accessToken: string;
@@ -59,6 +64,11 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
       await clearStoredTokens();
       queryClient.clear();
       setIsSignedIn(false);
+      resetHomeWidget();
+      clearQuickActions();
+      clearLastTransactionDefaults();
+      // Per-person choice - the next account signed in on this phone decides for itself.
+      AsyncStorage.removeItem(ONBOARDING_DISMISSED_KEY).catch(() => {});
     } finally {
       isSigningOutRef.current = false;
     }
@@ -76,6 +86,8 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
   useEffect(() => {
     if (isSignedIn) {
       syncPlannedPaymentReminders();
+      // Covers both fresh sign-in and session restore on launch.
+      enableQuickActions();
     }
   }, [isSignedIn]);
 
@@ -83,6 +95,11 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
     const subscription = AppState.addEventListener('change', (nextState) => {
       if (nextState === 'active' && isSignedIn) {
         syncPlannedPaymentReminders();
+      }
+      // One widget refresh per visit, when the user leaves the app - picks up
+      // everything they added/edited without an API call per mutation.
+      if (nextState === 'background' && isSignedIn) {
+        refreshHomeWidget();
       }
     });
     return () => subscription.remove();
@@ -118,6 +135,7 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
     setStoreTokens(tokens);
     await setStoredTokens(tokens);
     setIsSignedIn(true);
+    refreshHomeWidget();
   };
 
   return (

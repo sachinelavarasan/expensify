@@ -130,7 +130,7 @@ function CategoryCard({
       ) : (
         item.exp_tc_user_id &&
         reorderable && (
-          <Pressable
+          <Pressable accessibilityRole="button" accessibilityLabel="Reorder category" accessibilityHint="Long press and drag to reorder"
             onLongPress={onDrag}
             style={{
               alignItems: 'center',

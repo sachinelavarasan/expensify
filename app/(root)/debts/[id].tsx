@@ -147,7 +147,7 @@ export default function DebtDetail() {
           <ProfileHeader title="Debt Details" paddingHorizontal={false}>
             <View style={{ gap: 20, flexDirection: 'row', alignItems: 'center' }}>
               <AddDebt debt={debt} exp_dt_id={debt.exp_dt_id} />
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel="Delete debt"
                 style={[styles.iconButton, { backgroundColor: `${colors.expense}1A` }]}
                 onPress={handleDelete}
                 disabled={isDeleting}>
@@ -254,7 +254,7 @@ export default function DebtDetail() {
                   {!!item.exp_dr_note && ` • ${item.exp_dr_note}`}
                 </Text>
               </View>
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel="Delete repayment"
                 onPress={() => handleDeleteRepayment(item.exp_dr_id)}
                 hitSlop={10}>
                 <Feather name="trash-2" size={16} color={colors.description} />

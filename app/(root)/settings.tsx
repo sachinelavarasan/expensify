@@ -200,6 +200,7 @@ export default function Setting() {
                     noCard
                     right={
                       <CustomSwitch
+                        accessibilityLabel="Daily Reminder"
                         value={enabled}
                         onChange={(value) => {
                           if (value) {
@@ -249,6 +250,7 @@ export default function Setting() {
                     noCard
                     right={
                       <CustomSwitch
+                        accessibilityLabel="Hide Balance"
                         value={showBalance}
                         onChange={(value) => {
                           updateSettingPreference('balance', value);
@@ -271,6 +273,7 @@ export default function Setting() {
                     topDivider
                     right={
                       <CustomSwitch
+                        accessibilityLabel="Carry Over Balance"
                         value={carryBalance}
                         onChange={(value) => {
                           updateSettingPreference('over-balance', value);
@@ -289,6 +292,7 @@ export default function Setting() {
                     topDivider
                     right={
                       <CustomSwitch
+                        accessibilityLabel="Show Net Worth"
                         value={showNetWorth}
                         onChange={(value) => {
                           updateSettingPreference('net-worth', value);
@@ -305,6 +309,7 @@ export default function Setting() {
                     topDivider
                     right={
                       <CustomSwitch
+                        accessibilityLabel="Show Transaction Time"
                         value={ttime}
                         onChange={(value) => {
                           updateSettingPreference('tt-time', value);

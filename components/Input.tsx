@@ -32,6 +32,14 @@ interface ExtraInputProps {
   // Fixes the field to an exact height instead of letting paddingVertical
   // drive it - opt-in so existing screens keep their current sizing.
   height?: number;
+  // 'field': labelled 52px rounded box, focus/error border, error text in
+  // flow under the field, and a "Show password" text toggle. Opt-in (auth
+  // screens), so every other screen keeps its current look.
+  variant?: 'default' | 'field';
+  // field variant only: leading Ionicon (tinted primary while focused) and
+  // a node at the right end of the label row (e.g. a "Forgot?" link).
+  leftIcon?: React.ComponentProps<typeof Ionicons>['name'];
+  labelRight?: React.ReactNode;
 }
 
 const Input = forwardRef(function MyInput(
@@ -57,12 +65,90 @@ const Input = forwardRef(function MyInput(
     onFocus,
     onBlur,
     autoComplete,
+    variant = 'default',
+    leftIcon,
+    labelRight,
     ...otherProps
   } = props;
   const fieldBg = tint ? `${colors.primary}09` : colors.inputColor;
   const fieldBorder = tint ? `${colors.primary}66` : colors.inputBorder;
   const [show, setShow] = useState(false);
   const [focused, setFocused] = useState(false);
+
+  if (variant === 'field') {
+    return (
+      <View style={styles.fieldWrap}>
+        {label || labelRight ? (
+          <View style={styles.fieldLabelRow}>
+            <Text style={[styles.fieldLabel, { color: colors.title }]}>{label}</Text>
+            {labelRight}
+          </View>
+        ) : null}
+        <View
+          style={[
+            styles.fieldBox,
+            {
+              backgroundColor: colors.cardBg,
+              borderColor: error ? colors.expense : focused ? colors.primary : colors.inputBorder,
+            },
+            !editable ? { opacity: 0.7 } : null,
+          ]}>
+          {leftIcon ? (
+            <Ionicons
+              name={leftIcon}
+              size={18}
+              color={error ? colors.expense : focused ? colors.primary : colors.lighterTitle}
+              style={styles.fieldLeftIcon}
+            />
+          ) : null}
+          <TextInput
+            ref={ref}
+            accessibilityLabel={label}
+            {...otherProps}
+            style={[styles.fieldInput, { color: colors.text }, leftIcon ? { paddingLeft: 10 } : null]}
+            secureTextEntry={isPassword && !show}
+            autoCorrect={false}
+            autoComplete={enableAutofill ? autoComplete : 'off'}
+            importantForAutofill={enableAutofill ? 'yes' : 'no'}
+            autoCapitalize="none"
+            spellCheck={false}
+            placeholderTextColor={colors.inputPlaceholder}
+            selectionColor={colors.primary + '40'}
+            cursorColor={colors.primary}
+            editable={editable}
+            onFocus={(e) => {
+              setFocused(true);
+              onFocus?.(e);
+            }}
+            onBlur={(e) => {
+              setFocused(false);
+              onBlur?.(e);
+            }}
+          />
+          {rightIcon}
+        </View>
+        {error ? (
+          <View style={styles.fieldErrorRow} accessibilityLiveRegion="polite">
+            <Ionicons name="alert-circle" size={14} color={colors.expense} />
+            <Text style={[styles.fieldError, { color: colors.expense }]}>{error}</Text>
+          </View>
+        ) : null}
+        {isPassword ? (
+          <TouchableOpacity
+            onPress={() => setShow((state) => !state)}
+            accessibilityRole="button"
+            hitSlop={8}
+            style={styles.fieldToggle}>
+            <Ionicons name={show ? 'eye-off-outline' : 'eye-outline'} size={16} color={colors.description} />
+            <Text style={[styles.fieldToggleText, { color: colors.description }]}>
+              {show ? 'Hide password' : 'Show password'}
+            </Text>
+          </TouchableOpacity>
+        ) : null}
+      </View>
+    );
+  }
+
   return (
     <View
       style={{ position: 'relative' }}
@@ -140,7 +226,7 @@ const Input = forwardRef(function MyInput(
             }}
           />
           {isPassword ? (
-            <TouchableOpacity onPress={() => setShow((state) => !state)}>
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel={show ? "Hide password" : "Show password"} onPress={() => setShow((state) => !state)}>
               {show ? (
                 <Ionicons
                   style={styles.inputIconPassword}
@@ -171,6 +257,58 @@ const Input = forwardRef(function MyInput(
 export default Input;
 
 const styles = StyleSheet.create({
+  fieldWrap: {
+    gap: 6,
+  },
+  fieldLabelRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  fieldLeftIcon: {
+    marginLeft: 16,
+  },
+  fieldLabel: {
+    fontSize: 13,
+    fontFamily: 'Inter-600',
+  },
+  fieldBox: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderWidth: 1,
+    borderRadius: 12,
+    minHeight: 52,
+  },
+  fieldInput: {
+    flex: 1,
+    minHeight: 52,
+    paddingHorizontal: 16,
+    paddingVertical: 0,
+    fontSize: 16,
+    fontFamily: 'Inter-400',
+  },
+  fieldErrorRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  fieldError: {
+    flex: 1,
+    fontSize: 13,
+    fontFamily: 'Inter-500',
+  },
+  fieldToggle: {
+    alignSelf: 'flex-end',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    minHeight: 32,
+    paddingHorizontal: 2,
+  },
+  fieldToggleText: {
+    fontSize: 13,
+    fontFamily: 'Inter-600',
+  },
   inputContainer: {
     marginBottom: 0,
   },

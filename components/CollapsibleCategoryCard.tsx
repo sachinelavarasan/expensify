@@ -198,7 +198,7 @@ function CollapsibleCategoryCard({
                   numberOfLines={1}>
                   {category.category}
                 </Text>
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button" accessibilityLabel={`Edit ${category.category} budget`}
                   onPress={() => openModal(category)}
                   hitSlop={8}
                   style={[styles.editBadge, { backgroundColor: `${colors.primary}1A` }]}>
@@ -209,6 +209,11 @@ function CollapsibleCategoryCard({
                 {formatToCurrency(category.totalAmount)} of{' '}
                 {formatToCurrency(Number(category.budgetAmount))}
               </Text>
+              {!!category.carryOver && category.carryOver > 0 && (
+                <Text style={[styles.subText, { color: colors.income, fontSize: 11 }]}>
+                  incl. +{formatToCurrency(category.carryOver)} rolled over
+                </Text>
+              )}
             </View>
 
             <View style={styles.rightCol}>
@@ -288,7 +293,7 @@ function CollapsibleCategoryCard({
               </Text>
             </View>
           </View>
-          <TouchableOpacity
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close transactions"
             onPress={closeTransactions}
             hitSlop={10}
             style={[styles.closeButton, { backgroundColor: colors.inputColor }]}>

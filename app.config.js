@@ -21,7 +21,7 @@ export default {
   "expo": {
     "name": isDev ? "Expensify Dev" : "Expensify",
     "slug": "expensify",
-    "version": "2.0.6",
+    "version": "2.1.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon-transparent.png",
     "scheme": isDev ? "expensify-dev" : "expensify",
@@ -82,6 +82,50 @@ export default {
         "expo-image-picker",
         {
           "photosPermission": "Expensify wants access to your photos"
+        }
+      ],
+      [
+        "expo-quick-actions",
+        {
+          // Keys match the `icon` names in utils/quickActions.ts.
+          "androidIcons": {
+            "shortcut_expense": {
+              "foregroundImage": "./assets/images/shortcuts/shortcut_expense.png",
+              "backgroundColor": "#E14848"
+            },
+            "shortcut_income": {
+              "foregroundImage": "./assets/images/shortcuts/shortcut_income.png",
+              "backgroundColor": "#2F9E63"
+            },
+            "shortcut_transfer": {
+              "foregroundImage": "./assets/images/shortcuts/shortcut_transfer.png",
+              "backgroundColor": "#2A3B8F"
+            }
+          }
+        }
+      ],
+      [
+        "react-native-android-widget",
+        {
+          "fonts": [
+            "./assets/fonts/Inter-Medium.ttf",
+            "./assets/fonts/Inter-SemiBold.ttf",
+            "./assets/fonts/Inter-Bold.ttf"
+          ],
+          "widgets": [
+            {
+              "name": "QuickSpend",
+              "label": "Expensify – This month",
+              "description": "This month's spending with quick add buttons",
+              "minWidth": "250dp",
+              "minHeight": "110dp",
+              "targetCellWidth": 4,
+              "targetCellHeight": 2,
+              "resizeMode": "horizontal|vertical",
+              // Android's floor is 30 min; also rolls "today" over after midnight.
+              "updatePeriodMillis": 1800000
+            }
+          ]
         }
       ]
     ],

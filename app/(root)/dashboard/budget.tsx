@@ -90,10 +90,17 @@ const Budget = () => {
     return matchesSearch(item);
   });
 
-  const handlePress = (data: BudgetFormValues, target: IBudget) => {
+  const handlePress = (formData: BudgetFormValues, target: IBudget) => {
+    // Only send exp_bg_rollover when it's on or being switched off, so a budget
+    // saved without touching the toggle sends exactly what it always did (an
+    // API that predates rollover rejects the unknown field on update).
+    const { exp_bg_rollover, ...data } = formData;
+    const rolloverField =
+      exp_bg_rollover || target.rollover ? { exp_bg_rollover: !!exp_bg_rollover } : {};
     if (target.exp_bg_id) {
       const body = {
         ...data,
+        ...rolloverField,
         exp_bg_id: target.exp_bg_id,
       };
       editBudget({ ...body })
@@ -118,6 +125,7 @@ const Budget = () => {
     } else {
       const body = {
         ...data,
+        ...rolloverField,
         exp_bg_category_id: target.categoryId,
       };
       addBudget({ ...body, exp_bg_date: currentDate.toISOString() })

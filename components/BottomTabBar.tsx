@@ -78,7 +78,7 @@ export default function BottomTab({ state, descriptors, navigation }: any) {
             <Animated.View
               style={[
                 {
-                  paddingHorizontal: 20,
+                  paddingHorizontal: 16, // 5 tabs: keeps the pill inside its slot on 320px phones
                   paddingVertical: 2,
                   alignItems: 'center',
                   backgroundColor: isFocused ? focusedColor : 'transparent',

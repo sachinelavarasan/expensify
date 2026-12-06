@@ -392,6 +392,13 @@ export default function ImportTransactionsBody() {
         <View style={styles.left}>
           <View>
             <Text style={[styles.name, { color: colors.description }]}>{item.title}</Text>
+            {!!item.original_title && (
+              <Text
+                style={[styles.subText, { color: colors.lighterTitle, maxWidth: 260 }]}
+                numberOfLines={1}>
+                was: {item.original_title}
+              </Text>
+            )}
             <View style={styles.subTextContainer}>
               <Text
                 style={[
@@ -480,7 +487,11 @@ export default function ImportTransactionsBody() {
               ) : null}
             </View>
           </View>
-          <Checkbox checked={included} onPress={() => toggleDuplicateInclusion(item.row)} />
+          <Checkbox
+            accessibilityLabel={`Include row ${item.row} anyway`}
+            checked={included}
+            onPress={() => toggleDuplicateInclusion(item.row)}
+          />
         </TouchableOpacity>
       );
     },
@@ -987,7 +998,7 @@ export default function ImportTransactionsBody() {
             <Text style={[styles.sheetTitle, { color: colors.title }]}>
               {validRows.length} valid records
             </Text>
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close"
               hitSlop={10}
               onPress={() => validSheetRef.current?.close()}>
               <Feather name="x" size={20} color={colors.description} />
@@ -1020,7 +1031,7 @@ export default function ImportTransactionsBody() {
             <Text style={[styles.sheetTitle, { color: colors.expense }]}>
               {invalidRows.length} invalid records
             </Text>
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close"
               hitSlop={10}
               onPress={() => invalidSheetRef.current?.close()}>
               <Feather name="x" size={20} color={colors.description} />
@@ -1054,7 +1065,7 @@ export default function ImportTransactionsBody() {
               {possibleDuplicates.length} possible duplicate
               {possibleDuplicates.length === 1 ? '' : 's'} · not imported unless selected
             </Text>
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close"
               hitSlop={10}
               onPress={() => duplicateSheetRef.current?.close()}>
               <Feather name="x" size={20} color={colors.description} />

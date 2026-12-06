@@ -18,6 +18,7 @@ import { ThemeProvider, useThemeContext } from '@/contexts/ThemedContext';
 import NetworkInfoModal from '@/components/NetworkInfoModal';
 import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
 import { loadCurrencySettings } from '@/utils/functions';
+import { useOtaUpdatePrompt } from '@/hooks/useOtaUpdatePrompt';
 
 configureReanimatedLogger({
   level: ReanimatedLogLevel.warn,
@@ -131,6 +132,7 @@ function LayoutBuilder() {
 
 function AppStack() {
   const { colors } = useThemeContext();
+  useOtaUpdatePrompt();
 
   return (
     <Stack
@@ -138,6 +140,7 @@ function AppStack() {
       <Stack.Screen name="(root)/(auth)" options={{ headerShown: false }} />
       <Stack.Screen name="(root)/dashboard" options={{ headerShown: false }} />
       <Stack.Screen name="(root)/transaction" options={{ headerShown: false }} />
+      <Stack.Screen name="(root)/onboarding" options={{ headerShown: false, gestureEnabled: false }} />
 
       <Stack.Screen name="(root)/settings" />
       <Stack.Screen name="(root)/categories/index" />

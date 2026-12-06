@@ -133,12 +133,12 @@ export default function RecurringTransactions() {
           {loading && <OverlayLoader />}
           <ProfileHeader title="Recurring Transactions">
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel="Import recurring transactions"
                 style={[styles.actionButton, { backgroundColor: `${colors.primary}1A` }]}
                 onPress={() => router.push('/import-recurring-transactions')}>
                 <MaterialIcons name="swap-vert" size={18} color={colors.primary} />
               </TouchableOpacity>
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel="Add recurring transaction"
                 style={[styles.actionButton, { backgroundColor: `${colors.primary}1A` }]}
                 onPress={() => router.push('/planned-reminder?kind=recurring')}>
                 <MaterialIcons name="add" size={20} color={colors.primary} />

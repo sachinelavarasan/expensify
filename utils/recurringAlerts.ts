@@ -30,7 +30,7 @@ export function toMonthlyAmount(
   }
 }
 
-const ADVANCE_BY: Record<'daily' | 'weekly' | 'monthly' | 'yearly', (date: Date) => Date> = {
+export const ADVANCE_BY: Record<'daily' | 'weekly' | 'monthly' | 'yearly', (date: Date) => Date> = {
   daily: (d) => addDays(d, 1),
   weekly: (d) => addWeeks(d, 1),
   monthly: (d) => addMonths(d, 1),

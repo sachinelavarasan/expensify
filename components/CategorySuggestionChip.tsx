@@ -56,7 +56,7 @@ export default function CategorySuggestionChip({
         ) : null}
         <Text style={{ color: colors.secondary, fontFamily: 'Inter-500' }}>{label}</Text>
       </Pressable>
-      <Pressable onPress={onDismiss} style={{ paddingHorizontal: 6 }} hitSlop={8}>
+      <Pressable accessibilityRole="button" accessibilityLabel="Dismiss suggestion" onPress={onDismiss} style={{ paddingHorizontal: 6 }} hitSlop={8}>
         <MaterialIcons name="close" size={16} color={colors.text} />
       </Pressable>
     </View>

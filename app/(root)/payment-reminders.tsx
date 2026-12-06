@@ -129,7 +129,7 @@ export default function PaymentReminders() {
           {loading && <OverlayLoader />}
           <ProfileHeader title="Payment Reminders">
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel="Add payment reminder"
                 style={[styles.actionButton, { backgroundColor: `${colors.primary}1A` }]}
                 onPress={() => router.push('/planned-reminder?kind=reminder')}>
                 <MaterialIcons name="add" size={20} color={colors.primary} />

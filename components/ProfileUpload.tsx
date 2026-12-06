@@ -173,7 +173,7 @@ export default function ProfileImageUploader({
 
   return (
     <>
-      <TouchableOpacity onPress={handlePress} disabled={uploading || removing}>
+      <TouchableOpacity accessibilityRole="button" accessibilityLabel="Change profile photo" onPress={handlePress} disabled={uploading || removing}>
         {user?.exp_us_profile_url ? (
           <Image
             source={{ uri: user.exp_us_profile_url }}

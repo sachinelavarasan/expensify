@@ -36,7 +36,14 @@ export default function SettingsRow({
 
   return (
     <Wrapper
-      {...(onPress ? { onPress, activeOpacity: 0.7 } : {})}
+      {...(onPress
+        ? {
+            onPress,
+            activeOpacity: 0.7,
+            accessibilityRole: 'button',
+            accessibilityLabel: subtitle ? `${title}, ${subtitle}` : title,
+          }
+        : {})}
       style={[
         noCard ? styles.rowFlat : styles.card,
         noCard

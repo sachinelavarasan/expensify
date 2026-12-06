@@ -43,7 +43,6 @@ export default function AccountScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const {
     account,
-    loading: summaryLoading,
     refetch: refetchSummary,
   } = useAccountSummary(id);
   const {
@@ -66,11 +65,7 @@ export default function AccountScreen() {
 
   const onRefresh = useCallback(() => {
     setRefreshing(true);
-    setTimeout(() => {
-      refetchSummary();
-      refetchTransactions();
-      setRefreshing(false);
-    }, 2000);
+    Promise.all([refetchSummary(), refetchTransactions()]).finally(() => setRefreshing(false));
   }, [refetchSummary, refetchTransactions]);
 
   const confirmDelete = () => {
@@ -110,7 +105,7 @@ export default function AccountScreen() {
                     }}
                     exp_ba_id={account.exp_ba_id}
                   />
-                  <TouchableOpacity
+                  <TouchableOpacity accessibilityRole="button" accessibilityLabel="Delete account"
                     style={[styles.iconButton, { backgroundColor: `${colors.expense}1A` }]}
                     onPress={() => setDeleteConfirmVisible(true)}
                     disabled={isDeleting}>
@@ -121,7 +116,7 @@ export default function AccountScreen() {
             </View>
           </ProfileHeader>
         </View>
-        {summaryLoading || transactionsLoading || !account || isDeleting ? (
+        {!account || isDeleting ? (
           <View style={{ flex: 1, justifyContent: 'center' }}>
             <ActivityIndicator size="large" color={colors.primary} />
           </View>
@@ -147,10 +142,16 @@ export default function AccountScreen() {
             </View>
             <SectionList
               ListEmptyComponent={
-                <Emptystate
-                  title="No transactions found"
-                  description="In this account there is no transaction be made."
-                />
+                transactionsLoading ? (
+                  <View style={{ paddingVertical: 40 }}>
+                    <ActivityIndicator color={colors.primary} />
+                  </View>
+                ) : (
+                  <Emptystate
+                    title="No transactions found"
+                    description="In this account there is no transaction be made."
+                  />
+                )
               }
               sections={groups}
               bounces={false}

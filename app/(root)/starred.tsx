@@ -146,7 +146,7 @@ export default function Starred() {
                 <View style={{ flex: 1 }}>
                   <TransactionCard key={item.exp_ts_id} {...item} isStarred showTsTime={value} />
                 </View>
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button" accessibilityLabel="Remove star"
                   style={[styles.actionButton, { backgroundColor: `${colors.favorite}1A` }]}
                   onPress={() => setPendingUnstar(item)}>
                   <MaterialIcons name="star" size={18} color={colors.favorite} />

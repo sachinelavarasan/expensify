@@ -74,7 +74,7 @@ export default function HomeHeader({
   return (
     <View style={styles.container}>
       <View style={styles.left}>
-        <TouchableOpacity onPress={() => router.push('/(root)/dashboard/profile')} hitSlop={4}>
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Profile" onPress={() => router.push('/(root)/dashboard/profile')} hitSlop={4}>
           {user?.exp_us_profile_url ? (
             <Image source={{ uri: user.exp_us_profile_url }} style={styles.avatar} />
           ) : (

@@ -33,6 +33,8 @@ export default function SegmentedControl({ options, value, onChange, label, disa
               disabled={disabled}
               activeOpacity={0.75}
               onPress={() => onChange(option.id)}
+              accessibilityRole="tab"
+              accessibilityState={{ selected, disabled: !!disabled }}
               style={[
                 styles.segment,
                 selected && {

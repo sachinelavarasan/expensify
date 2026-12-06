@@ -1,14 +1,5 @@
 import React, { useState } from 'react';
-import {
-  ActivityIndicator,
-  KeyboardAvoidingView,
-  Platform,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
-} from 'react-native';
+import { StyleSheet, Text, TouchableOpacity } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -16,15 +7,17 @@ import { z } from 'zod';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import Input from '@/components/Input';
-import Spacer from '@/components/Spacer';
-import SafeAreaViewComponent from '@/components/SafeAreaView';
 import FormErrorBanner from '@/components/FormErrorBanner';
+import AuthLayout from '@/components/auth/AuthLayout';
+import AuthHeader from '@/components/auth/AuthHeader';
+import AuthButton from '@/components/auth/AuthButton';
+import Appear from '@/components/auth/Appear';
+import { AuthHeroPeek } from '@/components/auth/AuthHeroExtras';
+import { useThemeContext } from '@/contexts/ThemedContext';
 
 import AuthLink from '@/components/AuthLink';
 import { apiClient, getApiErrorCode, getApiErrorMessage } from '@/lib/apiClient';
 import { useAuthContext } from '@/contexts/AuthContext';
-import { ThemedView } from '@/components/ThemedView';
-import { useThemeContext } from '@/contexts/ThemedContext';
 import { showToast } from '@/components/ToastMessage';
 
 const schema = z.object({
@@ -35,9 +28,9 @@ const schema = z.object({
 type SignInForm = z.infer<typeof schema>;
 
 export default function SignIn() {
-  const { colors } = useThemeContext();
   const router = useRouter();
   const { signIn } = useAuthContext();
+  const { colors } = useThemeContext();
   const [isLoading, setIsLoading] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
   const {
@@ -103,191 +96,98 @@ export default function SignIn() {
   };
 
   return (
-    <SafeAreaViewComponent>
-      <ThemedView style={styles.container}>
-        <KeyboardAvoidingView
-          {...(Platform.OS === 'ios' ? { behavior: 'padding' } : { behavior: 'height' })}
-          style={{ flex: 1 }}>
-          <ScrollView
-            bounces={false}
-            showsVerticalScrollIndicator={false}
-            contentContainerStyle={{ flex: 1 }}
-            keyboardShouldPersistTaps={'always'}>
-            <View style={styles.formContainer}>
-              <View style={styles.imageContainer}>
-                <Text
-                  style={[
-                    styles.label,
-                    {
-                      color: colors.title,
-                    },
-                  ]}>
-                  Welcome back to <Text style={{ color: colors.primary }}>Expensify</Text> 👋
-                </Text>
-                <Text style={[styles.subtext, { color: colors.description }]}>
-                  Sign in to continue tracking your expenses
-                </Text>
-              </View>
-              <Spacer height={25} />
-              <View style={styles.loginContainer}>
-                <FormErrorBanner message={serverError} />
-                {!!serverError && <Spacer height={16} />}
-                <Controller
-                  control={control}
-                  render={({ field }) => (
-                    <Input
-                      {...field}
-                      placeholder="Enter your email address"
-                      label="Email address"
-                      keyboardType="email-address"
-                      autoCapitalize="none"
-                      enableAutofill
-                      autoComplete="email"
-                      textContentType="emailAddress"
-                      onBlur={field.onBlur}
-                      onChangeText={field.onChange}
-                      error={errors.email?.message}
-                      borderLess
-                      tint
-                      height={42}
-                    />
-                  )}
-                  name="email"
-                />
-                <Spacer height={30} />
-                <Controller
-                  control={control}
-                  render={({ field }) => (
-                    <Input
-                      {...field}
-                      placeholder="Enter your password"
-                      label="Password"
-                      autoCapitalize="none"
-                      isPassword
-                      enableAutofill
-                      autoComplete="password"
-                      textContentType="password"
-                      onBlur={field.onBlur}
-                      onChangeText={field.onChange}
-                      error={errors.password?.message}
-                      borderLess
-                      tint
-                      height={42}
-                    />
-                  )}
-                  name="password"
-                />
-                <Spacer height={35} />
-                <View style={styles.btnContainer}>
-                  <TouchableOpacity
-                    style={[
-                      styles.button,
-                      { backgroundColor: colors.primary },
-                      isLoading ? styles.disable : {},
-                    ]}
-                    disabled={isLoading}
-                    onPress={handleSubmit(onSubmit)}>
-                    {isLoading ? (
-                      <ActivityIndicator animating color={colors.onPrimary} style={styles.loader} />
-                    ) : null}
-                    <Text
-                      style={[
-                        styles.title,
-                        { color: colors.onPrimary },
-                        isLoading ? styles.textDisable : {},
-                      ]}>
-                      Sign In
-                    </Text>
-                  </TouchableOpacity>
-                </View>
-                <Spacer height={20} />
-                <AuthLink
+    <AuthLayout
+      heroTitle="Welcome back"
+      heroSubtitle="Your accounts, budgets and bills, right where you left them."
+      heroExtra={<AuthHeroPeek />}>
+      <AuthHeader title="Sign in" subtitle="Use the email you registered with." />
+      <Appear index={4} style={styles.form}>
+        <FormErrorBanner message={serverError} />
+        <Controller
+          control={control}
+          render={({ field }) => (
+            <Input
+              {...field}
+              variant="field"
+              placeholder="you@example.com"
+              label="Email address"
+              leftIcon="mail-outline"
+              keyboardType="email-address"
+              autoCapitalize="none"
+              enableAutofill
+              autoComplete="email"
+              textContentType="emailAddress"
+              returnKeyType="next"
+              onBlur={field.onBlur}
+              onChangeText={field.onChange}
+              error={errors.email?.message}
+            />
+          )}
+          name="email"
+        />
+        <Controller
+          control={control}
+          render={({ field }) => (
+            <Input
+              {...field}
+              variant="field"
+              placeholder="Your password"
+              label="Password"
+              leftIcon="lock-closed-outline"
+              labelRight={
+                <TouchableOpacity
                   disabled={isLoading}
-                  linkText="Forgot password"
+                  hitSlop={10}
+                  accessibilityRole="link"
                   onPress={() => {
                     router.replace('/forgot-password');
-                  }}
-                />
-                <Spacer height={50} />
-                <AuthLink
-                  disabled={isLoading}
-                  linkText="Sign Up"
-                  description="Don't have an account? "
-                  onPress={() => {
-                    router.replace('/sign-up');
-                  }}
-                />
-                <Spacer height={50} />
-              </View>
-            </View>
-          </ScrollView>
-        </KeyboardAvoidingView>
-      </ThemedView>
-    </SafeAreaViewComponent>
+                  }}>
+                  <Text style={[styles.forgot, { color: colors.primary }]}>Forgot?</Text>
+                </TouchableOpacity>
+              }
+              autoCapitalize="none"
+              isPassword
+              enableAutofill
+              autoComplete="password"
+              textContentType="password"
+              returnKeyType="go"
+              onSubmitEditing={handleSubmit(onSubmit)}
+              onBlur={field.onBlur}
+              onChangeText={field.onChange}
+              error={errors.password?.message}
+            />
+          )}
+          name="password"
+        />
+        <AuthButton
+          title={isLoading ? 'Signing in…' : 'Sign in'}
+          busy={isLoading}
+          onPress={handleSubmit(onSubmit)}
+        />
+      </Appear>
+      <Appear index={5} style={styles.footer}>
+        <AuthLink
+          disabled={isLoading}
+          linkText="Create an account"
+          description="New to Expensify? "
+          onPress={() => {
+            router.replace('/sign-up');
+          }}
+        />
+      </Appear>
+    </AuthLayout>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
+  form: {
+    gap: 16,
   },
-  imageContainer: {
-    display: 'flex',
-    justifyContent: 'center',
-    alignItems: 'center',
+  footer: {
+    marginTop: 28,
   },
-  loginContainer: {
-    justifyContent: 'center',
-    paddingHorizontal: 35,
-  },
-  formContainer: {
-    flex: 1,
-    justifyContent: 'center',
-  },
-  btnContainer: {
-    alignItems: 'center',
-  },
-  button: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    justifyContent: 'center',
-    borderRadius: 12,
-    paddingVertical: 8,
-    height: 44,
-    width: '100%',
-  },
-  loader: {
-    position: 'absolute',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  title: {
-    fontSize: 16,
+  forgot: {
+    fontSize: 13,
     fontFamily: 'Inter-600',
-  },
-  disable: {
-    opacity: 0.4,
-  },
-  textDisable: { opacity: 0 },
-  errorContainer: {
-    justifyContent: 'flex-start',
-    alignItems: 'center',
-    display: 'flex',
-    width: '100%',
-    paddingTop: 20,
-    paddingBottom: 10,
-  },
-  label: {
-    fontSize: 24,
-    marginBottom: 2,
-    fontFamily: 'Inter-800',
-    letterSpacing: -0.5,
-  },
-  subtext: {
-    fontSize: 14,
-    fontFamily: 'Inter-400',
-    paddingTop: 6,
-    textAlign: 'center',
-    lineHeight: 20,
   },
 });

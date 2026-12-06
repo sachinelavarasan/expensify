@@ -39,7 +39,7 @@ export default function ProfileAccountsSummaryCard({
           <View style={styles.labelRow}>
             <Text style={[styles.label, { color: colors.onPrimary }]}>Total Balance</Text>
             {!isBaseBalanceVisible && (
-              <TouchableOpacity onPress={() => setPeeked((prev) => !prev)} hitSlop={8}>
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel={isBalanceVisible ? "Hide balance" : "Show balance"} onPress={() => setPeeked((prev) => !prev)} hitSlop={16}>
                 <Feather
                   name={isBalanceVisible ? 'eye' : 'eye-off'}
                   size={12}

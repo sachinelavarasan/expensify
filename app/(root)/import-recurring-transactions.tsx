@@ -126,7 +126,11 @@ export default function ImportRecurringTransactions() {
           { backgroundColor: colors.cardBg, borderColor: isSelected ? colors.primary : colors.borderColor },
           !isSelected && styles.rowUnselected,
         ]}>
-        <Checkbox checked={isSelected} onPress={() => toggleSelected(item.exp_rt_id)} />
+        <Checkbox
+          accessibilityLabel={`Select ${item.exp_rt_title}`}
+          checked={isSelected}
+          onPress={() => toggleSelected(item.exp_rt_id)}
+        />
         <View
           style={{
             backgroundColor: `${iconColor}2E`,

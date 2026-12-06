@@ -104,7 +104,7 @@ const BankCard = ({
             <View style={styles.labelRow}>
               <Text style={[styles.label, { color: colors.lighterTitle }]}>Balance</Text>
               {!isBaseBalanceVisible && (
-                <TouchableOpacity onPress={() => setPeeked((prev) => !prev)} hitSlop={8}>
+                <TouchableOpacity accessibilityRole="button" accessibilityLabel={isBalanceVisible ? "Hide balance" : "Show balance"} onPress={() => setPeeked((prev) => !prev)} hitSlop={16}>
                   <Feather
                     name={isBalanceVisible ? 'eye' : 'eye-off'}
                     size={12}
@@ -210,7 +210,7 @@ const BankCard = ({
           <View style={styles.labelRow}>
             <Text style={[styles.label, { color: colors.lighterTitle }]}>Balance</Text>
             {!isBaseBalanceVisible && (
-              <TouchableOpacity onPress={() => setPeeked((prev) => !prev)} hitSlop={8}>
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel={isBalanceVisible ? "Hide balance" : "Show balance"} onPress={() => setPeeked((prev) => !prev)} hitSlop={16}>
                 <Feather
                   name={isBalanceVisible ? 'eye' : 'eye-off'}
                   size={12}

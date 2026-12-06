@@ -55,6 +55,26 @@ const TransactionCard = ({
   // would immediately get toggled back off by the press that follows it.
   const wasLongPress = useRef(false);
 
+  // One sentence for screen readers instead of the visual fragments
+  // ("-", "•", badge) read one by one.
+  const kindLabel = isTransfer
+    ? exp_ts_transfer_direction === 'in'
+      ? 'Transfer in'
+      : 'Transfer out'
+    : exp_tt_id === 2
+      ? 'Income'
+      : 'Expense';
+  const a11yLabel = [
+    exp_ts_title,
+    `${kindLabel} ${formatToCurrency(exp_ts_amount)}`,
+    subLabel,
+    !(isTransfer && exp_ts_transfer_counterpart_account_name) ? exp_ba_name : null,
+    showTsTime && exp_ts_time ? timeCoverter(exp_ts_time) : null,
+    exp_st_id ? 'Starred' : null,
+  ]
+    .filter(Boolean)
+    .join(', ');
+
   // Link's `disabled` prop isn't specially handled by expo-router - it just
   // falls through to the underlying TouchableOpacity as React Native's native
   // `disabled`, which kills ALL touch handling (onPress/onLongPress/onPressIn),
@@ -75,6 +95,9 @@ const TransactionCard = ({
         (onPress ?? (() => {}))();
       }}
       activeOpacity={0.2}
+      accessibilityRole="button"
+      accessibilityLabel={a11yLabel}
+      accessibilityHint={onLongPress ? 'Long press to select' : undefined}
       style={{
         width: '100%',
         borderRadius: 5,

@@ -124,7 +124,7 @@ const AddDebt = ({ debt, exp_dt_id }: { debt?: IDebt; exp_dt_id?: string }) => {
   return (
     <>
       {exp_dt_id ? (
-        <Pressable onPress={toggleModal} style={{ borderRadius: 40, overflow: 'hidden' }}>
+        <Pressable accessibilityRole="button" accessibilityLabel="Edit debt" onPress={toggleModal} style={{ borderRadius: 40, overflow: 'hidden' }}>
           <View style={[styles.iconWrapper, { backgroundColor: `${colors.primary}1A` }]}>
             <MaterialCommunityIcons name="circle-edit-outline" size={20} color={colors.primary} />
           </View>
@@ -200,7 +200,7 @@ const AddDebt = ({ debt, exp_dt_id }: { debt?: IDebt; exp_dt_id?: string }) => {
                 cursorColor={colors.primary}
                 selectionColor={colors.primary + '40'}
                 trailing={
-                  <TouchableOpacity
+                  <TouchableOpacity accessibilityRole="button" accessibilityLabel="Open calculator"
                     onPress={() => setCalculatorVisible(true)}
                     hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
                     style={styles.trailingIconBadge}>

@@ -63,7 +63,7 @@ const GroupingModal = ({
   return (
     <>
       {tint ? (
-        <TouchableOpacity
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Group transactions"
           onPress={openSheet}
           style={[styles.iconTrigger, { backgroundColor: `${colors.primary}1A` }]}>
           <Ionicons name="layers-outline" size={16} color={colors.primary} />

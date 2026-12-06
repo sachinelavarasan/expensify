@@ -47,6 +47,9 @@ export default function ChipSelect({
             <TouchableOpacity
               key={option.id}
               onPress={() => onChange(option.id)}
+              accessibilityRole={multiple ? 'checkbox' : 'radio'}
+              accessibilityState={multiple ? { checked: active } : { selected: active }}
+              accessibilityLabel={option.label}
               style={[
                 isTile ? styles.tile : styles.chip,
                 {

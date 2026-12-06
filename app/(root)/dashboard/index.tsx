@@ -9,7 +9,6 @@ import {
   View,
 } from 'react-native';
 import Animated, {
-  FadeInDown,
   useSharedValue,
   useAnimatedStyle,
   withTiming,
@@ -17,17 +16,17 @@ import Animated, {
 import { useQueryClient } from '@tanstack/react-query';
 
 import Emptystate from '@/components/Emptystate';
-import TransactionCard from '@/components/TransactionCard';
+import TransactionDayGroup, { TransactionRowActions } from '@/components/TransactionDayGroup';
 import HomeHeader from '@/components/HomeHeader';
 import OverlayLoader from '@/components/Overlay';
 import { ThemedView } from '@/components/ThemedView';
 import useMonthlyTransactions from '@/hooks/useTransactionsList';
-import { formatToCurrency } from '@/utils/formatter';
-import { Feather, FontAwesome6, Ionicons, MaterialIcons } from '@expo/vector-icons';
+import { FontAwesome6, Ionicons, MaterialIcons } from '@expo/vector-icons';
 import { format, parse } from 'date-fns';
 import { useRouter } from 'expo-router';
 import HomeSummaryCard from '@/components/HomeSummaryCard';
 import HomeNudges from '@/components/HomeNudges';
+import UpcomingPaymentsCard from '@/components/UpcomingPaymentsCard';
 import CalendarGrid from '@/components/CalendarGrid';
 import CategorySelector from '@/components/CategorySelector';
 import ModalCard from '@/components/ModalCard';
@@ -41,8 +40,6 @@ import { useGetUserData } from '@/hooks/useUserStore';
 import { useGetSettingsFromStore } from '@/hooks/useGetSettingsValue';
 import { useBankAccounts } from '@/hooks/useBankAccountOperation';
 import { useThemeContext } from '@/contexts/ThemedContext';
-import SwipeableRow from '@/components/Swippable';
-import Checkbox from '@/components/Checkbox';
 import { showToast } from '@/components/ToastMessage';
 import {
   useBulkDeleteTransactions,
@@ -53,12 +50,14 @@ import {
 import { getApiErrorMessage } from '@/lib/apiClient';
 import { FontSize } from '@/utils/Typography';
 import { useConfirm } from '@/hooks/useConfirm';
+import { useUndoDelete } from '@/hooks/useUndoDelete';
 
 export default function Index() {
   const { colors } = useThemeContext();
   const router = useRouter();
   const queryClient = useQueryClient();
   const { confirm, confirmModal } = useConfirm();
+  const offerUndo = useUndoDelete();
   const { accounts, loading: accountsLoading } = useBankAccounts();
   const { netWorth } = useNetWorth(accounts);
   const [defaultAccountResolved, setDefaultAccountResolved] = useState(false);
@@ -154,24 +153,15 @@ export default function Index() {
 
   const handleDelete = async (exp_ts_id: string) => {
     try {
-      const confirmed = await confirm({
-        title: 'Delete this transaction?',
-        message: 'Are you sure you want to delete this transaction?',
-        confirmText: 'Delete',
-        cancelText: 'Cancel',
-        destructive: true,
-      });
-
-      if (!confirmed) return;
-
+      // No "are you sure?" - it goes to Trash and the snackbar offers UNDO.
       if (exp_ts_id)
         deleteTransaction(exp_ts_id)
           .then(() => {
-            showToast({
-              text1: 'The transaction has been removed.',
-              type: 'success',
-              position: 'bottom',
-            });
+            const deleted = transactions.find((t) => t.exp_ts_id === exp_ts_id);
+            offerUndo(
+              [{ exp_ts_id, exp_ts_transfer_group_id: deleted?.exp_ts_transfer_group_id }],
+              'Transaction moved to Trash',
+            );
           })
           .catch((err) => {
             showToast({
@@ -216,8 +206,16 @@ export default function Index() {
     if (!confirmed) return;
 
     try {
-      await bulkDeleteTransactions(Array.from(selectedIds));
-      showToast({ text1: 'Transactions moved to Trash', type: 'success', position: 'bottom' });
+      const ids = Array.from(selectedIds);
+      await bulkDeleteTransactions(ids);
+      offerUndo(
+        ids.map((id) => ({
+          exp_ts_id: id,
+          exp_ts_transfer_group_id: transactions.find((t) => t.exp_ts_id === id)
+            ?.exp_ts_transfer_group_id,
+        })),
+        `${ids.length} transaction${ids.length > 1 ? 's' : ''} moved to Trash`,
+      );
     } catch (err) {
       showToast({ text1: getApiErrorMessage(err, 'Server Error'), type: 'error', position: 'bottom' });
     } finally {
@@ -332,6 +330,9 @@ export default function Index() {
     categoryIds.length > 0 ||
     tags.length > 0;
 
+  // Memoized on the query data so day-group objects keep their identity
+  // between renders - TransactionDayGroup's memo depends on that.
+  const groupedDataArray = useMemo(() => {
   const groupedData: { [index: string]: Itransaction[] } = transactions.reduce(
     (acc: { [index: string]: Itransaction[] }, item: Itransaction) => {
       const date = item.exp_ts_date;
@@ -344,7 +345,7 @@ export default function Index() {
     {},
   );
 
-  const groupedDataArray = Object.keys(groupedData).map((date) => ({
+  return Object.keys(groupedData).map((date) => ({
     date,
     data: groupedData[date],
     credit: groupedData[date]
@@ -361,6 +362,7 @@ export default function Index() {
         0,
       ),
   }));
+  }, [transactions]);
   const income = groupedDataArray.reduce((acc, item) => acc + item.credit, 0);
   const expense = groupedDataArray.reduce((acc, item) => acc + item.debit, 0);
   const transferNet = groupedDataArray.reduce((acc, item) => acc + item.transferNet, 0);
@@ -379,9 +381,25 @@ export default function Index() {
     return categories.filter((category) => category.exp_tc_transaction_type === type);
   }, [categories, selectedTransactionTypes]);
 
-  const displayedGroups = selectedDay
-    ? groupedDataArray.filter((g) => g.date === selectedDay)
-    : groupedDataArray;
+  const displayedGroups = useMemo(
+    () => (selectedDay ? groupedDataArray.filter((g) => g.date === selectedDay) : groupedDataArray),
+    [groupedDataArray, selectedDay],
+  );
+
+  // Stable callbacks for list rows; always call the latest handlers.
+  const rowHandlersRef = useRef({ handleDelete, toggleSelect, enterSelectionMode });
+  useEffect(() => {
+    rowHandlersRef.current = { handleDelete, toggleSelect, enterSelectionMode };
+  });
+  const rowActions = useMemo<TransactionRowActions>(
+    () => ({
+      onDelete: (id) => rowHandlersRef.current.handleDelete(id),
+      onToggleSelect: (id) => rowHandlersRef.current.toggleSelect(id),
+      onLongPress: (id) => rowHandlersRef.current.enterSelectionMode(id),
+    }),
+    [],
+  );
+  const listExtraData = useMemo(() => [selectionMode, selectedIds], [selectionMode, selectedIds]);
 
   // The real value is always computed here - hiding it is purely a display
   // concern handled inside HomeSummaryCard (mask + peek toggle), not something
@@ -396,7 +414,7 @@ export default function Index() {
     <ThemedView style={{ flex: 1 }}>
       {(loading || !defaultAccountResolved) && <OverlayLoader />}
       {!selectionMode && (
-        <TouchableOpacity
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Add transaction"
           style={[
             styles.floatingButton,
             { backgroundColor: colors.primary, shadowColor: colors.shadow },
@@ -423,7 +441,7 @@ export default function Index() {
               gap: 8,
               overflow: 'hidden',
             }}>
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel="Exit selection"
               onPress={exitSelectionMode}
               style={[styles.iconTrigger, { backgroundColor: `${colors.primary}1A` }]}>
               <Ionicons name="close-outline" size={18} color={colors.primary} />
@@ -449,6 +467,7 @@ export default function Index() {
             switcherDisabled={!!customDateRange}
           />
           <HomeNudges />
+          {!selectionMode && <UpcomingPaymentsCard transactions={transactions} />}
         </Animated.View>
         {(hasActiveFilters || !!selectedDay) && (
           <ScrollView
@@ -562,7 +581,7 @@ export default function Index() {
           <Text style={[styles.sectionLabel, { color: colors.description }]}>Transactions</Text>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
             {!customDateRange && (
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel="Calendar view"
                 onPress={() => setViewMode('calendar')}
                 style={[styles.iconTrigger, { backgroundColor: `${colors.primary}1A` }]}>
                 <Ionicons name="calendar-outline" size={16} color={colors.primary} />
@@ -589,7 +608,7 @@ export default function Index() {
         bounces
         showsVerticalScrollIndicator={false}
         data={displayedGroups}
-        extraData={[selectionMode, selectedIds]}
+        extraData={listExtraData}
         style={{ flex: 1 }}
         contentContainerStyle={{ paddingBottom: 250, flexGrow: 1 }}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
@@ -599,73 +618,19 @@ export default function Index() {
             description="Start by adding your income or expenses to see them here."
           />
         }
-        renderItem={({ item, index }) => {
-            return (
-              <Animated.View
-                entering={FadeInDown.duration(300).delay(Math.min(index, 6) * 40)}
-                style={{ paddingVertical: 6, paddingHorizontal: 20 }}>
-                <View
-                  style={{
-                    flexDirection: 'row',
-                    justifyContent: 'space-between',
-                    alignItems: 'center',
-                  }}>
-                  <Text style={[styles.dateHeader, { color: colors.lighterTitle }]}>
-                    {format(new Date(item.date), 'dd MMMM yyyy')}
-                  </Text>
-
-                  <View style={{ flexDirection: 'row', gap: 6 }}>
-                    {!!item.debit && (
-                      <Text style={[styles.totalAmount, { color: colors.title }]}>
-                        <Feather name="arrow-up-right" size={12} color={colors.expense} />
-                        {formatToCurrency(item.debit)}
-                      </Text>
-                    )}
-                    {!!item.credit && (
-                      <Text style={[styles.totalAmount, { color: colors.title }]}>
-                        <Feather name="arrow-down-left" size={12} color={colors.income} />
-                        {formatToCurrency(item.credit)}
-                      </Text>
-                    )}
-                  </View>
-                </View>
-
-                {item.data.map((transaction: Itransaction) => {
-                  const isSelected = selectedIds.has(transaction.exp_ts_id);
-                  return (
-                    <SwipeableRow
-                      key={transaction.exp_ts_id}
-                      disabled={selectionMode}
-                      onDelete={() => handleDelete(transaction.exp_ts_id)}>
-                      <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                        {selectionMode && (
-                          <View style={{ marginRight: 8 }}>
-                            <Checkbox
-                              checked={isSelected}
-                              onPress={() => toggleSelect(transaction.exp_ts_id)}
-                            />
-                          </View>
-                        )}
-                        <View style={{ flex: 1 }}>
-                          <TransactionCard
-                            {...transaction}
-                            showTsTime={value}
-                            noRedirect={selectionMode}
-                            onPress={
-                              selectionMode
-                                ? () => toggleSelect(transaction.exp_ts_id)
-                                : undefined
-                            }
-                            onLongPress={() => enterSelectionMode(transaction.exp_ts_id)}
-                          />
-                        </View>
-                      </View>
-                    </SwipeableRow>
-                  );
-                })}
-              </Animated.View>
-            );
-          }}
+        renderItem={({ item, index }) => (
+          <TransactionDayGroup
+            item={item}
+            index={index}
+            selectionMode={selectionMode}
+            selectedIds={selectedIds}
+            showTsTime={!!value}
+            actions={rowActions}
+          />
+        )}
+        initialNumToRender={6}
+        maxToRenderPerBatch={6}
+        windowSize={9}
           keyExtractor={(item) => item.date}
         />
 
@@ -679,12 +644,12 @@ export default function Index() {
             {selectedIds.size} selected
           </Text>
           <View style={{ flexDirection: 'row', gap: 10 }}>
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel="Star selected"
               style={[styles.bulkActionButton, { backgroundColor: `${colors.favorite}1A` }]}
               onPress={handleBulkStar}>
               <MaterialIcons name="star-outline" size={19} color={colors.favorite} />
             </TouchableOpacity>
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel="Change category of selected"
               style={[styles.bulkActionButton, { backgroundColor: `${colors.primary}1A` }]}
               onPress={() => {
                 setBulkCategoryId('');
@@ -692,7 +657,7 @@ export default function Index() {
               }}>
               <MaterialIcons name="label-outline" size={19} color={colors.primary} />
             </TouchableOpacity>
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel="Delete selected"
               style={[styles.bulkActionButton, { backgroundColor: `${colors.expense}1A` }]}
               onPress={handleBulkDelete}>
               <MaterialIcons name="delete-outline" size={19} color={colors.expense} />

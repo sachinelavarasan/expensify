@@ -91,7 +91,7 @@ export default function SwipeableRow({
     <View style={styles.container}>
       <Animated.View style={[styles.actionsContainer, actionsStyle]}>
         {!!onStar && (
-          <TouchableOpacity style={styles.actionButton} onPress={handleStar}>
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel={isStarred ? "Remove star" : "Star"} style={styles.actionButton} onPress={handleStar}>
             <View style={[styles.actionBadge, { backgroundColor: `${colors.favorite}1A` }]}>
               <MaterialIcons
                 name={isStarred ? 'star' : 'star-outline'}
@@ -101,7 +101,7 @@ export default function SwipeableRow({
             </View>
           </TouchableOpacity>
         )}
-        <TouchableOpacity style={styles.actionButton} onPress={handleDelete}>
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Delete" style={styles.actionButton} onPress={handleDelete}>
           <View style={[styles.actionBadge, { backgroundColor: `${colors.expense}1A` }]}>
             <MaterialIcons name="delete-outline" size={19} color={colors.expense} />
           </View>

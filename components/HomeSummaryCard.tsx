@@ -144,7 +144,7 @@ export default function HomeSummaryCard({
             <View style={styles.labelRow}>
               <Text style={[styles.label, { color: colors.onPrimary }]}>Balance</Text>
               {!isBaseBalanceVisible && (
-                <TouchableOpacity onPress={() => setBalancePeeked((prev) => !prev)} hitSlop={8}>
+                <TouchableOpacity accessibilityRole="button" accessibilityLabel={isBalanceVisible ? "Hide balance" : "Show balance"} onPress={() => setBalancePeeked((prev) => !prev)} hitSlop={16}>
                   <Feather
                     name={isBalanceVisible ? 'eye' : 'eye-off'}
                     size={12}
@@ -195,7 +195,7 @@ export default function HomeSummaryCard({
                 </Text>
               </Text>
               {!isBaseNetWorthVisible && (
-                <TouchableOpacity onPress={() => setNetWorthPeeked((prev) => !prev)} hitSlop={8}>
+                <TouchableOpacity accessibilityRole="button" accessibilityLabel={isNetWorthVisible ? "Hide net worth" : "Show net worth"} onPress={() => setNetWorthPeeked((prev) => !prev)} hitSlop={16}>
                   <Feather
                     name={isNetWorthVisible ? 'eye' : 'eye-off'}
                     size={12}

@@ -194,12 +194,12 @@ export default function Trash() {
                     )}
                   </View>
                   <View style={styles.actions}>
-                    <TouchableOpacity
+                    <TouchableOpacity accessibilityRole="button" accessibilityLabel="Restore transaction"
                       style={[styles.actionButton, { backgroundColor: `${colors.income}1A` }]}
                       onPress={() => handleRestore(item.exp_ts_id)}>
                       <MaterialIcons name="restore" size={18} color={colors.income} />
                     </TouchableOpacity>
-                    <TouchableOpacity
+                    <TouchableOpacity accessibilityRole="button" accessibilityLabel="Delete permanently"
                       style={[styles.actionButton, { backgroundColor: `${colors.expense}1A` }]}
                       onPress={() => handlePurge(item.exp_ts_id)}>
                       <MaterialIcons name="delete-sweep" size={18} color={colors.expense} />

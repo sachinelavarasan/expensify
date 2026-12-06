@@ -8,11 +8,12 @@ import {
 } from 'react-native';
 import React, { useEffect, useMemo, useState } from 'react';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
-import { format } from 'date-fns';
+import { addMonths, format, isSameMonth, startOfMonth, subMonths } from 'date-fns';
 
 import Spacer from '@/components/Spacer';
 import {
   useExportExcelTransactions,
+  useExportMonthlyStatement,
   useExportPdfTransactions,
 } from '@/hooks/useExportTransactions';
 import { useGetUserBankAccounts } from '@/hooks/useBankAccountOperation';
@@ -47,7 +48,21 @@ export default function ExportTransactionsBody() {
   const { colors } = useThemeContext();
   const { mutateAsync: exportExcelMutation, isPending } = useExportExcelTransactions();
   const { mutateAsync: exportPdfMutation, isPending: isPdfLoading } = useExportPdfTransactions();
+  const { mutateAsync: exportStatementMutation, isPending: isStatementLoading } =
+    useExportMonthlyStatement();
   const { accounts } = useGetUserBankAccounts();
+  const [statementMonth, setStatementMonth] = useState(() => startOfMonth(new Date()));
+  const [statementError, setStatementError] = useState('');
+  const isCurrentStatementMonth = isSameMonth(statementMonth, new Date());
+
+  async function downloadStatement() {
+    setStatementError('');
+    try {
+      await exportStatementMutation({ month: format(statementMonth, 'yyyy-MM') });
+    } catch {
+      setStatementError('Could not download the statement. Please try again.');
+    }
+  }
   const [preset, setPreset] = useState<PresetId>('month');
   const [customStart, setCustomStart] = useState('');
   const [customEnd, setCustomEnd] = useState('');
@@ -411,6 +426,68 @@ export default function ExportTransactionsBody() {
             </Text>
           )}
         </View>
+
+        <Spacer height={28} />
+        <View
+          style={[styles.card, { backgroundColor: colors.cardBg, borderColor: colors.borderColor }]}>
+          <Text style={[styles.sectionLabel, { color: colors.description }]}>
+            Monthly Statement
+          </Text>
+          <Text style={[styles.recapText, { color: colors.description }]}>
+            A PDF for one month: totals, comparison with the previous month, account balances,
+            spending by category and every transaction.
+          </Text>
+          <Spacer height={12} />
+          <View style={styles.monthRow}>
+            <TouchableOpacity
+              onPress={() => setStatementMonth((m) => subMonths(m, 1))}
+              hitSlop={10}
+              accessibilityLabel="Previous month">
+              <MaterialIcons name="chevron-left" size={26} color={colors.title} />
+            </TouchableOpacity>
+            <Text style={[styles.monthLabel, { color: colors.title }]}>
+              {format(statementMonth, 'MMMM yyyy')}
+            </Text>
+            <TouchableOpacity
+              onPress={() => setStatementMonth((m) => addMonths(m, 1))}
+              disabled={isCurrentStatementMonth}
+              hitSlop={10}
+              accessibilityLabel="Next month">
+              <MaterialIcons
+                name="chevron-right"
+                size={26}
+                color={colors.title}
+                style={isCurrentStatementMonth ? styles.disable : undefined}
+              />
+            </TouchableOpacity>
+          </View>
+          <Spacer height={12} />
+          <TouchableOpacity
+            style={[
+              styles.button,
+              { borderWidth: 1, borderColor: colors.primary },
+              isStatementLoading ? styles.disable : {},
+            ]}
+            disabled={isStatementLoading}
+            onPress={downloadStatement}>
+            {isStatementLoading ? (
+              <ActivityIndicator animating color={colors.primary} style={styles.loader} />
+            ) : null}
+            <Text
+              style={[
+                styles.title,
+                { color: colors.primary },
+                isStatementLoading ? styles.textDisable : {},
+              ]}>
+              Download Statement
+            </Text>
+          </TouchableOpacity>
+          {!!statementError && (
+            <Text style={[styles.subText, { color: colors.expense, textAlign: 'center', marginTop: 8 }]}>
+              {statementError}
+            </Text>
+          )}
+        </View>
         <Spacer height={100} />
       </View>
     </ScrollView>
@@ -509,6 +586,15 @@ const styles = StyleSheet.create({
   },
   disable: {
     opacity: 0.6,
+  },
+  monthRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  monthLabel: {
+    fontSize: FontSize.md,
+    fontFamily: 'Inter-600',
   },
   textDisable: { opacity: 0 },
   loader: {

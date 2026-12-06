@@ -96,15 +96,6 @@ export const NativeDarkPickerTheme = {
   borderColor: '#606060',
 };
 
-export const ToastPalette = {
-  successBg: '#3EB489',
-  errorBg: '#EF4444',
-  infoBg: '#FFBF00',
-  text1: '#FFFFFF',
-  text2: '#F5F5F5',
-  infoText1: '#000000',
-};
-
 // Checkmark drawn on top of an arbitrary user-picked category swatch color -
 // intentionally fixed white regardless of theme, since the swatch itself
 // (not the app theme) supplies the background contrast.

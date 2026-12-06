@@ -110,6 +110,7 @@ const RecurringTransactionCard = ({
           {formatToCurrency(exp_rt_amount)}
         </Text>
         <CustomSwitch
+          accessibilityLabel={`${exp_rt_title} active`}
           value={exp_rt_is_active}
           onChange={(value) => onToggleActive(exp_rt_id, value)}
         />

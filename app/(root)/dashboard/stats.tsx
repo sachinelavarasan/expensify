@@ -12,6 +12,7 @@ import { useThemeContext } from '@/contexts/ThemedContext';
 import GroupingModal from '@/components/GroupingModal';
 import SpendTrendChart from '@/components/SpendTrendChart';
 import StatsSummaryCard from '@/components/StatsSummaryCard';
+import PeriodComparisonCard from '@/components/PeriodComparisonCard';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { FontSize } from '@/utils/Typography';
 
@@ -27,6 +28,7 @@ export default function Stat() {
     refetch,
     dateRangeType,
     updateDateRangeType,
+    currentDate,
   } = useMonthlyTransactions();
 
   const [refreshing, setRefreshing] = useState(false);
@@ -111,6 +113,24 @@ export default function Stat() {
                 expense={totalExpense}
                 transactionCount={transactions.length}
               />
+
+              {!loading && (
+                <>
+                  <Text style={[styles.sectionHeader, { color: colors.lighterTitle }]}>
+                    Compared with{' '}
+                    {dateRangeType === 'daily'
+                      ? 'Previous Day'
+                      : dateRangeType === 'weekly'
+                        ? 'Last Week'
+                        : 'Last Month'}
+                  </Text>
+                  <PeriodComparisonCard
+                    transactions={transactions}
+                    viewedDate={currentDate}
+                    rangeType={dateRangeType}
+                  />
+                </>
+              )}
 
               <Text style={[styles.sectionHeader, { color: colors.lighterTitle }]}>Trend</Text>
               <SpendTrendChart />

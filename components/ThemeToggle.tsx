@@ -27,7 +27,7 @@ const ThemeToggle = ({ noCard, topDivider }: Props) => {
       iconBg={`${TINT}1A`}
       title={isDark ? 'Dark Mode' : 'Light Mode'}
       subtitle="Choose your preferred theme"
-      right={<CustomSwitch value={isDark} onChange={toggleTheme} />}
+      right={<CustomSwitch accessibilityLabel="Dark mode" value={isDark} onChange={toggleTheme} />}
       noCard={noCard}
       topDivider={topDivider}
     />

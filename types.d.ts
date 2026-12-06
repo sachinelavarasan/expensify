@@ -81,8 +81,13 @@ export interface IBudget {
   transactionCount: number;
   transactions: Itransaction[];
   exp_bg_id: string | null,
+  // Effective limit for the month: baseBudgetAmount + carryOver.
   budgetAmount: string | null,
   remainingBudget: number,
+  // Optional so an older API without rollover still type-checks.
+  baseBudgetAmount?: number,
+  carryOver?: number,
+  rollover?: boolean,
 }
 
 export interface ICategoryWithCount extends ICategory {
@@ -154,17 +159,18 @@ export interface Budget {
   exp_bg_user_id: string | null;
   exp_bg_category_id: string | null;
   exp_bg_date: string;
+  exp_bg_rollover?: boolean;
   exp_bg_created_at: string;
   exp_bg_updated_at: string;
 }
 
 export type CreateBudgetDto = Pick<
   Budget,
-  'exp_bg_amount' | 'exp_bg_category_id' | 'exp_bg_date'
+  'exp_bg_amount' | 'exp_bg_category_id' | 'exp_bg_date' | 'exp_bg_rollover'
 >;
 export type UpdateBudgetDto = Pick<
   Budget,
-  'exp_bg_amount' | 'exp_bg_id'
+  'exp_bg_amount' | 'exp_bg_id' | 'exp_bg_rollover'
 >;
 
 export type DebtDirection = 'owed_to_me' | 'owed_by_me';

@@ -1,4 +1,5 @@
 import * as Notifications from 'expo-notifications';
+import type { AxiosError } from 'axios';
 
 import { apiClient } from '@/lib/apiClient';
 import { registerForPushNotificationsCheck } from '@/utils/registerForPushNotificationsAsync';
@@ -110,6 +111,10 @@ export async function syncPlannedPaymentReminders(recurringId?: string): Promise
       ),
     );
   } catch (error) {
-    console.error('Failed to sync planned payment reminders', error);
+    // 401 is already handled centrally (apiClient refreshes the token, or
+    // signs the user out with a "session expired" toast). It's not a reminder
+    // failure, so don't raise a red error for it; the next sync catches up.
+    if ((error as AxiosError)?.response?.status === 401) return;
+    console.warn('Failed to sync planned payment reminders', error);
   }
 }

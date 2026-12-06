@@ -100,7 +100,7 @@ export default function IconPickerSheet({
                 {icons.map((iconName) => {
                   const active = iconName === value;
                   return (
-                    <Pressable
+                    <Pressable accessibilityRole="button" accessibilityLabel={`Icon ${iconName}`} accessibilityState={{ selected: active }}
                       key={iconName}
                       style={styles.cell}
                       onPress={() => {

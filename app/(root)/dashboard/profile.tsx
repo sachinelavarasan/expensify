@@ -189,7 +189,7 @@ const Profile = () => {
               ]}>
               {group.items.map((item, index) => (
                 <Link key={String(item.href)} href={item.href} asChild>
-                  <TouchableOpacity activeOpacity={0.7}>
+                  <TouchableOpacity accessibilityRole="button" accessibilityLabel={item.subtitle ? `${item.title}, ${item.subtitle}` : item.title} activeOpacity={0.7}>
                     <SettingsRow
                       icon={<MaterialIcons name={item.icon} size={20} color={colors.primary} />}
                       iconBg={`${colors.primary}1A`}

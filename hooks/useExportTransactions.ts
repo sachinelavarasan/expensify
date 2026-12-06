@@ -114,6 +114,34 @@ export const useExportPdfTransactions = () => {
   });
 };
 
+// One-month statement (summary, comparison, accounts, categories, full list).
+// `month` is 'YYYY-MM'. Empty months still produce a statement (zero totals),
+// so there is no 204 path here.
+export const useExportMonthlyStatement = () => {
+  return useMutation({
+    mutationFn: async ({ month }: { month: string }) => {
+      const token = getAccessToken();
+      const url = `${API_URL}/expensify/statement-pdf?month=${month}`;
+      const filename = `expensify-statement-${month}.pdf`;
+      const fileUri = FileSystem.documentDirectory + filename;
+
+      const { status } = await FileSystem.downloadAsync(url, fileUri, {
+        headers: {
+          Accept: 'application/pdf',
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      if (status !== 200) {
+        await FileSystem.deleteAsync(fileUri, { idempotent: true });
+        throw new Error('Failed to download statement');
+      }
+
+      await saveFile(fileUri, filename, 'application/pdf');
+    },
+  });
+};
+
 async function saveFile(uri: string, filename: string, mimetype: string) {
   if (Platform.OS === 'android') {
     const permissions = await FileSystem.StorageAccessFramework.requestDirectoryPermissionsAsync();

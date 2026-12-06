@@ -211,7 +211,7 @@ export default function AttachmentPicker({ value, onChange, showDivider }: Props
         onPress={value ? handleView : openOptions}
         trailing={
           value ? (
-            <TouchableOpacity onPress={handleRemove} hitSlop={10}>
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel="Remove attachment" onPress={handleRemove} hitSlop={10}>
               <FontAwesome6 name="xmark" size={16} color={colors.description} />
             </TouchableOpacity>
           ) : (
