@@ -14,8 +14,7 @@ export function cardSurface(colors: ThemeColors): ViewStyle {
     borderColor: colors.borderColor,
     shadowColor: '#141A33',
     shadowOpacity: colors.cardShadowOpacity,
-    shadowRadius: 12,
-    shadowOffset: { width: 0, height: 4 },
-    elevation: colors.cardElevation,
+    shadowRadius: 8,
+    shadowOffset: { width: 0, height: 2 },
   };
 }

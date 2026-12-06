@@ -36,8 +36,7 @@ export const LightColors = {
   shadow: '#000000',
   // Soft lift for cards (no outline). Off in dark mode, where the card
   // colour alone separates it from the background.
-  cardShadowOpacity: 0.07,
-  cardElevation: 2,
+  cardShadowOpacity: 0.04,
   cardBorderWidth: 0,
   favorite: '#FFB347',
   sun: '#FFAA00',
@@ -79,7 +78,6 @@ export const DarkColors = {
   onPrimaryStrong: '#0B0E1CF2',
   shadow: '#000000',
   cardShadowOpacity: 0,
-  cardElevation: 0,
   // Shadows don't read on dark backgrounds; a faint edge keeps cards (and
   // cards inside sheets, which share the card colour) distinct.
   cardBorderWidth: 1,
