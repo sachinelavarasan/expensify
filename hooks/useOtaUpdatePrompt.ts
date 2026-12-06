@@ -3,6 +3,7 @@ import { AppState } from 'react-native';
 import * as Updates from 'expo-updates';
 
 import { showActionToast } from '@/components/ToastMessage';
+import { hardRestart } from '@/modules/app-restart';
 
 // expo-updates already checks once at cold start and applies what it finds on
 // the *next* cold start. Android keeps apps alive for days, so many users
@@ -26,7 +27,10 @@ export function useOtaUpdatePrompt() {
       actionLabel: 'Restart',
       actionA11yLabel: 'Restart to update',
       onAction: () => {
-        Updates.reloadAsync().catch(() => {});
+        // A JS-only reload leaves native libraries (Reanimated, bottom sheets,
+        // modals) in a broken state, so prefer a real cold restart. Builds
+        // without the native module fall back to the old reload.
+        if (!hardRestart()) Updates.reloadAsync().catch(() => {});
       },
     });
   }, [isUpdatePending]);
