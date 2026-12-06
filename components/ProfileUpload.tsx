@@ -61,7 +61,7 @@ export default function ProfileImageUploader({
   const { mutateAsync: removeImage, isPending: removing } = useRemoveProfileImage();
 
   const bottomSheetModalRef = useRef<BottomSheetModal>(null);
-  useDismissOnBlur(bottomSheetModalRef);
+  useDismissOnBlur();
   const updateProfileRef = useRef<UpdateProfileHandle>(null);
   const [showPreview, setShowPreview] = useState(false);
 

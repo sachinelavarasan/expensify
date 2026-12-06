@@ -51,7 +51,7 @@ export default function CategoryPickerSheet({
   const { colors, categoryColor } = useThemeContext();
   const insets = useSafeAreaInsets();
   const sheetRef = useRef<BottomSheetModal>(null);
-  useDismissOnBlur(sheetRef);
+  useDismissOnBlur();
   const [query, setQuery] = useState('');
 
   const snapPoints = useMemo(() => ['85%'], []);

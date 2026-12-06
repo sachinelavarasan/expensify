@@ -77,7 +77,7 @@ function CollapsibleCategoryCard({
   const animatedHeight = useSharedValue(0);
   const contentHeight = useRef(0);
   const validSheetRef = useRef<BottomSheetModal>(null);
-  useDismissOnBlur(validSheetRef);
+  useDismissOnBlur();
   const insets = useSafeAreaInsets();
   const { categoryColor } = useThemeContext();
 

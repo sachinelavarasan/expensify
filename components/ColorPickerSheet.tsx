@@ -41,7 +41,7 @@ export default function ColorPickerSheet({
   const { colors } = useThemeContext();
   const insets = useSafeAreaInsets();
   const sheetRef = useRef<BottomSheetModal>(null);
-  useDismissOnBlur(sheetRef);
+  useDismissOnBlur();
 
   const selected = customColors.find((c) => c.hex === value);
 

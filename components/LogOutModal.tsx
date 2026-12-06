@@ -38,7 +38,7 @@ const LogoutButton = ({
   const { user } = useGetUserData();
 
   const bottomSheetModalRef = useRef<BottomSheetModal>(null);
-  useDismissOnBlur(bottomSheetModalRef);
+  useDismissOnBlur();
   const [loading, setLoading] = useState(false);
 
   const openModal = useCallback(() => {

@@ -83,7 +83,7 @@ const BudgetFormSheet = forwardRef<BudgetFormSheetRef, Props>(function BudgetFor
     dismiss: () => sheetRef.current?.dismiss(),
   }));
 
-  useDismissOnBlur(sheetRef);
+  useDismissOnBlur();
 
   const renderBackdrop = useCallback(
     (props: BottomSheetBackdropProps) => (

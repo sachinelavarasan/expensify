@@ -47,7 +47,7 @@ export default function IconPickerSheet({
   const { colors, categoryColor } = useThemeContext();
   const insets = useSafeAreaInsets();
   const sheetRef = useRef<BottomSheetModal>(null);
-  useDismissOnBlur(sheetRef);
+  useDismissOnBlur();
 
   const open = useCallback(() => sheetRef.current?.present(), []);
   const close = useCallback(() => sheetRef.current?.dismiss(), []);

@@ -28,7 +28,7 @@ const GroupingModal = ({
   const { colors } = useThemeContext();
   const insets = useSafeAreaInsets();
   const bottomSheetModalRef = useRef<BottomSheetModal>(null);
-  useDismissOnBlur(bottomSheetModalRef);
+  useDismissOnBlur();
   const [selection, setSelection] = useState<'daily' | 'weekly' | 'monthly'>('monthly');
 
   useEffect(() => {

@@ -46,7 +46,7 @@ export default function AttachmentPicker({ value, onChange, showDivider }: Props
   const insets = useSafeAreaInsets();
 
   const bottomSheetModalRef = useRef<BottomSheetModal>(null);
-  useDismissOnBlur(bottomSheetModalRef);
+  useDismissOnBlur();
   const [previewVisible, setPreviewVisible] = useState(false);
 
   const openOptions = useCallback(() => {

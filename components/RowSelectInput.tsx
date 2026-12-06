@@ -49,7 +49,7 @@ export default function RowSelectInput({
   const { colors } = useThemeContext();
   const insets = useSafeAreaInsets();
   const sheetRef = useRef<BottomSheetModal>(null);
-  useDismissOnBlur(sheetRef);
+  useDismissOnBlur();
 
   const selectedOption = options.find((option) => option.key === value);
 
