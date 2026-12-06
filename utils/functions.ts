@@ -62,7 +62,7 @@ export const setAsyncValue = async (key: string, value: string)=>{
   try {
     await AsyncStorage.setItem(key, value)
   } catch (error) {
-    console.log(error)
+    console.warn(error)
     return null;
   }
 }

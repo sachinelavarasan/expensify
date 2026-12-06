@@ -205,7 +205,7 @@ const Budget = () => {
           keyExtractor={() => 'page-wrapper'}
           showsVerticalScrollIndicator={false}
           contentContainerStyle={{ paddingBottom: 50 }}
-          renderItem={null as any}
+          renderItem={() => null}
           ListHeaderComponent={
             <>
               <View style={{ paddingVertical: 10, alignItems: 'center' }}>

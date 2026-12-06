@@ -142,6 +142,37 @@ export const useExportMonthlyStatement = () => {
   });
 };
 
+// Same statement, but opened in the system share sheet (WhatsApp, Mail,
+// Drive...) instead of being saved to a folder. Downloaded to the cache dir,
+// which the OS may clear - the shared copy is the one that matters.
+export const useShareMonthlyStatement = () => {
+  return useMutation({
+    mutationFn: async ({ month }: { month: string }) => {
+      if (!(await Sharing.isAvailableAsync())) {
+        throw new Error('Sharing is not available on this device');
+      }
+      const filename = `expensify-statement-${month}.pdf`;
+      const fileUri = FileSystem.cacheDirectory + filename;
+
+      const { status } = await FileSystem.downloadAsync(
+        `${API_URL}/expensify/statement-pdf?month=${month}`,
+        fileUri,
+        { headers: { Accept: 'application/pdf', Authorization: `Bearer ${getAccessToken()}` } },
+      );
+      if (status !== 200) {
+        await FileSystem.deleteAsync(fileUri, { idempotent: true });
+        throw new Error('Could not prepare the statement. Please try again.');
+      }
+
+      await Sharing.shareAsync(fileUri, {
+        mimeType: 'application/pdf',
+        UTI: 'com.adobe.pdf',
+        dialogTitle: 'Share monthly statement',
+      });
+    },
+  });
+};
+
 async function saveFile(uri: string, filename: string, mimetype: string) {
   if (Platform.OS === 'android') {
     const permissions = await FileSystem.StorageAccessFramework.requestDirectoryPermissionsAsync();
@@ -181,10 +212,9 @@ async function saveFile(uri: string, filename: string, mimetype: string) {
   }
 }
 
-
 interface ExcelPayload {
-  headers: any;
-  data: any[];
+  headers: Record<string, string | number>;
+  data: Record<string, unknown>[];
 }
 
 export const useImportExcel = () => {

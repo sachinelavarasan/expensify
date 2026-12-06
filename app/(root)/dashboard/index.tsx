@@ -1,6 +1,6 @@
 import { useState, useCallback, useEffect, useMemo, useRef } from 'react';
 import {
-  FlatList,
+  BackHandler,
   RefreshControl,
   ScrollView,
   StyleSheet,
@@ -16,7 +16,14 @@ import Animated, {
 import { useQueryClient } from '@tanstack/react-query';
 
 import Emptystate from '@/components/Emptystate';
-import TransactionDayGroup, { TransactionRowActions } from '@/components/TransactionDayGroup';
+import { FlashList } from '@shopify/flash-list';
+import {
+  TransactionDayHeader,
+  TransactionListItem,
+  TransactionListRow,
+  TransactionRowActions,
+  flattenDayGroups,
+} from '@/components/TransactionDayGroup';
 import HomeHeader from '@/components/HomeHeader';
 import OverlayLoader from '@/components/Overlay';
 import { ThemedView } from '@/components/ThemedView';
@@ -189,6 +196,17 @@ export default function Index() {
     setSelectedIds((prev) => new Set(prev).add(id));
   };
 
+  // Android back button leaves selection mode instead of leaving the screen.
+  useEffect(() => {
+    if (!selectionMode) return;
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+      setSelectionMode(false);
+      setSelectedIds(new Set());
+      return true;
+    });
+    return () => sub.remove();
+  }, [selectionMode]);
+
   const exitSelectionMode = () => {
     setSelectionMode(false);
     setSelectedIds(new Set());
@@ -331,7 +349,7 @@ export default function Index() {
     tags.length > 0;
 
   // Memoized on the query data so day-group objects keep their identity
-  // between renders - TransactionDayGroup's memo depends on that.
+  // between renders - TransactionListRow's memo depends on that.
   const groupedDataArray = useMemo(() => {
   const groupedData: { [index: string]: Itransaction[] } = transactions.reduce(
     (acc: { [index: string]: Itransaction[] }, item: Itransaction) => {
@@ -385,6 +403,7 @@ export default function Index() {
     () => (selectedDay ? groupedDataArray.filter((g) => g.date === selectedDay) : groupedDataArray),
     [groupedDataArray, selectedDay],
   );
+  const listItems = useMemo(() => flattenDayGroups(displayedGroups), [displayedGroups]);
 
   // Stable callbacks for list rows; always call the latest handlers.
   const rowHandlersRef = useRef({ handleDelete, toggleSelect, enterSelectionMode });
@@ -431,23 +450,6 @@ export default function Index() {
           grouping={dateRangeType}
           updateGrouping={updateDateRangeType}
         />
-        {selectionMode && (
-          <View
-            style={{
-              paddingHorizontal: 15,
-              flexDirection: 'row',
-              justifyContent: 'flex-end',
-              alignItems: 'center',
-              gap: 8,
-              overflow: 'hidden',
-            }}>
-            <TouchableOpacity accessibilityRole="button" accessibilityLabel="Exit selection"
-              onPress={exitSelectionMode}
-              style={[styles.iconTrigger, { backgroundColor: `${colors.primary}1A` }]}>
-              <Ionicons name="close-outline" size={18} color={colors.primary} />
-            </TouchableOpacity>
-          </View>
-        )}
         <Animated.View style={[{ paddingHorizontal: 15, marginTop: 8 }, headerAnimatedStyle]}>
           <HomeSummaryCard
             income={income}
@@ -604,10 +606,10 @@ export default function Index() {
           </View>
         </View>
       )}
-      <FlatList
+      <FlashList<TransactionListItem>
         bounces
         showsVerticalScrollIndicator={false}
-        data={displayedGroups}
+        data={listItems}
         extraData={listExtraData}
         style={{ flex: 1 }}
         contentContainerStyle={{ paddingBottom: 250, flexGrow: 1 }}
@@ -618,32 +620,53 @@ export default function Index() {
             description="Start by adding your income or expenses to see them here."
           />
         }
-        renderItem={({ item, index }) => (
-          <TransactionDayGroup
-            item={item}
-            index={index}
-            selectionMode={selectionMode}
-            selectedIds={selectedIds}
-            showTsTime={!!value}
-            actions={rowActions}
-          />
-        )}
-        initialNumToRender={6}
-        maxToRenderPerBatch={6}
-        windowSize={9}
-          keyExtractor={(item) => item.date}
-        />
+        renderItem={({ item, index }) =>
+          item.type === 'header' ? (
+            <TransactionDayHeader
+              date={item.date}
+              credit={item.credit}
+              debit={item.debit}
+              index={index}
+            />
+          ) : (
+            <TransactionListRow
+              transaction={item.transaction}
+              isLastInDay={item.isLastInDay}
+              index={index}
+              selectionMode={selectionMode}
+              isSelected={selectedIds.has(item.transaction.exp_ts_id)}
+              showTsTime={!!value}
+              actions={rowActions}
+            />
+          )
+        }
+        getItemType={(item) => item.type}
+        keyExtractor={(item) => item.key}
+      />
 
-      {selectionMode && selectedIds.size > 0 && (
+      {selectionMode && (
         <View
           style={[
             styles.bulkActionBar,
             { backgroundColor: colors.bottomBarBackground, borderColor: colors.inputBorder },
           ]}>
-          <Text style={{ color: colors.title, fontFamily: 'Inter-600' }}>
-            {selectedIds.size} selected
-          </Text>
-          <View style={{ flexDirection: 'row', gap: 10 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+            <TouchableOpacity
+              accessibilityRole="button"
+              accessibilityLabel="Cancel selection"
+              hitSlop={8}
+              style={[styles.bulkCancelButton, { borderColor: colors.inputBorder }]}
+              onPress={exitSelectionMode}>
+              <Ionicons name="close" size={16} color={colors.title} />
+              <Text style={{ color: colors.title, fontFamily: 'Inter-600' }}>Cancel</Text>
+            </TouchableOpacity>
+            <Text style={{ color: colors.description, fontFamily: 'Inter-500' }}>
+              {selectedIds.size} selected
+            </Text>
+          </View>
+          <View
+            pointerEvents={selectedIds.size > 0 ? 'auto' : 'none'}
+            style={{ flexDirection: 'row', gap: 10, opacity: selectedIds.size > 0 ? 1 : 0.4 }}>
             <TouchableOpacity accessibilityRole="button" accessibilityLabel="Star selected"
               style={[styles.bulkActionButton, { backgroundColor: `${colors.favorite}1A` }]}
               onPress={handleBulkStar}>
@@ -752,6 +775,15 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingVertical: 14,
     borderTopWidth: 1,
+  },
+  bulkCancelButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingHorizontal: 12,
+    paddingVertical: 7,
+    borderRadius: 17,
+    borderWidth: 1,
   },
   bulkActionButton: {
     width: 34,

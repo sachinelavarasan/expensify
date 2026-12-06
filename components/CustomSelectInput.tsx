@@ -5,8 +5,8 @@ import { FontAwesome } from '@expo/vector-icons';
 import { useThemeContext } from '@/contexts/ThemedContext';
 
 interface Option {
-  key: any;
-  value: any;
+  key: string | number;
+  value: string;
 }
 
 interface CustomSelectInputProps {

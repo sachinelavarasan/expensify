@@ -80,7 +80,7 @@ export default function Stat() {
         keyExtractor={() => 'page-wrapper'}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{ paddingBottom: 50 }}
-        renderItem={null as any}
+        renderItem={() => null}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
         ListHeaderComponent={
           <>

@@ -1,20 +1,16 @@
 import React, { useCallback, useRef, useState } from 'react';
 import { ActivityIndicator, View, Text, StyleSheet, Pressable, TouchableOpacity } from 'react-native';
 import { BottomSheetBackdrop, BottomSheetModal, BottomSheetView } from '@gorhom/bottom-sheet';
+import type { BottomSheetBackdropProps } from '@gorhom/bottom-sheet';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { useReminderSettings } from '@/hooks/useReminder';
 import { useAuthContext } from '@/contexts/AuthContext';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import { useRouter } from 'expo-router';
-import { THEME_STORAGE_KEY, useThemeContext } from '@/contexts/ThemedContext';
+import { useThemeContext } from '@/contexts/ThemedContext';
 
 const LogoutButton = () => {
   const { colors } = useThemeContext();
   const insets = useSafeAreaInsets();
-  const { disableNotification } = useReminderSettings();
   const { signOut } = useAuthContext();
-  const router = useRouter();
 
   const bottomSheetModalRef = useRef<BottomSheetModal>(null);
   const [loading, setLoading] = useState(false);
@@ -28,7 +24,7 @@ const LogoutButton = () => {
   }, []);
 
   const renderBackdrop = useCallback(
-    (props: any) => (
+    (props: BottomSheetBackdropProps) => (
       <BottomSheetBackdrop
         {...props}
         pressBehavior="none"
@@ -43,13 +39,11 @@ const LogoutButton = () => {
   const handleProceed = async () => {
     setLoading(true);
     try {
+      // signOut clears tokens, reminders and local data; app/_layout.tsx
+      // then moves to the login screen.
       await signOut();
-      await disableNotification();
-      const keys = await AsyncStorage.getAllKeys();
-      await AsyncStorage.removeMany(keys.filter((key) => key !== THEME_STORAGE_KEY));
-      router.replace('/(root)/(auth)/login');
     } catch (e) {
-      console.log('Logout failed:', e);
+      console.warn('Logout failed:', e);
       setLoading(false);
     }
   };

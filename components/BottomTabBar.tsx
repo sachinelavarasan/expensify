@@ -2,8 +2,12 @@ import { useThemeContext } from '@/contexts/ThemedContext';
 import { TouchableOpacity, Text } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { BlurView } from 'expo-blur';
+import type { Tabs } from 'expo-router';
 
-export default function BottomTab({ state, descriptors, navigation }: any) {
+// expo-router bundles react-navigation, so take the props type from Tabs.
+type BottomTabBarProps = Parameters<NonNullable<React.ComponentProps<typeof Tabs>['tabBar']>>[0];
+
+export default function BottomTab({ state, descriptors, navigation }: BottomTabBarProps) {
   const { theme, colors } = useThemeContext();
 
   return (
@@ -27,14 +31,12 @@ export default function BottomTab({ state, descriptors, navigation }: any) {
         shadowRadius: 3,
         elevation: 0,
       }}>
-      {state.routes.map((route: any, index: number) => {
+      {state.routes.map((route, index) => {
         const { options } = descriptors[route.key];
         const label =
-          options.tabBarLabel !== undefined
+          typeof options.tabBarLabel === 'string'
             ? options.tabBarLabel
-            : options.title !== undefined
-              ? options.title
-              : route.name;
+            : (options.title ?? route.name);
 
         const isFocused = state.index === index;
 
@@ -42,6 +44,7 @@ export default function BottomTab({ state, descriptors, navigation }: any) {
           const event = navigation.emit({
             type: 'tabPress',
             target: route.key,
+            canPreventDefault: true,
           });
 
           if (!isFocused && !event.defaultPrevented) {
@@ -63,7 +66,7 @@ export default function BottomTab({ state, descriptors, navigation }: any) {
             accessibilityRole="button"
             accessibilityState={isFocused ? { selected: true } : {}}
             accessibilityLabel={options.tabBarAccessibilityLabel}
-            testID={options.tabBarTestID}
+            testID={options.tabBarButtonTestID}
             onPress={onPress}
             onLongPress={onLongPress}
             key={route.key}
@@ -91,7 +94,11 @@ export default function BottomTab({ state, descriptors, navigation }: any) {
                   source={require('@/assets/icons/notification-unread.png')}
                 />
               ) : null} */}
-              <options.tabBarIcon focused={isFocused} />
+              {options.tabBarIcon?.({
+                focused: isFocused,
+                color: isFocused ? colors.onPrimary : colors.lighterTitle,
+                size: 24,
+              })}
             </Animated.View>
             <Text
               style={{

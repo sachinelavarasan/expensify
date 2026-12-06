@@ -29,7 +29,7 @@ export default function RowField({
   children,
 }: Props) {
   const { colors } = useThemeContext();
-  const Container: any = onPress ? TouchableOpacity : View;
+  const Container: React.ElementType = onPress ? TouchableOpacity : View;
 
   return (
     <View>

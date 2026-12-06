@@ -26,7 +26,6 @@ export default {
     "icon": "./assets/images/icon-transparent.png",
     "scheme": isDev ? "expensify-dev" : "expensify",
     "userInterfaceStyle": "automatic",
-    "newArchEnabled": false,
     "ios": {
       "supportsTablet": true
     },

@@ -1,10 +1,18 @@
 import React, { useState } from 'react';
 import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Ionicons, MaterialIcons } from '@expo/vector-icons';
-import { addMonths, format, formatDistanceToNow, isSameMonth, startOfMonth, subMonths } from 'date-fns';
+import {
+  addMonths,
+  format,
+  formatDistanceToNow,
+  isSameMonth,
+  startOfMonth,
+  subMonths,
+} from 'date-fns';
 
 import { useThemeContext } from '@/contexts/ThemedContext';
 import { useAiMonthlySummary, useGenerateAiMonthlySummary } from '@/hooks/useAiMonthlySummary';
+import { useShareMonthlyStatement } from '@/hooks/useExportTransactions';
 import { getApiErrorMessage } from '@/lib/apiClient';
 import { FontSize } from '@/utils/Typography';
 
@@ -21,9 +29,16 @@ export default function AiMonthlySummaryCard() {
 
   const { data, isLoading } = useAiMonthlySummary(monthKey);
   const { mutate: generate, isPending, error, reset } = useGenerateAiMonthlySummary();
+  const {
+    mutate: shareStatement,
+    isPending: isSharing,
+    error: shareError,
+    reset: resetShare,
+  } = useShareMonthlyStatement();
 
   const changeMonth = (next: Date) => {
     reset();
+    resetShare();
     setMonth(next);
   };
 
@@ -31,7 +46,8 @@ export default function AiMonthlySummaryCard() {
   const noData = data?.reason === 'no-data';
 
   return (
-    <View style={[styles.card, { backgroundColor: colors.cardBg, borderColor: colors.borderColor }]}>
+    <View
+      style={[styles.card, { backgroundColor: colors.cardBg, borderColor: colors.borderColor }]}>
       <View style={styles.headerRow}>
         <View style={[styles.badge, { backgroundColor: `${colors.primary}1A` }]}>
           <Ionicons name="sparkles" size={16} color={colors.primary} />
@@ -75,13 +91,15 @@ export default function AiMonthlySummaryCard() {
           </Text>
         ) : summary ? (
           <>
-            <Text style={[styles.summary, { color: colors.title }]} accessibilityLiveRegion="polite">
+            <Text
+              style={[styles.summary, { color: colors.title }]}
+              accessibilityLiveRegion="polite">
               {summary}
             </Text>
             {!!data?.generatedAt && (
               <Text style={[styles.meta, { color: colors.lighterTitle }]}>
-                Written {formatDistanceToNow(new Date(data.generatedAt), { addSuffix: true })} by AI ·
-                check numbers on Stats
+                Written {formatDistanceToNow(new Date(data.generatedAt), { addSuffix: true })} by AI
+                · check numbers on Stats
               </Text>
             )}
           </>
@@ -99,9 +117,19 @@ export default function AiMonthlySummaryCard() {
         </Text>
       )}
 
+      {!!shareError && (
+        <Text style={[styles.error, { color: colors.expense }]}>
+          {getApiErrorMessage(shareError, 'Could not share the statement. Please try again.')}
+        </Text>
+      )}
+
       {!noData && (
         <TouchableOpacity
-          style={[styles.button, { backgroundColor: colors.primary }, isPending && { opacity: 0.6 }]}
+          style={[
+            styles.button,
+            { backgroundColor: colors.primary },
+            isPending && { opacity: 0.6 },
+          ]}
           disabled={isPending}
           onPress={() => generate(monthKey)}
           accessibilityRole="button">
@@ -111,6 +139,30 @@ export default function AiMonthlySummaryCard() {
             <Text style={[styles.buttonText, { color: colors.onPrimary }]}>
               {summary ? 'Refresh summary' : 'Generate summary'}
             </Text>
+          )}
+        </TouchableOpacity>
+      )}
+
+      {/* The statement PDF includes this summary when one has been generated. */}
+      {!noData && (
+        <TouchableOpacity
+          style={[
+            styles.button,
+            styles.shareButton,
+            { borderColor: colors.inputBorder },
+            isSharing && { opacity: 0.6 },
+          ]}
+          disabled={isSharing}
+          onPress={() => shareStatement({ month: monthKey })}
+          accessibilityRole="button"
+          accessibilityLabel={`Share ${format(month, 'MMMM yyyy')} statement as PDF`}>
+          {isSharing ? (
+            <ActivityIndicator color={colors.primary} />
+          ) : (
+            <View style={styles.shareRow}>
+              <Ionicons name="share-outline" size={18} color={colors.primary} />
+              <Text style={[styles.buttonText, { color: colors.primary }]}>Share PDF report</Text>
+            </View>
           )}
         </TouchableOpacity>
       )}
@@ -181,6 +233,15 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     paddingVertical: 12,
     alignItems: 'center',
+  },
+  shareButton: {
+    borderWidth: 1,
+    marginTop: -4,
+  },
+  shareRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
   },
   buttonText: {
     fontSize: FontSize.md,

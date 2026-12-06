@@ -42,8 +42,8 @@ export default function TabLayout() {
   const ROUTES: {
     name: string;
     title: string;
-    icon: any;
-    activeIcon: any;
+    icon: React.ReactNode;
+    activeIcon: React.ReactNode;
   }[] = [
     {
       name: 'index',

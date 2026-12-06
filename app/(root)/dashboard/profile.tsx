@@ -79,6 +79,12 @@ const MENU_GROUPS: { label: string; items: MenuItem[] }[] = [
         title: 'Debts & Loans',
         subtitle: 'Track money you’ve lent or borrowed',
       },
+      {
+        href: '/(root)/goals',
+        icon: 'savings',
+        title: 'Savings Goals',
+        subtitle: 'Save up for a trip, gadget or anything else',
+      },
     ],
   },
   {

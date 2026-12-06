@@ -32,7 +32,7 @@ export default function SettingsRow({
   topDivider,
 }: Props) {
   const { colors } = useThemeContext();
-  const Wrapper: any = onPress ? TouchableOpacity : View;
+  const Wrapper: React.ElementType = onPress ? TouchableOpacity : View;
 
   return (
     <Wrapper

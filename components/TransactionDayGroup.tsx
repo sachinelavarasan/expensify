@@ -25,118 +25,150 @@ export interface TransactionRowActions {
   onLongPress: (id: string) => void;
 }
 
-interface Props {
-  item: TransactionDayGroupData;
+/**
+ * The home list is virtualized as a flat sequence of day headers and
+ * transaction rows (rather than one item per day) so FlashList can recycle
+ * individual rows - a busy day no longer becomes one huge, non-recyclable cell.
+ */
+export type TransactionListItem =
+  | { type: 'header'; key: string; date: string; credit: number; debit: number }
+  | { type: 'row'; key: string; transaction: Itransaction; isLastInDay: boolean };
+
+export function flattenDayGroups(groups: TransactionDayGroupData[]): TransactionListItem[] {
+  const items: TransactionListItem[] = [];
+  for (const group of groups) {
+    items.push({
+      type: 'header',
+      key: `h-${group.date}`,
+      date: group.date,
+      credit: group.credit,
+      debit: group.debit,
+    });
+    group.data.forEach((transaction, i) => {
+      items.push({
+        type: 'row',
+        key: `t-${transaction.exp_ts_id}`,
+        transaction,
+        isLastInDay: i === group.data.length - 1,
+      });
+    });
+  }
+  return items;
+}
+
+// Only the first screenful animates in; rows mounted later while scrolling
+// (or recycled) must not replay an entering animation.
+const ANIMATED_ITEM_LIMIT = 10;
+const entering = (index: number) =>
+  index < ANIMATED_ITEM_LIMIT ? FadeInDown.duration(300).delay(Math.min(index, 6) * 40) : undefined;
+
+interface HeaderProps {
+  date: string;
+  credit: number;
+  debit: number;
+  index: number;
+}
+
+export const TransactionDayHeader = memo(function TransactionDayHeader({
+  date,
+  credit,
+  debit,
+  index,
+}: HeaderProps) {
+  const { colors } = useThemeContext();
+
+  return (
+    <Animated.View entering={entering(index)} style={styles.header}>
+      <Text style={[styles.dateHeader, { color: colors.lighterTitle }]}>
+        {format(new Date(date), 'dd MMMM yyyy')}
+      </Text>
+
+      <View style={{ flexDirection: 'row', gap: 6 }}>
+        {!!debit && (
+          <Text style={[styles.totalAmount, { color: colors.title }]}>
+            <Feather name="arrow-up-right" size={12} color={colors.expense} />
+            {formatToCurrency(debit)}
+          </Text>
+        )}
+        {!!credit && (
+          <Text style={[styles.totalAmount, { color: colors.title }]}>
+            <Feather name="arrow-down-left" size={12} color={colors.income} />
+            {formatToCurrency(credit)}
+          </Text>
+        )}
+      </View>
+    </Animated.View>
+  );
+});
+
+interface RowProps {
+  transaction: Itransaction;
+  isLastInDay: boolean;
   index: number;
   selectionMode: boolean;
-  selectedIds: Set<string>;
+  isSelected: boolean;
   showTsTime: boolean;
   // Must be referentially stable (see dashboard) or memo is defeated.
   actions: TransactionRowActions;
 }
 
 /**
- * One day of the home list: date header with totals, then its rows.
- * Memoized so a change elsewhere on the dashboard (or selecting a row in
- * another day) doesn't re-render every visible swipe row.
+ * Memoized so selecting one row re-renders only that row, not every visible
+ * swipe row.
  */
-function TransactionDayGroup({
-  item,
+export const TransactionListRow = memo(function TransactionListRow({
+  transaction,
+  isLastInDay,
   index,
   selectionMode,
-  selectedIds,
+  isSelected,
   showTsTime,
   actions,
-}: Props) {
-  const { colors } = useThemeContext();
+}: RowProps) {
+  const id = transaction.exp_ts_id;
 
   return (
-    <Animated.View
-      entering={FadeInDown.duration(300).delay(Math.min(index, 6) * 40)}
-      style={{ paddingVertical: 6, paddingHorizontal: 20 }}>
-      <View
-        style={{
-          flexDirection: 'row',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-        }}>
-        <Text style={[styles.dateHeader, { color: colors.lighterTitle }]}>
-          {format(new Date(item.date), 'dd MMMM yyyy')}
-        </Text>
-
-        <View style={{ flexDirection: 'row', gap: 6 }}>
-          {!!item.debit && (
-            <Text style={[styles.totalAmount, { color: colors.title }]}>
-              <Feather name="arrow-up-right" size={12} color={colors.expense} />
-              {formatToCurrency(item.debit)}
-            </Text>
-          )}
-          {!!item.credit && (
-            <Text style={[styles.totalAmount, { color: colors.title }]}>
-              <Feather name="arrow-down-left" size={12} color={colors.income} />
-              {formatToCurrency(item.credit)}
-            </Text>
-          )}
-        </View>
-      </View>
-
-      {item.data.map((transaction) => {
-        const isSelected = selectedIds.has(transaction.exp_ts_id);
-        return (
-          <SwipeableRow
-            key={transaction.exp_ts_id}
-            disabled={selectionMode}
-            onDelete={() => actions.onDelete(transaction.exp_ts_id)}>
-            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-              {selectionMode && (
-                <View style={{ marginRight: 8 }}>
-                  <Checkbox
-                    accessibilityLabel={`Select ${transaction.exp_ts_title}`}
-                    checked={isSelected}
-                    onPress={() => actions.onToggleSelect(transaction.exp_ts_id)}
-                  />
-                </View>
-              )}
-              <View style={{ flex: 1 }}>
-                <TransactionCard
-                  {...transaction}
-                  showTsTime={showTsTime}
-                  noRedirect={selectionMode}
-                  onPress={
-                    selectionMode ? () => actions.onToggleSelect(transaction.exp_ts_id) : undefined
-                  }
-                  onLongPress={() => actions.onLongPress(transaction.exp_ts_id)}
-                />
-              </View>
+    <Animated.View entering={entering(index)} style={[styles.row, isLastInDay && styles.lastRow]}>
+      <SwipeableRow resetKey={id} disabled={selectionMode} onDelete={() => actions.onDelete(id)}>
+        <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+          {selectionMode && (
+            <View style={{ marginRight: 8 }}>
+              <Checkbox
+                accessibilityLabel={`Select ${transaction.exp_ts_title}`}
+                checked={isSelected}
+                onPress={() => actions.onToggleSelect(id)}
+              />
             </View>
-          </SwipeableRow>
-        );
-      })}
+          )}
+          <View style={{ flex: 1 }}>
+            <TransactionCard
+              {...transaction}
+              showTsTime={showTsTime}
+              noRedirect={selectionMode}
+              onPress={selectionMode ? () => actions.onToggleSelect(id) : undefined}
+              onLongPress={() => actions.onLongPress(id)}
+            />
+          </View>
+        </View>
+      </SwipeableRow>
     </Animated.View>
   );
-}
-
-// Re-render only when something this day shows actually changed. A selection
-// change re-renders just the day(s) whose rows flipped, not the whole list.
-function areEqual(prev: Props, next: Props) {
-  if (
-    prev.item !== next.item ||
-    prev.selectionMode !== next.selectionMode ||
-    prev.showTsTime !== next.showTsTime ||
-    prev.actions !== next.actions ||
-    prev.index !== next.index
-  ) {
-    return false;
-  }
-  if (prev.selectedIds === next.selectedIds) return true;
-  return next.item.data.every(
-    (t) => prev.selectedIds.has(t.exp_ts_id) === next.selectedIds.has(t.exp_ts_id),
-  );
-}
-
-export default memo(TransactionDayGroup, areEqual);
+});
 
 const styles = StyleSheet.create({
+  header: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingTop: 6,
+    paddingHorizontal: 20,
+  },
+  row: {
+    paddingHorizontal: 20,
+  },
+  lastRow: {
+    paddingBottom: 6,
+  },
   dateHeader: {
     fontSize: FontSize.sm,
     fontFamily: 'Inter-500',

@@ -8,6 +8,7 @@ import { formatToCurrency } from '@/utils/formatter';
 import { FontSize } from '@/utils/Typography';
 import { IDebt } from '@/types';
 import ProgressBar from './ProgressBar';
+import { describeDueStatus, getDebtDueStatus } from '@/utils/debtReminders';
 
 interface Props {
   debt: IDebt;
@@ -22,6 +23,8 @@ export default function DebtCard({ debt, onPress }: Props) {
   const isSettled = remaining <= 0;
   const owedToMe = debt.exp_dt_direction === 'owed_to_me';
   const percentage = total > 0 ? (repaid / total) * 100 : 0;
+  const dueStatus = getDebtDueStatus(debt.exp_dt_due_date, remaining);
+  const urgent = dueStatus?.kind === 'overdue' || dueStatus?.kind === 'today';
 
   return (
     <TouchableOpacity
@@ -44,10 +47,22 @@ export default function DebtCard({ debt, onPress }: Props) {
             <Text style={[styles.name, { color: colors.title }]} numberOfLines={1}>
               {debt.exp_dt_person_name}
             </Text>
-            <Text style={[styles.subText, { color: colors.description }]}>
+            <Text style={[styles.subText, { color: colors.description }]} numberOfLines={1}>
               {owedToMe ? 'Owes you' : 'You owe'}
-              {!!debt.exp_dt_due_date &&
+              {!!debt.exp_dt_due_date && !dueStatus &&
                 ` • Due ${format(parseISO(debt.exp_dt_due_date), 'do MMM yyyy')}`}
+              {!!dueStatus && (
+                <Text
+                  style={
+                    urgent
+                      ? { color: colors.expense, fontFamily: 'Inter-600' }
+                      : dueStatus.kind === 'soon'
+                        ? { color: colors.favorite, fontFamily: 'Inter-600' }
+                        : undefined
+                  }>
+                  {` • ${describeDueStatus(dueStatus)}`}
+                </Text>
+              )}
             </Text>
           </View>
         </View>

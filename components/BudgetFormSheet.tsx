@@ -7,6 +7,7 @@ import React, {
 } from 'react';
 import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { BottomSheetBackdrop, BottomSheetModal, BottomSheetView } from '@gorhom/bottom-sheet';
+import type { BottomSheetBackdropProps } from '@gorhom/bottom-sheet';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { MaterialIcons } from '@expo/vector-icons';
 import { Controller, useForm } from 'react-hook-form';
@@ -82,7 +83,7 @@ const BudgetFormSheet = forwardRef<BudgetFormSheetRef, Props>(function BudgetFor
   }));
 
   const renderBackdrop = useCallback(
-    (props: any) => (
+    (props: BottomSheetBackdropProps) => (
       <BottomSheetBackdrop
         {...props}
         pressBehavior={busy ? 'none' : 'close'}

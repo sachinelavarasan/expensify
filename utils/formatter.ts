@@ -226,7 +226,7 @@ export const formatFullCurrency = (amount: number | string | bigint): string => 
   })}`;
 };
 
-export const timeCoverter = (time: any) => {
+export const timeCoverter = (time?: string | null) => {
   if(!time) return ''
   const parsed = parse(time, 'HH:mm', new Date());
   return format(parsed, 'hh:mm a')

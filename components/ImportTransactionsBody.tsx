@@ -12,6 +12,7 @@ import * as DocumentPicker from 'expo-document-picker';
 import * as FileSystem from 'expo-file-system/legacy';
 import * as XLSX from 'xlsx';
 import BottomSheet, { BottomSheetBackdrop, BottomSheetFlatList } from '@gorhom/bottom-sheet';
+import type { BottomSheetBackdropProps } from '@gorhom/bottom-sheet';
 import { Feather, MaterialIcons } from '@expo/vector-icons';
 
 import Spacer from '@/components/Spacer';
@@ -51,6 +52,19 @@ type PossibleDuplicateRow = {
   matchedStagedRow: { row: number } | null;
 };
 
+// A row the server parsed from the sheet (valid, or invalid with `errors`).
+type ImportRow = {
+  row: number;
+  title: string;
+  original_title?: string;
+  amount: number;
+  date: string;
+  transaction_type: string;
+  note?: string;
+  errors?: string;
+  matched?: boolean;
+};
+
 // Importing more than this in a single request times out on the backend, so
 // large imports are split into sequential batches of this size instead.
 const IMPORT_BATCH_SIZE = 100;
@@ -75,7 +89,7 @@ export default function ImportTransactionsBody() {
   const { accounts } = useGetUserBankAccounts();
 
   const [excelHeaders, setExcelHeaders] = useState<string[]>([]);
-  const [excelData, setExcelData] = useState<any[]>([]);
+  const [excelData, setExcelData] = useState<Record<string, unknown>[]>([]);
   const [pickedFileName, setPickedFileName] = useState('');
   const [isReadingFile, setIsReadingFile] = useState(false);
   const [headersMap, setHeadersMap] = useState<HeadersMap>({
@@ -141,7 +155,7 @@ export default function ImportTransactionsBody() {
 
   const invalidReasonCounts = useMemo(() => {
     const counts = new Map<string, number>();
-    invalidRows.forEach((row: any) => {
+    invalidRows.forEach((row: ImportRow) => {
       String(row.errors || '')
         .split(',')
         .map((reason: string) => reason.trim())
@@ -162,7 +176,7 @@ export default function ImportTransactionsBody() {
   );
 
   const onChangeMap = (field: keyof HeadersMap, value: string | number) => {
-    setHeadersMap((prev) => ({ ...prev, [field]: value as any }));
+    setHeadersMap((prev) => ({ ...prev, [field]: value }));
   };
 
   const resetAll = () => {
@@ -235,7 +249,7 @@ export default function ImportTransactionsBody() {
       const sheetName = workbook.SheetNames[0];
       const worksheet = workbook.Sheets[sheetName];
 
-      const jsonData: any[] = XLSX.utils.sheet_to_json(worksheet);
+      const jsonData = XLSX.utils.sheet_to_json<Record<string, unknown>>(worksheet);
       const headersRow = XLSX.utils.sheet_to_json(worksheet, { header: 1 })[0] as string[];
 
       if (!headersRow?.length || !jsonData?.length) {
@@ -283,7 +297,7 @@ export default function ImportTransactionsBody() {
 
   const requiredFieldsMapped = useMemo(() => {
     return ['title', 'amount', 'date', 'transaction_type', 'account'].every(
-      (key) => !!(headersMap as any)[key],
+      (key) => !!headersMap[key as keyof HeadersMap],
     );
   }, [headersMap]);
 
@@ -374,7 +388,7 @@ export default function ImportTransactionsBody() {
   const onSheetChange = useCallback((i: number) => setIsSheetOpen(i !== -1), []);
 
   const renderBackdrop = useCallback(
-    (props: any) => (
+    (props: BottomSheetBackdropProps) => (
       <BottomSheetBackdrop
         {...props}
         pressBehavior="none"
@@ -387,7 +401,7 @@ export default function ImportTransactionsBody() {
   );
 
   const renderPreviewItem = useCallback(
-    ({ item }: any) => (
+    ({ item }: { item: ImportRow }) => (
       <View style={[styles.itemContainer, { backgroundColor: colors.bottomBarBackground }]}>
         <View style={styles.left}>
           <View>
@@ -645,7 +659,7 @@ export default function ImportTransactionsBody() {
                   sheetTitle="Choose account"
                   options={accounts.map((a) => ({ key: a.exp_ba_id, value: a.exp_ba_name }))}
                   onChange={(v) => onChangeMap('account', v)}
-                  value={headersMap?.account as any}
+                  value={headersMap?.account ?? ''}
                   placeholder="Select an account"
                   showDivider={false}
                 />
@@ -898,7 +912,7 @@ export default function ImportTransactionsBody() {
                     Preview
                   </Text>
                   <Spacer height={6} />
-                  {validRows.slice(0, 3).map((item: any, idx: number) => (
+                  {validRows.slice(0, 3).map((item: ImportRow, idx: number) => (
                     <View key={idx} style={{ marginBottom: 8 }}>
                       {renderPreviewItem({ item })}
                     </View>

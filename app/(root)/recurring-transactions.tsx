@@ -151,7 +151,7 @@ export default function RecurringTransactions() {
             showsVerticalScrollIndicator={false}
             data={[1]}
             keyExtractor={() => 'page-wrapper'}
-            renderItem={null as any}
+            renderItem={() => null}
             contentContainerStyle={{ paddingBottom: 50, paddingTop: 5, paddingHorizontal: 15 }}
             refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
             ListHeaderComponent={

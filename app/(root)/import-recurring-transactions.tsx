@@ -202,7 +202,7 @@ export default function ImportRecurringTransactions() {
             showsVerticalScrollIndicator={false}
             data={[1]}
             keyExtractor={() => 'page-wrapper'}
-            renderItem={null as any}
+            renderItem={() => null}
             contentContainerStyle={{ paddingBottom: 50, paddingTop: 5, paddingHorizontal: 15 }}
             ListHeaderComponent={
               activeTransactions.length === 0 ? (

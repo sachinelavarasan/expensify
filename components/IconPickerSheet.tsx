@@ -5,6 +5,7 @@ import {
   BottomSheetModal,
   BottomSheetScrollView,
 } from '@gorhom/bottom-sheet';
+import type { BottomSheetBackdropProps } from '@gorhom/bottom-sheet';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { MaterialIcons } from '@expo/vector-icons';
 import { useThemeContext } from '@/contexts/ThemedContext';
@@ -51,7 +52,7 @@ export default function IconPickerSheet({
   const previewIconColor = previewColor || colors.categoryFallbackIcon;
 
   const renderBackdrop = useCallback(
-    (props: any) => (
+    (props: BottomSheetBackdropProps) => (
       <BottomSheetBackdrop
         {...props}
         pressBehavior="close"
@@ -113,7 +114,7 @@ export default function IconPickerSheet({
                           { backgroundColor: `${previewIconColor}2E` },
                           active && { borderWidth: 2, borderColor: colors.primary },
                         ]}>
-                        <MaterialIcons name={iconName as any} size={20} color={previewIconColor} />
+                        <MaterialIcons name={iconName as React.ComponentProps<typeof MaterialIcons>['name']} size={20} color={previewIconColor} />
                         {active && (
                           <View
                             style={[

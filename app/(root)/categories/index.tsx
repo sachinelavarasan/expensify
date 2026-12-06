@@ -175,7 +175,7 @@ export default function Category() {
             item.exp_tc_transaction_type === 2 && item.exp_tc_user_id !== null,
         )
         .sort(
-          (a: { exp_tc_sort_order: any }, b: { exp_tc_sort_order: any }) =>
+          (a: ICategoryWithCount, b: ICategoryWithCount) =>
             Number(a.exp_tc_sort_order) - Number(b.exp_tc_sort_order),
         ),
     [categories],
@@ -189,7 +189,7 @@ export default function Category() {
             item.exp_tc_transaction_type === 1 && item.exp_tc_user_id !== null,
         )
         .sort(
-          (a: { exp_tc_sort_order: any }, b: { exp_tc_sort_order: any }) =>
+          (a: ICategoryWithCount, b: ICategoryWithCount) =>
             Number(a.exp_tc_sort_order) - Number(b.exp_tc_sort_order),
         ),
     [categories],

@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useEffect, useRef, useState, ReactNode } from 'react';
 import { AppState } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import * as Notifications from 'expo-notifications';
 import { useQueryClient } from '@tanstack/react-query';
 
 import { getStoredTokens, setStoredTokens, clearStoredTokens } from '@/lib/secureStorage';
@@ -9,10 +10,11 @@ import { useNotification } from '@/contexts/NotificationContext';
 import { useEnableNotificationToken, useDisableNotificationToken } from '@/hooks/useSettings';
 import { showToast } from '@/components/ToastMessage';
 import { syncPlannedPaymentReminders } from '@/utils/plannedPaymentReminders';
+import { syncDebtReminders } from '@/utils/debtReminders';
 import { refreshHomeWidget, resetHomeWidget } from '@/widgets/refreshWidget';
 import { clearQuickActions, enableQuickActions } from '@/utils/quickActions';
 import { clearLastTransactionDefaults } from '@/utils/lastTransactionDefaults';
-import { ONBOARDING_DISMISSED_KEY } from '@/utils/onboarding';
+import { THEME_STORAGE_KEY } from '@/contexts/ThemedContext';
 
 interface AuthTokens {
   accessToken: string;
@@ -24,6 +26,21 @@ interface AuthContextType {
   isSignedIn: boolean;
   signIn: (tokens: AuthTokens) => Promise<void>;
   signOut: () => Promise<void>;
+}
+
+// Everything a signed-in person leaves on the phone, removed on every kind of
+// sign-out (Logout button, "Forgot PIN?", or the server ending the session),
+// so the next person - or nobody - sees none of it and gets none of their
+// reminders. Only the light/dark theme is kept: it's a device preference.
+async function clearLocalUserData() {
+  await Promise.allSettled([
+    // Daily, payment and debt reminders all live in the OS schedule.
+    Notifications.cancelAllScheduledNotificationsAsync(),
+    (async () => {
+      const keys = await AsyncStorage.getAllKeys();
+      await AsyncStorage.removeMany(keys.filter((key) => key !== THEME_STORAGE_KEY));
+    })(),
+  ]);
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -67,8 +84,7 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
       resetHomeWidget();
       clearQuickActions();
       clearLastTransactionDefaults();
-      // Per-person choice - the next account signed in on this phone decides for itself.
-      AsyncStorage.removeItem(ONBOARDING_DISMISSED_KEY).catch(() => {});
+      await clearLocalUserData();
     } finally {
       isSigningOutRef.current = false;
     }
@@ -86,6 +102,7 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
   useEffect(() => {
     if (isSignedIn) {
       syncPlannedPaymentReminders();
+      syncDebtReminders();
       // Covers both fresh sign-in and session restore on launch.
       enableQuickActions();
     }
@@ -95,6 +112,7 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
     const subscription = AppState.addEventListener('change', (nextState) => {
       if (nextState === 'active' && isSignedIn) {
         syncPlannedPaymentReminders();
+        syncDebtReminders();
       }
       // One widget refresh per visit, when the user leaves the app - picks up
       // everything they added/edited without an API call per mutation.

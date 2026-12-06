@@ -210,6 +210,50 @@ export type CreateDebtDto = Pick<
 export type UpdateDebtDto = Partial<CreateDebtDto>;
 export type CreateRepaymentDto = Pick<IDebtRepayment, 'exp_dr_amount' | 'exp_dr_date' | 'exp_dr_note'>;
 
+export interface IGoal {
+  exp_gl_id: string;
+  exp_gl_user_id: string;
+  exp_gl_name: string;
+  exp_gl_target_amount: string;
+  exp_gl_target_date?: string | null;
+  exp_gl_icon?: string | null;
+  exp_gl_color?: string | null;
+  exp_gl_note?: string | null;
+  exp_gl_created_at: string;
+  exp_gl_updated_at?: string | null;
+  // List endpoint aggregates.
+  saved_amount: string;
+  first_contribution_date: string | null;
+  contribution_count: number;
+}
+
+export interface IGoalContribution {
+  exp_gc_id: string;
+  exp_gc_goal_id: string;
+  // Negative = withdrawal.
+  exp_gc_amount: string;
+  exp_gc_date: string;
+  exp_gc_account_id?: string | null;
+  exp_gc_note?: string | null;
+  exp_gc_created_at: string;
+  account_name?: string | null;
+}
+
+export interface IGoalDetail extends Omit<IGoal, 'saved_amount' | 'first_contribution_date' | 'contribution_count'> {
+  contributions: IGoalContribution[];
+  savedAmount: number;
+}
+
+export type CreateGoalDto = Pick<
+  IGoal,
+  'exp_gl_name' | 'exp_gl_target_amount' | 'exp_gl_target_date' | 'exp_gl_icon' | 'exp_gl_note'
+>;
+export type UpdateGoalDto = Partial<CreateGoalDto>;
+export type CreateGoalContributionDto = Pick<
+  IGoalContribution,
+  'exp_gc_amount' | 'exp_gc_date' | 'exp_gc_account_id' | 'exp_gc_note'
+>;
+
 export interface IRecurringTransaction {
   exp_rt_id: string;
   exp_rt_title: string;

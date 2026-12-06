@@ -182,7 +182,7 @@ const TransactionFilters = ({
         }>
         <SearchBar
           searchPhrase={draft.search}
-          onChange={(e: any) => {
+          onChange={(e: string) => {
             setDraft((prev) => ({ ...prev, search: e }));
           }}
         />

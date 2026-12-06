@@ -8,6 +8,7 @@ import BottomSheet, {
   BottomSheetSectionList,
   BottomSheetModal,
 } from '@gorhom/bottom-sheet';
+import type { BottomSheetBackdropProps } from '@gorhom/bottom-sheet';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { IBudget, Itransaction } from '@/types';
 import { ThemeColors } from '@/utils/Colors';
@@ -35,7 +36,7 @@ export function BudgetedCategoriesList({
 }) {
   return (
     <View>
-      {budgetedCategories.map((category: any) => (
+      {budgetedCategories.map((category) => (
         <CollapsibleCategoryCard
           key={category.categoryId}
           category={category}
@@ -99,7 +100,7 @@ function CollapsibleCategoryCard({
   }, []);
 
   const renderBackdrop = useCallback(
-    (props: any) => (
+    (props: BottomSheetBackdropProps) => (
       <BottomSheetBackdrop
         {...props}
         pressBehavior="none"

@@ -1,6 +1,7 @@
 import React, { useCallback, useRef } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { BottomSheetBackdrop, BottomSheetFlatList, BottomSheetModal } from '@gorhom/bottom-sheet';
+import type { BottomSheetBackdropProps } from '@gorhom/bottom-sheet';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { MaterialIcons } from '@expo/vector-icons';
 import { useThemeContext } from '@/contexts/ThemedContext';
@@ -9,8 +10,8 @@ import { Spacing } from '@/utils/Spacing';
 import RowField from '@/components/RowField';
 
 interface Option {
-  key: any;
-  value: any;
+  key: string | number;
+  value: string;
 }
 
 interface Props {
@@ -60,7 +61,7 @@ export default function RowSelectInput({
   }, []);
 
   const renderBackdrop = useCallback(
-    (props: any) => (
+    (props: BottomSheetBackdropProps) => (
       <BottomSheetBackdrop
         {...props}
         pressBehavior="close"

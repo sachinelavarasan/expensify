@@ -39,7 +39,6 @@ export async function registerForPushNotificationsAsync() {
       await setAsyncValue('@fcm_token', pushTokenString);
       return pushTokenString;
     } catch (e: unknown) {
-      console.log(e);
       throw new Error(`${e}`);
     }
   } else {
@@ -72,4 +71,20 @@ export async function registerForPushNotificationsCheck() {
     return false;
   }
   return true;
+}
+
+// Same channel setup as above, but never prompts and never alerts: for
+// background work (reminder resyncs on launch/foreground, budget alerts)
+// that must stay silent when the user has turned notifications off.
+export async function hasNotificationPermission(): Promise<boolean> {
+  if (Platform.OS === 'android') {
+    await Notifications.setNotificationChannelAsync('default', {
+      name: 'default',
+      importance: Notifications.AndroidImportance.MAX,
+      vibrationPattern: [0, 250, 250, 250],
+      lightColor: NotificationChannelColor,
+    });
+  }
+  const { status } = await Notifications.getPermissionsAsync();
+  return status === 'granted';
 }

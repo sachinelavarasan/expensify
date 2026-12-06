@@ -11,10 +11,6 @@ export const useEnableNotificationToken = () => {
       return res.data;
     },
 
-    onSuccess: () => {
-      console.log('Notification token enabled');
-    },
-
     onError: (err) => {
       console.error('Enable token error:', (err as Error).message);
     },
@@ -30,10 +26,6 @@ export const useDisableNotificationToken = () => {
       return res.data;
     },
 
-    onSuccess: () => {
-      console.log('Notification token disabled');
-    },
-
     onError: (err) => {
       console.error('Disable token error:', (err as Error).message);
     },
@@ -45,10 +37,6 @@ export const useUserSettingChanges = () => {
     mutationFn: async (data: Partial<IExpUser>) => {
       const res = await apiClient.post('/expensify/setting-changes', data);
       return res.data;
-    },
-
-    onSuccess: () => {
-      console.log('Setting has been updated');
     },
 
     onError: (err) => {

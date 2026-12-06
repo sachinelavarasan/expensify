@@ -1,6 +1,6 @@
 import { LogBox } from 'react-native';
-import { useEffect } from 'react';
-import { Stack } from 'expo-router';
+import { useEffect, useRef } from 'react';
+import { Stack, useRouter } from 'expo-router';
 import { QueryClient, onlineManager } from '@tanstack/react-query';
 import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client';
 import { createAsyncStoragePersister } from '@tanstack/query-async-storage-persister';
@@ -15,6 +15,8 @@ import ToastMessage from '@/components/ToastMessage';
 import { NotificationProvider } from '@/contexts/NotificationContext';
 import { AuthProvider, useAuthContext } from '@/contexts/AuthContext';
 import { ThemeProvider, useThemeContext } from '@/contexts/ThemedContext';
+import { AppLockProvider, useAppLock } from '@/contexts/AppLockContext';
+import AppLockScreen from '@/components/AppLockScreen';
 import NetworkInfoModal from '@/components/NetworkInfoModal';
 import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
 import { loadCurrencySettings } from '@/utils/functions';
@@ -28,8 +30,8 @@ configureReanimatedLogger({
 LogBox.ignoreLogs(['Warning: ...']);
 LogBox.ignoreAllLogs();
 const error = console.error;
-console.error = (...args: any) => {
-  if (/defaultProps/.test(args[0])) return;
+console.error = (...args: unknown[]) => {
+  if (/defaultProps/.test(String(args[0]))) return;
   error(...args);
 };
 
@@ -81,7 +83,9 @@ export default function RootLayout() {
       persistOptions={{ persister: asyncStoragePersister, maxAge: ONE_DAY }}>
       <NotificationProvider>
         <AuthProvider>
-          <LayoutBuilder />
+          <AppLockProvider>
+            <LayoutBuilder />
+          </AppLockProvider>
         </AuthProvider>
       </NotificationProvider>
     </PersistQueryClientProvider>
@@ -89,7 +93,11 @@ export default function RootLayout() {
 }
 
 function LayoutBuilder() {
-  const { isBootstrapping } = useAuthContext();
+  const { isBootstrapping: isAuthBootstrapping } = useAuthContext();
+  const { ready: lockReady } = useAppLock();
+  // Keep the splash up until we know whether to show the PIN gate, so app
+  // content never flashes before the lock screen.
+  const isBootstrapping = isAuthBootstrapping || !lockReady;
 
   const [fontsLoaded] = useFonts({
     'Inter-100': require('../assets/fonts/Inter-Thin.ttf'),
@@ -121,6 +129,7 @@ function LayoutBuilder() {
             <>
               <AppStack />
               <NetworkInfoModal />
+              <AppLockScreen />
             </>
           ) : null}
           <ToastMessage />
@@ -133,6 +142,7 @@ function LayoutBuilder() {
 function AppStack() {
   const { colors } = useThemeContext();
   useOtaUpdatePrompt();
+  useLoginRedirectOnSignOut();
 
   return (
     <Stack
@@ -140,7 +150,10 @@ function AppStack() {
       <Stack.Screen name="(root)/(auth)" options={{ headerShown: false }} />
       <Stack.Screen name="(root)/dashboard" options={{ headerShown: false }} />
       <Stack.Screen name="(root)/transaction" options={{ headerShown: false }} />
-      <Stack.Screen name="(root)/onboarding" options={{ headerShown: false, gestureEnabled: false }} />
+      <Stack.Screen
+        name="(root)/onboarding"
+        options={{ headerShown: false, gestureEnabled: false }}
+      />
 
       <Stack.Screen name="(root)/settings" />
       <Stack.Screen name="(root)/categories/index" />
@@ -154,4 +167,20 @@ function AppStack() {
       <Stack.Screen name="(root)/categories/[id]" />
     </Stack>
   );
+}
+
+// Any sign-out (Logout button, "Forgot PIN?", or the server rejecting the
+// session) lands on the login screen, whatever screen the user was on.
+function useLoginRedirectOnSignOut() {
+  const { isSignedIn } = useAuthContext();
+  const router = useRouter();
+  const wasSignedIn = useRef(isSignedIn);
+
+  useEffect(() => {
+    if (wasSignedIn.current && !isSignedIn) {
+      if (router.canDismiss()) router.dismissAll();
+      router.replace('/(root)/(auth)/login');
+    }
+    wasSignedIn.current = isSignedIn;
+  }, [isSignedIn, router]);
 }

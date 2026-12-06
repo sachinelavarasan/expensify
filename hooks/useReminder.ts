@@ -30,7 +30,6 @@ export function useReminderSettings() {
         for (const n of existing) {
           if (n.identifier === 'Reminder') {
             await Notifications.cancelScheduledNotificationAsync(n.identifier);
-            console.log(`Cancelled existing notification: ${n.identifier}`);
           }
         }
         return;
@@ -68,7 +67,6 @@ export function useReminderSettings() {
       for (const n of existing) {
         if (n.identifier === 'Reminder') {
           await Notifications.cancelScheduledNotificationAsync(n.identifier);
-          console.log(`Cancelled existing notification: ${n.identifier}`);
         }
       }
 
@@ -89,8 +87,6 @@ export function useReminderSettings() {
       await AsyncStorage.setItem('reminder-enable', JSON.stringify(true));
       setEnabled(true);
       setTime(displayTime)
-
-      console.log(`Scheduled notification for ${displayTime}`);
     } catch (error) {
       console.error('Failed to schedule reminder', error);
     }
