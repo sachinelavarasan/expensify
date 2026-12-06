@@ -54,7 +54,8 @@ export default {
           "backgroundColor": "#F5F6FA",
           "dark": {
             "image": "./assets/images/logo-transparent-dark.png",
-            "backgroundColor": "#102A54"
+            // Matches DarkColors.background so launch doesn't jump navy -> graphite.
+            "backgroundColor": "#0D0F16"
           }
         }
       ],

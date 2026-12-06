@@ -11,6 +11,7 @@ import type { BottomSheetBackdropProps } from '@gorhom/bottom-sheet';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { IBudget, Itransaction } from '@/types';
 import { ThemeColors } from '@/utils/Colors';
+import { useThemeContext } from '@/contexts/ThemedContext';
 import { format } from 'date-fns';
 import TransactionCard from './TransactionCard';
 import CategoryTrendSparkline from './CategoryTrendSparkline';
@@ -76,6 +77,7 @@ function CollapsibleCategoryCard({
   const contentHeight = useRef(0);
   const validSheetRef = useRef<BottomSheetModal>(null);
   const insets = useSafeAreaInsets();
+  const { categoryColor } = useThemeContext();
 
   const limit = Number(category.budgetAmount);
   const spent = category.totalAmount;
@@ -83,7 +85,7 @@ function CollapsibleCategoryCard({
   const isExceeded = spent > limit;
   const isNear = !isExceeded && usedPct >= BUDGET_ALERT_THRESHOLD;
   const barColor = isExceeded ? colors.danger : isNear ? colors.favorite : colors.primary;
-  const iconColor = category.iconBg || colors.categoryFallbackIcon;
+  const iconColor = categoryColor(category.iconBg);
 
   const statusText = isExceeded
     ? `Over by ${formatToCurrency(spent - limit)}`

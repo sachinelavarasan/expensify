@@ -36,8 +36,8 @@ const TransactionCard = ({
   onPress?: () => void;
   onLongPress?: () => void;
 }) => {
-  const { colors } = useThemeContext();
-  const iconColor = exp_tc_icon_bg_color || colors.categoryFallbackIcon;
+  const { colors, categoryColor } = useThemeContext();
+  const iconColor = categoryColor(exp_tc_icon_bg_color);
 
   // A transfer has no meaningful category (it moves money between the
   // user's own accounts) - show which accounts it moved between instead.

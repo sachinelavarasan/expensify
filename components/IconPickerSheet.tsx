@@ -43,13 +43,13 @@ export default function IconPickerSheet({
   showDivider,
   error,
 }: Props) {
-  const { colors } = useThemeContext();
+  const { colors, categoryColor } = useThemeContext();
   const insets = useSafeAreaInsets();
   const sheetRef = useRef<BottomSheetModal>(null);
 
   const open = useCallback(() => sheetRef.current?.present(), []);
   const close = useCallback(() => sheetRef.current?.dismiss(), []);
-  const previewIconColor = previewColor || colors.categoryFallbackIcon;
+  const previewIconColor = categoryColor(previewColor);
 
   const renderBackdrop = useCallback(
     (props: BottomSheetBackdropProps) => (

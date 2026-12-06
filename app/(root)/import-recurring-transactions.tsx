@@ -22,7 +22,7 @@ import { Spacing } from '@/utils/Spacing';
 import { FontSize } from '@/utils/Typography';
 
 export default function ImportRecurringTransactions() {
-  const { colors } = useThemeContext();
+  const { colors, categoryColor } = useThemeContext();
   const router = useRouter();
   const { recurringTransactions, loading, isError, refetch } = useRecurringTransactions();
   const { mutateAsync: importRecurringTransactions, isPending: isImporting } =
@@ -115,7 +115,7 @@ export default function ImportRecurringTransactions() {
     const frequencyLabel =
       recurringFrequencyType.find((freq) => freq.id === item.exp_rt_frequency)?.label ||
       item.exp_rt_frequency;
-    const iconColor = item.exp_tc_icon_bg_color || colors.categoryFallbackIcon;
+    const iconColor = categoryColor(item.exp_tc_icon_bg_color);
 
     return (
       <TouchableOpacity

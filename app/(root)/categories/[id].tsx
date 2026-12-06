@@ -38,7 +38,7 @@ import { cardSurface } from '@/utils/cardSurface';
 
 const Category = () => {
   const router = useRouter();
-  const { colors } = useThemeContext();
+  const { colors, categoryColor } = useThemeContext();
 
   const { id, data } = useLocalSearchParams<{ id: string; data?: string }>();
   const { mutateAsync: addCategory, isPending: isAdding } = useAddCategory();
@@ -70,7 +70,7 @@ const Category = () => {
           exp_tc_transaction_type: 1,
         },
   );
-  const heroIconColor = categoryDetail.exp_tc_icon_bg_color || colors.categoryFallbackIcon;
+  const heroIconColor = categoryColor(categoryDetail.exp_tc_icon_bg_color);
 
   const onSelect = (key: string, data: string | number) => {
     setCategoryDetail((state) => ({

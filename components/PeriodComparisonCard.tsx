@@ -100,8 +100,8 @@ function CategoryRow({
   tone: string;
   divider: boolean;
 }) {
-  const { colors } = useThemeContext();
-  const iconColor = row.color || colors.categoryFallbackIcon;
+  const { colors, categoryColor } = useThemeContext();
+  const iconColor = categoryColor(row.color);
 
   return (
     <View

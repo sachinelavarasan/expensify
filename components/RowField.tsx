@@ -6,6 +6,8 @@ import { Spacing } from '@/utils/Spacing';
 
 interface Props {
   icon?: React.ReactNode;
+  /** Fill behind the icon; defaults to the neutral bar background. */
+  iconBackground?: string;
   label?: string;
   error?: string | null;
   trailing?: React.ReactNode;
@@ -21,6 +23,7 @@ interface Props {
 // as one consistent row style instead of a mix of boxed inputs.
 export default function RowField({
   icon,
+  iconBackground,
   label,
   error,
   trailing,
@@ -43,7 +46,9 @@ export default function RowField({
           },
         ]}>
         {icon ? (
-          <View style={[styles.icon, { backgroundColor: colors.barBackground }]}>{icon}</View>
+          <View style={[styles.icon, { backgroundColor: iconBackground ?? colors.barBackground }]}>
+            {icon}
+          </View>
         ) : null}
         <View style={styles.content}>
           {label ? (

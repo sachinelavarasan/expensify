@@ -19,8 +19,8 @@ export default function CategorySuggestionChip({
   onPress,
   onDismiss,
 }: Props) {
-  const { colors } = useThemeContext();
-  const chipIconColor = iconBgColor || colors.categoryFallbackIcon;
+  const { colors, categoryColor } = useThemeContext();
+  const chipIconColor = categoryColor(iconBgColor);
 
   return (
     <View

@@ -16,31 +16,31 @@ export default function ImportSummaryCard({ count, income, expense }: Props) {
   const { colors } = useThemeContext();
 
   return (
-    <View style={[styles.card, { backgroundColor: colors.primary }]}>
-      <Text style={[styles.label, { color: colors.onPrimary }]}>Importing This Month</Text>
-      <Text style={[styles.count, { color: colors.onPrimary }]}>
+    <View style={[styles.card, { backgroundColor: colors.heroBg }]}>
+      <Text style={[styles.label, { color: colors.onHero }]}>Importing This Month</Text>
+      <Text style={[styles.count, { color: colors.onHero }]}>
         {count} transaction{count === 1 ? '' : 's'}
       </Text>
 
       <View style={styles.row}>
-        <View style={[styles.stat, styles.statPill]}>
-          <View style={[styles.dot, { backgroundColor: colors.onPrimarySubtle }]}>
-            <Feather name="arrow-down-left" size={11} color={colors.onPrimary} />
+        <View style={[styles.stat, styles.statPill, { backgroundColor: colors.onHeroSubtle }]}>
+          <View style={[styles.dot, { backgroundColor: colors.onHeroSubtle }]}>
+            <Feather name="arrow-down-left" size={11} color={colors.onHero} />
           </View>
           <View>
-            <Text style={[styles.statLabel, { color: colors.onPrimary }]}>Income</Text>
-            <Text style={[styles.statValue, { color: colors.onPrimary }]} numberOfLines={1}>
+            <Text style={[styles.statLabel, { color: colors.onHero }]}>Income</Text>
+            <Text style={[styles.statValue, { color: colors.onHero }]} numberOfLines={1}>
               {formatToCurrency(income)}
             </Text>
           </View>
         </View>
-        <View style={[styles.stat, styles.statPill]}>
-          <View style={[styles.dot, { backgroundColor: colors.onPrimarySubtle }]}>
-            <Feather name="arrow-up-right" size={11} color={colors.onPrimary} />
+        <View style={[styles.stat, styles.statPill, { backgroundColor: colors.onHeroSubtle }]}>
+          <View style={[styles.dot, { backgroundColor: colors.onHeroSubtle }]}>
+            <Feather name="arrow-up-right" size={11} color={colors.onHero} />
           </View>
           <View>
-            <Text style={[styles.statLabel, { color: colors.onPrimary }]}>Expense</Text>
-            <Text style={[styles.statValue, { color: colors.onPrimary }]} numberOfLines={1}>
+            <Text style={[styles.statLabel, { color: colors.onHero }]}>Expense</Text>
+            <Text style={[styles.statValue, { color: colors.onHero }]} numberOfLines={1}>
               {formatToCurrency(expense)}
             </Text>
           </View>
@@ -79,7 +79,6 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   statPill: {
-    backgroundColor: 'rgba(255,255,255,0.14)',
     borderRadius: 14,
     padding: 10,
   },

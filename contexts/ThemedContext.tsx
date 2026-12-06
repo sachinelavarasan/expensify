@@ -3,6 +3,7 @@ import { ColorSchemeName, useColorScheme } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as SystemUI from 'expo-system-ui';
 import { LightColors, DarkColors, ThemeColors } from '../utils/Colors';
+import { readableOn } from '../utils/readableColor';
 
 type Theme = 'light' | 'dark';
 /** What the user picked; 'system' follows the phone's light/dark setting. */
@@ -16,6 +17,12 @@ interface ThemeContextType {
   toggleTheme: () => void;
   colorScheme: ColorSchemeName;
   colors: ThemeColors;
+  /**
+   * Colour to DRAW a category's icon with: the stored colour (or the
+   * fallback), lifted for contrast in dark mode only. Light mode returns it
+   * unchanged. Never save the result - it's display-only.
+   */
+  categoryColor: (raw?: string | null) => string;
 }
 
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
@@ -59,6 +66,10 @@ export const ThemeProvider = ({ children }: { children: React.ReactNode }) => {
       toggleTheme,
       colorScheme: theme,
       colors: themeColors,
+      categoryColor: (raw?: string | null) => {
+        const color = raw || themeColors.categoryFallbackIcon;
+        return theme === 'dark' ? readableOn(color, themeColors.cardBg) : color;
+      },
     }),
     // eslint-disable-next-line react-hooks/exhaustive-deps -- setters only depend on state listed here
     [theme, preference, themeColors],

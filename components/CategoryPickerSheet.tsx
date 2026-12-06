@@ -1,17 +1,20 @@
-import React, { useCallback, useMemo, useRef } from 'react';
+import React, { useCallback, useMemo, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { BottomSheetBackdrop, BottomSheetModal, BottomSheetView } from '@gorhom/bottom-sheet';
+import {
+  BottomSheetBackdrop,
+  BottomSheetModal,
+  BottomSheetScrollView,
+  BottomSheetTextInput,
+} from '@gorhom/bottom-sheet';
 import type { BottomSheetBackdropProps } from '@gorhom/bottom-sheet';
-import { ScrollView } from 'react-native-gesture-handler';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { MaterialIcons } from '@expo/vector-icons';
+import { Ionicons, MaterialIcons } from '@expo/vector-icons';
 import { useThemeContext } from '@/contexts/ThemedContext';
 import { FontSize } from '@/utils/Typography';
 import { Spacing } from '@/utils/Spacing';
 import RowField from '@/components/RowField';
 import { getCategoryIconName } from '@/utils/categoryIcon';
-import { toColumnMajorOrder } from '@/utils/gridLayout';
-import { ICategory } from '@/types';
+import { ICategory, ICategoryWithCount } from '@/types';
 
 interface Props {
   icon?: React.ReactNode;
@@ -22,30 +25,17 @@ interface Props {
   onAddCategory: () => void;
   error?: string | null;
   placeholder?: string;
+  /** AI-suggested category id; shown first in "Suggested" with an AI tag. */
+  suggestedId?: string | null;
 }
 
-const GRID_ROWS = 4;
-const ITEM_WIDTH = 68;
-const ITEM_HEIGHT = 78;
-const ITEM_LABEL_WIDTH = 64;
-const AVATAR_SIZE = 42;
-const ROW_GAP = Spacing.sm;
-const COLUMN_GAP = 0;
-const COLUMN_PITCH = ITEM_WIDTH + COLUMN_GAP;
-// The grid's height is fixed regardless of category count (it only grows
-// horizontally), so the sheet's total height is fully predictable - a fixed
-// snap point avoids both dynamic-sizing's overflow risk on short screens and
-// the gesture hand-off issues that came with it. Row gap has to be folded
-// into this height, or the 4th item per column would overflow the container
-// and wrap into the next column early, throwing off the "4 rows" layout.
-const HEADER_BLOCK_HEIGHT = 46;
-const GRID_BLOCK_HEIGHT = GRID_ROWS * ITEM_HEIGHT + (GRID_ROWS - 1) * ROW_GAP;
+const SUGGESTED_MAX = 3;
+const TILE_SIZE = 56;
 
-// Same trigger-row + bottom-sheet shape as RowSelectInput, but the sheet body
-// is a grid instead of a flat list - categories read better as icons than as
-// a text list, and a fixed-row, horizontally-scrolling grid (flexWrap on a
-// column-direction container) shows far more options per screen than the
-// inline CategorySelector strip this replaces here.
+// Bottom-sheet category picker: search, a "Suggested" row (AI pick + most
+// used), then every category in a vertical 4-column grid. The selected tile
+// fills with its own colour. Category colours go through categoryColor() so
+// dark swatches stay visible in dark mode.
 export default function CategoryPickerSheet({
   icon,
   label,
@@ -55,31 +45,46 @@ export default function CategoryPickerSheet({
   onAddCategory,
   error,
   placeholder = 'Choose a category',
+  suggestedId,
 }: Props) {
-  const { colors } = useThemeContext();
+  const { colors, categoryColor } = useThemeContext();
   const insets = useSafeAreaInsets();
   const sheetRef = useRef<BottomSheetModal>(null);
+  const [query, setQuery] = useState('');
 
-  const snapPoints = useMemo(
-    () => [Spacing.lg + HEADER_BLOCK_HEIGHT + GRID_BLOCK_HEIGHT + 20 + insets.bottom],
-    [insets.bottom],
-  );
+  const snapPoints = useMemo(() => ['85%'], []);
 
   const selected = categories.find((item) => item.exp_tc_id === value);
+  const selectedColor = selected ? categoryColor(selected.exp_tc_icon_bg_color) : undefined;
 
-  // The selected category leads the grid so it's the first thing you see on
-  // reopen; everything else keeps the user's own category ordering.
-  const orderedCategories = useMemo(() => {
-    const sorted = [...categories].sort((a, b) => a.exp_tc_sort_order - b.exp_tc_sort_order);
-    if (!value) return sorted;
-    const rest = sorted.filter((item) => item.exp_tc_id !== value);
-    return selected ? [selected, ...rest] : sorted;
-  }, [categories, value, selected]);
-
-  const gridEntries = useMemo(
-    () => toColumnMajorOrder(orderedCategories, GRID_ROWS),
-    [orderedCategories],
+  const ordered = useMemo(
+    () => [...categories].sort((a, b) => a.exp_tc_sort_order - b.exp_tc_sort_order),
+    [categories],
   );
+
+  const q = query.trim().toLowerCase();
+  const filtered = useMemo(
+    () => (q ? ordered.filter((c) => c.exp_tc_label.toLowerCase().includes(q)) : ordered),
+    [ordered, q],
+  );
+
+  // AI pick first (if it's in this list), then the most-used categories by
+  // all-time transaction count - already on the categories response, so no
+  // extra request. Categories with no transactions are never "suggested".
+  const suggested = useMemo(() => {
+    const out: { item: ICategory; ai: boolean }[] = [];
+    const ai = suggestedId ? categories.find((c) => c.exp_tc_id === suggestedId) : undefined;
+    if (ai) out.push({ item: ai, ai: true });
+    const byUse = categories
+      .map((c) => ({ c, n: Number((c as Partial<ICategoryWithCount>).transaction_count) || 0 }))
+      .filter(({ c, n }) => n > 0 && c.exp_tc_id !== ai?.exp_tc_id)
+      .sort((a, b) => b.n - a.n);
+    for (const { c } of byUse) {
+      if (out.length >= SUGGESTED_MAX) break;
+      out.push({ item: c, ai: false });
+    }
+    return out;
+  }, [categories, suggestedId]);
 
   const open = useCallback(() => {
     sheetRef.current?.present();
@@ -88,6 +93,16 @@ export default function CategoryPickerSheet({
   const close = useCallback(() => {
     sheetRef.current?.dismiss();
   }, []);
+
+  const pick = (id: string) => {
+    onSelect(id);
+    close();
+  };
+
+  const addCategory = () => {
+    close();
+    onAddCategory();
+  };
 
   const renderBackdrop = useCallback(
     (props: BottomSheetBackdropProps) => (
@@ -105,7 +120,18 @@ export default function CategoryPickerSheet({
   return (
     <>
       <RowField
-        icon={icon}
+        icon={
+          selected && selectedColor ? (
+            <MaterialIcons
+              name={getCategoryIconName(selected.exp_tc_icon)}
+              size={18}
+              color={selectedColor}
+            />
+          ) : (
+            icon
+          )
+        }
+        iconBackground={selectedColor ? `${selectedColor}2E` : undefined}
         label={label}
         error={error}
         onPress={open}
@@ -120,80 +146,189 @@ export default function CategoryPickerSheet({
       <BottomSheetModal
         ref={sheetRef}
         snapPoints={snapPoints}
+        enableDynamicSizing={false}
+        keyboardBehavior="extend"
+        keyboardBlurBehavior="restore"
+        android_keyboardInputMode="adjustResize"
+        onDismiss={() => setQuery('')}
         backdropComponent={renderBackdrop}
-        backgroundStyle={{ backgroundColor: colors.cardBg }}
-        handleComponent={null}>
-        <BottomSheetView style={[styles.sheetContent, { paddingBottom: insets.bottom }]}>
-          <View style={styles.sheetHeader}>
-            <View style={styles.sheetHeaderSide} />
-            <Text style={[styles.sheetTitle, { color: colors.title }]}>Choose a category</Text>
-            <View style={[styles.sheetHeaderSide, styles.sheetHeaderSideRight]}>
-              <TouchableOpacity
-                onPress={() => {
-                  close();
-                  onAddCategory();
-                }}
-                hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
-                <Text style={[styles.editLink, { color: colors.primary }]}>Edit</Text>
-              </TouchableOpacity>
-            </View>
+        backgroundStyle={{ backgroundColor: colors.cardBg, borderRadius: 28 }}
+        handleIndicatorStyle={{ backgroundColor: colors.borderColor, width: 40 }}>
+        <View style={styles.header}>
+          <Text style={[styles.title, { color: colors.title }]}>Choose a category</Text>
+          <TouchableOpacity
+            onPress={addCategory}
+            accessibilityRole="button"
+            accessibilityLabel="Edit categories"
+            hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}>
+            <Text style={[styles.editLink, { color: colors.primary }]}>Edit</Text>
+          </TouchableOpacity>
+        </View>
+
+        <View
+          style={[
+            styles.search,
+            { backgroundColor: colors.inputColor, borderColor: colors.borderColor },
+          ]}>
+          <Ionicons name="search" size={17} color={colors.description} />
+          <BottomSheetTextInput
+            value={query}
+            onChangeText={setQuery}
+            placeholder="Search categories"
+            placeholderTextColor={colors.inputPlaceholder}
+            accessibilityLabel="Search categories"
+            autoCorrect={false}
+            returnKeyType="search"
+            style={[styles.searchInput, { color: colors.title }]}
+          />
+          {!!query && (
+            <TouchableOpacity
+              onPress={() => setQuery('')}
+              accessibilityRole="button"
+              accessibilityLabel="Clear search"
+              hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
+              <Ionicons name="close-circle" size={17} color={colors.lighterTitle} />
+            </TouchableOpacity>
+          )}
+        </View>
+
+        <BottomSheetScrollView
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={[styles.scroll, { paddingBottom: insets.bottom + Spacing.xxl }]}>
+          {!q && suggested.length > 0 && (
+            <>
+              <Text style={[styles.sectionLabel, { color: colors.description }]}>SUGGESTED</Text>
+              <View style={styles.pills}>
+                {suggested.map(({ item, ai }) => {
+                  const c = categoryColor(item.exp_tc_icon_bg_color);
+                  const active = item.exp_tc_id === value;
+                  return (
+                    <Pressable
+                      key={item.exp_tc_id}
+                      onPress={() => pick(item.exp_tc_id)}
+                      accessibilityRole="button"
+                      accessibilityState={{ selected: active }}
+                      accessibilityLabel={ai ? `${item.exp_tc_label}, AI suggestion` : item.exp_tc_label}
+                      style={({ pressed }) => [
+                        styles.pill,
+                        { backgroundColor: `${c}24`, borderColor: active ? c : 'transparent' },
+                        pressed && styles.pressed,
+                      ]}>
+                      <MaterialIcons name={getCategoryIconName(item.exp_tc_icon)} size={17} color={c} />
+                      <Text style={[styles.pillText, { color: colors.title }]} numberOfLines={1}>
+                        {item.exp_tc_label}
+                      </Text>
+                      {ai && (
+                        <View style={[styles.aiTag, { backgroundColor: `${colors.primary}1F` }]}>
+                          <Ionicons name="sparkles" size={10} color={colors.primary} />
+                          <Text style={[styles.aiText, { color: colors.primary }]}>AI</Text>
+                        </View>
+                      )}
+                    </Pressable>
+                  );
+                })}
+              </View>
+            </>
+          )}
+
+          <View style={styles.sectionRow}>
+            <Text style={[styles.sectionLabel, styles.sectionLabelFlush, { color: colors.description }]}>
+              {q ? 'RESULTS' : 'ALL CATEGORIES'}
+            </Text>
+            <Text style={[styles.count, { color: colors.description }]}>{filtered.length}</Text>
           </View>
 
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            snapToInterval={COLUMN_PITCH * 4}
-            decelerationRate="fast"
-            disableIntervalMomentum>
-            <View style={[styles.grid, { height: GRID_BLOCK_HEIGHT }]}>
-              {gridEntries.map((item) => {
+          {filtered.length === 0 ? (
+            <View style={styles.empty}>
+              <Text style={[styles.emptyText, { color: colors.description }]}>
+                No category matches “{query.trim()}”
+              </Text>
+              <TouchableOpacity
+                onPress={addCategory}
+                accessibilityRole="button"
+                style={[styles.emptyButton, { backgroundColor: colors.primary }]}>
+                <MaterialIcons name="add" size={18} color={colors.onPrimary} />
+                <Text style={[styles.emptyButtonText, { color: colors.onPrimary }]}>
+                  Add a category
+                </Text>
+              </TouchableOpacity>
+            </View>
+          ) : (
+            <View style={styles.grid}>
+              {filtered.map((item) => {
+                const c = categoryColor(item.exp_tc_icon_bg_color);
                 const active = item.exp_tc_id === value;
-                const itemColor = item.exp_tc_icon_bg_color || colors.categoryFallbackIcon;
                 return (
                   <Pressable
                     key={item.exp_tc_id}
-                    style={styles.gridItem}
-                    onPress={() => {
-                      onSelect(item.exp_tc_id);
-                      close();
-                    }}>
-                    <View
-                      style={[
-                        styles.avatar,
-                        { backgroundColor: `${itemColor}2E` },
-                        active && { borderWidth: 2, borderColor: colors.primary },
-                      ]}>
-                      <MaterialIcons
-                        name={getCategoryIconName(item.exp_tc_icon)}
-                        size={24}
-                        color={itemColor}
-                      />
-                      {active && (
+                    onPress={() => pick(item.exp_tc_id)}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: active }}
+                    accessibilityLabel={item.exp_tc_label}
+                    style={styles.tile}>
+                    {({ pressed }) => (
+                      <>
                         <View
                           style={[
-                            styles.checkBadge,
-                            { backgroundColor: colors.primary, shadowColor: colors.shadow },
+                            styles.square,
+                            { backgroundColor: active ? c : `${c}2E` },
+                            active && { shadowColor: c, ...styles.squareGlow },
+                            pressed && styles.pressed,
                           ]}>
-                          <MaterialIcons name="check" size={11} color={colors.onPrimary} />
+                          <MaterialIcons
+                            name={getCategoryIconName(item.exp_tc_icon)}
+                            size={24}
+                            color={active ? '#FFFFFF' : c}
+                          />
+                          {active && (
+                            <View style={[styles.checkRing, { backgroundColor: colors.cardBg }]}>
+                              <View style={[styles.checkDot, { backgroundColor: c }]}>
+                                <MaterialIcons name="check" size={11} color="#FFFFFF" />
+                              </View>
+                            </View>
+                          )}
                         </View>
-                      )}
-                    </View>
-                    <Text
-                      numberOfLines={2}
-                      ellipsizeMode="tail"
-                      style={[
-                        styles.itemLabel,
-                        { color: active ? colors.title : colors.description },
-                        active && styles.itemLabelActive,
-                      ]}>
-                      {item.exp_tc_label}
-                    </Text>
+                        <Text
+                          numberOfLines={1}
+                          style={[
+                            styles.tileLabel,
+                            { color: active ? colors.title : colors.description },
+                            active && styles.tileLabelActive,
+                          ]}>
+                          {item.exp_tc_label}
+                        </Text>
+                      </>
+                    )}
                   </Pressable>
                 );
               })}
+
+              {!q && (
+                <Pressable
+                  onPress={addCategory}
+                  accessibilityRole="button"
+                  accessibilityLabel="Add a new category"
+                  style={styles.tile}>
+                  {({ pressed }) => (
+                    <>
+                      <View
+                        style={[
+                          styles.square,
+                          styles.newSquare,
+                          { borderColor: colors.inputBorder },
+                          pressed && styles.pressed,
+                        ]}>
+                        <MaterialIcons name="add" size={24} color={colors.primary} />
+                      </View>
+                      <Text style={[styles.tileLabel, { color: colors.primary }]}>New</Text>
+                    </>
+                  )}
+                </Pressable>
+              )}
             </View>
-          </ScrollView>
-        </BottomSheetView>
+          )}
+        </BottomSheetScrollView>
       </BottomSheetModal>
     </>
   );
@@ -204,71 +339,173 @@ const styles = StyleSheet.create({
     fontSize: FontSize.base,
     fontFamily: 'Inter-600',
   },
-  sheetContent: {
-    paddingHorizontal: 24,
-    paddingTop: Spacing.lg,
-  },
-  sheetHeader: {
+  header: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: Spacing.md,
+    justifyContent: 'space-between',
+    paddingHorizontal: Spacing.xxl,
+    paddingTop: Spacing.xs,
+    paddingBottom: Spacing.md,
   },
-  sheetHeaderSide: {
-    flex: 1,
-  },
-  sheetHeaderSideRight: {
-    alignItems: 'flex-end',
-  },
-  sheetTitle: {
-    fontSize: FontSize.md,
+  title: {
+    fontSize: FontSize.lg,
     fontFamily: 'Inter-600',
-    textAlign: 'center',
   },
   editLink: {
     fontSize: FontSize.base,
     fontFamily: 'Inter-500',
   },
-  grid: {
-    flexDirection: 'column',
-    flexWrap: 'wrap',
-    alignContent: 'flex-start',
-    rowGap: ROW_GAP,
-    columnGap: COLUMN_GAP,
-  },
-  gridItem: {
-    width: ITEM_WIDTH,
-    height: ITEM_HEIGHT,
+  search: {
+    flexDirection: 'row',
     alignItems: 'center',
-  },
-  avatar: {
-    width: AVATAR_SIZE,
-    height: AVATAR_SIZE,
+    gap: Spacing.sm,
+    height: 44,
+    marginHorizontal: Spacing.xxl,
+    paddingHorizontal: 14,
     borderRadius: 14,
-    alignItems: 'center',
-    justifyContent: 'center',
+    borderWidth: 1,
   },
-  checkBadge: {
-    position: 'absolute',
-    bottom: -2,
-    right: -2,
-    width: 18,
-    height: 18,
-    borderRadius: 9,
-    alignItems: 'center',
-    justifyContent: 'center',
-    elevation: 2,
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.2,
-    shadowRadius: 2,
-  },
-  itemLabel: {
-    width: ITEM_LABEL_WIDTH,
-    fontSize: FontSize.xs,
+  searchInput: {
+    flex: 1,
+    height: '100%',
+    fontSize: FontSize.base,
     fontFamily: 'Inter-500',
-    marginTop: Spacing.xs,
+    paddingVertical: 0,
+  },
+  scroll: {
+    paddingHorizontal: Spacing.xxl,
+  },
+  sectionLabel: {
+    fontSize: FontSize.sm,
+    fontFamily: 'Inter-600',
+    letterSpacing: 0.5,
+    marginTop: 18,
+    marginBottom: 10,
+  },
+  sectionLabelFlush: {
+    marginTop: 0,
+    marginBottom: 0,
+  },
+  sectionRow: {
+    flexDirection: 'row',
+    alignItems: 'baseline',
+    justifyContent: 'space-between',
+    marginTop: 20,
+    marginBottom: 12,
+  },
+  count: {
+    fontSize: FontSize.sm,
+    fontFamily: 'Inter-500',
+  },
+  pills: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: Spacing.sm,
+  },
+  pill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 7,
+    height: 40,
+    paddingLeft: 10,
+    paddingRight: 14,
+    borderRadius: 999,
+    borderWidth: 1.5,
+    maxWidth: '100%',
+  },
+  pillText: {
+    fontSize: FontSize.base,
+    fontFamily: 'Inter-600',
+    flexShrink: 1,
+  },
+  aiTag: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 3,
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: 999,
+  },
+  aiText: {
+    fontSize: 11,
+    fontFamily: 'Inter-600',
+  },
+  grid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    rowGap: 14,
+  },
+  tile: {
+    width: '25%',
+    alignItems: 'center',
+    gap: 7,
+  },
+  square: {
+    width: TILE_SIZE,
+    height: TILE_SIZE,
+    borderRadius: 18,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  squareGlow: {
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.35,
+    shadowRadius: 10,
+    elevation: 6,
+  },
+  newSquare: {
+    borderWidth: 1.5,
+    borderStyle: 'dashed',
+  },
+  pressed: {
+    transform: [{ scale: 0.92 }],
+  },
+  checkRing: {
+    position: 'absolute',
+    right: -4,
+    bottom: -4,
+    width: 20,
+    height: 20,
+    borderRadius: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  checkDot: {
+    width: 16,
+    height: 16,
+    borderRadius: 8,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  tileLabel: {
+    maxWidth: '92%',
+    fontSize: FontSize.sm,
+    fontFamily: 'Inter-500',
     textAlign: 'center',
   },
-  itemLabelActive: {
+  tileLabelActive: {
+    fontFamily: 'Inter-600',
+  },
+  empty: {
+    alignItems: 'center',
+    gap: Spacing.md,
+    paddingVertical: 36,
+  },
+  emptyText: {
+    fontSize: FontSize.base,
+    fontFamily: 'Inter-500',
+    textAlign: 'center',
+  },
+  emptyButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    height: 44,
+    paddingHorizontal: 18,
+    borderRadius: 999,
+  },
+  emptyButtonText: {
+    fontSize: FontSize.base,
     fontFamily: 'Inter-600',
   },
 });

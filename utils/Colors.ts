@@ -51,12 +51,24 @@ export const LightColors = {
   categoryFallbackBg: '#151933',
   categoryFallbackIcon: '#E5E8F4',
   danger: '#CC1928',
-  // Month-switcher strip at the top of Home's summary card (sits on primary).
+  // Big filled summary cards (Home, Starred, Recurring, Import, Profile,
+  // Categories). Separate from primary so dark mode can keep these surfaces
+  // deep and dim while buttons/chips keep the bright primary accent.
+  // Light values equal primary/onPrimary* - light mode looks the same.
+  heroBg: '#2A3B8F',
+  onHero: '#FFFFFF',
+  onHeroSubtle: '#FFFFFF2E',
+  onHeroBorder: '#FFFFFF38',
+  onHeroStrong: '#FFFFFFF2',
+  // Month-switcher strip at the top of Home's summary card (sits on heroBg).
   summaryStrip: '#1C2653',
 };
 
 export const DarkColors = {
-  background: '#0B0E1C',
+  // Graphite with a slight blue hint (was strong navy #0B0E1C / cards
+  // #141833) for a classic dark feel; the indigo hero cards and tab pill
+  // stand out as the only blue surfaces.
+  background: '#0D0F16',
   text: '#EDEFF7',
   primary: '#5B6FE0',
   secondary: '#B3BCEE',
@@ -66,42 +78,51 @@ export const DarkColors = {
   description: '#AEB3CC',
   lighterTitle: '#787E9E',
   income: '#3FBE85',
-  borderColor: '#232A4D',
+  borderColor: '#262B3D',
   borderSelected: '#5B6FE0',
   expense: '#F2685F',
   transfer: '#5B6FE0',
-  bottomBarBackground: '#10142A',
-  bottomBarBackgroundTranslucent: '#10142ACC',
-  barBackground: '#1A2040',
-  topBarColor: '#0b0e1c9c',
-  themedViewBg: ['#10142A', '#0B0E1C', '#070914', '#10142A'],
+  bottomBarBackground: '#12141D',
+  bottomBarBackgroundTranslucent: '#12141DCC',
+  barBackground: '#1C2030',
+  topBarColor: '#0d0f169c',
+  themedViewBg: ['#12141D', '#0D0F16', '#090A10', '#12141D'],
   floatingBtnBg: ['#2A3B8F', '#5B6FE0'],
-  cardBg: '#141833',
-  inputColor: '#ffffff04',
+  cardBg: '#161924',
+  // Subtle but visible field fill (was #ffffff04 - fields blended into cards).
+  inputColor: '#FFFFFF0A',
   inputBorder: '#ffffff33',
   inputPlaceholder: '#ffffff66',
   scrim: 'rgba(0, 0, 0, 0.6)',
   accent: '#FFC83A',
-  onPrimary: '#0B0E1C',
-  onPrimarySubtle: '#0B0E1C2E',
-  onPrimaryBorder: '#0B0E1C38',
-  onPrimaryStrong: '#0B0E1CF2',
+  onPrimary: '#0D0F16',
+  onPrimarySubtle: '#0D0F162E',
+  onPrimaryBorder: '#0D0F1638',
+  onPrimaryStrong: '#0D0F16F2',
   shadow: '#000000',
   cardShadowOpacity: 0,
   // Shadows don't read on dark backgrounds; a faint edge keeps cards (and
   // cards inside sheets, which share the card colour) distinct.
   cardBorderWidth: 1,
-  tabBar: '#141833',
-  tabBarHighlight: '#5B6FE0',
-  tabBarActive: '#0B0E1C',
+  tabBar: '#161924',
+  // Deep indigo pill + soft white icon, matching light mode's navy/white
+  // pill (was bright #5B6FE0 with a dark icon).
+  tabBarHighlight: '#2E3F99',
+  tabBarActive: '#EDEFF7',
   tabBarInactive: '#AEB3CC',
   favorite: '#FFB347',
   warningText: '#FFB347',
   sun: '#FFAA00',
-  categoryFallbackBg: '#151933',
+  categoryFallbackBg: '#1C2030',
   categoryFallbackIcon: '#E5E8F4',
   danger: '#E5484D',
-  summaryStrip: '#2B3EA1',
+  // Deep indigo + soft white text instead of bright periwinkle + dark text.
+  heroBg: '#1F2A66',
+  onHero: '#EDEFF7',
+  onHeroSubtle: '#FFFFFF1A',
+  onHeroBorder: '#FFFFFF26',
+  onHeroStrong: '#EDEFF7F2',
+  summaryStrip: '#171F4D',
 };
 
 export type ThemeColors = typeof LightColors;

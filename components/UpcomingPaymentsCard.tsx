@@ -156,9 +156,9 @@ export default function UpcomingPaymentsCard({
 }
 
 function PaymentRow({ payment, onLog }: { payment: UpcomingPayment; onLog: () => void }) {
-  const { colors } = useThemeContext();
+  const { colors, categoryColor } = useThemeContext();
   const { item, date, occurrences } = payment;
-  const iconColor = item.exp_tc_icon_bg_color || colors.categoryFallbackIcon;
+  const iconColor = categoryColor(item.exp_tc_icon_bg_color);
   const isIncome = item.exp_rt_transaction_type_id === 2;
 
   const details = [

@@ -1093,6 +1093,7 @@ export default function Transaction() {
                               }}
                               onAddCategory={redirectToCategory}
                               error={errors.exp_tc_id?.message}
+                              suggestedId={categorySuggestion?.id}
                             />
 
                             {!!categorySuggestion &&

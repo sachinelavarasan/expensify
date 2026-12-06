@@ -33,9 +33,9 @@ const RecurringTransactionCard = ({
   exp_tc_label,
   onToggleActive,
 }: Props) => {
-  const { colors } = useThemeContext();
+  const { colors, categoryColor } = useThemeContext();
   const router = useRouter();
-  const iconColor = exp_tc_icon_bg_color || colors.categoryFallbackIcon;
+  const iconColor = categoryColor(exp_tc_icon_bg_color);
 
   const frequencyLabel =
     recurringFrequencyType.find((item) => item.id === exp_rt_frequency)?.label || exp_rt_frequency;

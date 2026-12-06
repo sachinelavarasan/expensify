@@ -50,7 +50,7 @@ const BudgetFormSheet = forwardRef<BudgetFormSheetRef, Props>(function BudgetFor
   { onSubmit, onDelete, submitting = false, deleting = false },
   ref,
 ) {
-  const { colors } = useThemeContext();
+  const { colors, categoryColor } = useThemeContext();
   const insets = useSafeAreaInsets();
   const sheetRef = useRef<BottomSheetModal>(null);
   const [budget, setBudget] = useState<IBudget | null>(null);
@@ -99,7 +99,7 @@ const BudgetFormSheet = forwardRef<BudgetFormSheetRef, Props>(function BudgetFor
     if (budget) onSubmit(values, budget);
   };
 
-  const iconColor = budget?.iconBg || colors.categoryFallbackIcon;
+  const iconColor = categoryColor(budget?.iconBg);
 
   return (
     <BottomSheetModal

@@ -47,11 +47,12 @@ function CategoryCard({
   onDrag?: () => void;
   reorderable?: boolean;
 }) {
+  const { categoryColor } = useThemeContext();
   const spend = Number(item.total_spend) || 0;
   const hasTxns = Number(item.transaction_count) > 0;
   const sharePct = hasTxns ? Math.round(Math.min(100, (spend / totalSpend) * 100)) : 0;
   const ringDash = RING_CIRCUMFERENCE * (sharePct / 100);
-  const ringColor = locked ? colors.lighterTitle : item.exp_tc_icon_bg_color || colors.categoryFallbackIcon;
+  const ringColor = locked ? colors.lighterTitle : categoryColor(item.exp_tc_icon_bg_color);
 
   return (
     <View
@@ -287,21 +288,21 @@ export default function Category() {
         </TouchableOpacity>
         <ProfileHeader title="Categories" />
         {totalSpend > 0 && (
-          <View style={[styles.summary, { backgroundColor: colors.primary }]}>
+          <View style={[styles.summary, { backgroundColor: colors.heroBg }]}>
             <View>
-              <Text style={[styles.summaryLabel, { color: colors.onPrimary }]}>
+              <Text style={[styles.summaryLabel, { color: colors.onHero }]}>
                 {activeTab === 'expense' ? 'Spent this period' : 'Received this period'}
               </Text>
-              <Text style={[styles.summaryAmt, { color: colors.onPrimary }]}>
+              <Text style={[styles.summaryAmt, { color: colors.onHero }]}>
                 {formatToCurrency(totalSpend)}
               </Text>
             </View>
             {!!topCategory && (
               <View style={{ alignItems: 'flex-end' }}>
-                <Text style={[styles.summaryTopLabel, { color: colors.onPrimary }]}>
+                <Text style={[styles.summaryTopLabel, { color: colors.onHero }]}>
                   Top category
                 </Text>
-                <Text style={[styles.summaryTopName, { color: colors.onPrimary }]} numberOfLines={1}>
+                <Text style={[styles.summaryTopName, { color: colors.onHero }]} numberOfLines={1}>
                   {topCategory.exp_tc_label}
                 </Text>
               </View>

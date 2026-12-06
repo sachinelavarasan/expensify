@@ -68,7 +68,7 @@ const Budget = () => {
   const [today] = useState(() => new Date());
   const [search, setSearch] = useState('');
   const [categoryFilter, setCategoryFilter] = useState<BudgetCategoryFilter>('all');
-  const { colors } = useThemeContext();
+  const { colors, categoryColor } = useThemeContext();
   const {
     budgets,
     currentMonth,
@@ -389,7 +389,7 @@ const Budget = () => {
 
                   <View style={[styles.listCard, cardSurface(colors)]}>
                     {filteredNonBudgeted.map((category, index) => {
-                      const iconColor = category.iconBg || colors.categoryFallbackIcon;
+                      const iconColor = categoryColor(category.iconBg);
                       return (
                         <FadeInView key={category.categoryId}>
                           <View style={styles.unbudgetedRow}>
