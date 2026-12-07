@@ -1,5 +1,6 @@
 import React from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Feather } from '@expo/vector-icons';
 import { useThemeContext } from '@/contexts/ThemedContext';
 import { FontSize } from '@/utils/Typography';
 import { Spacing } from '@/utils/Spacing';
@@ -8,6 +9,8 @@ interface Option {
   id: string | number;
   label: string;
   count?: number;
+  // Optional leading icon, e.g. arrow-down for Income.
+  icon?: React.ComponentProps<typeof Feather>['name'];
 }
 
 interface Props {
@@ -16,9 +19,18 @@ interface Props {
   onChange: (id: string | number) => void;
   label?: string;
   disabled?: boolean;
+  // Selected segment's label/icon in the primary colour instead of the title colour.
+  accentSelected?: boolean;
 }
 
-export default function SegmentedControl({ options, value, onChange, label, disabled }: Props) {
+export default function SegmentedControl({
+  options,
+  value,
+  onChange,
+  label,
+  disabled,
+  accentSelected = false,
+}: Props) {
   const { colors } = useThemeContext();
 
   return (
@@ -27,6 +39,7 @@ export default function SegmentedControl({ options, value, onChange, label, disa
       <View style={[styles.track, { backgroundColor: colors.barBackground }]}>
         {options.map((option) => {
           const selected = option.id === value;
+          const fg = selected ? (accentSelected ? colors.primary : colors.title) : colors.description;
           return (
             <TouchableOpacity
               key={option.id}
@@ -44,11 +57,8 @@ export default function SegmentedControl({ options, value, onChange, label, disa
                 },
               ]}>
               <View style={styles.segmentContent}>
-                <Text
-                  style={[
-                    styles.segmentLabel,
-                    { color: selected ? colors.title : colors.description },
-                  ]}>
+                {option.icon ? <Feather name={option.icon} size={16} color={fg} /> : null}
+                <Text style={[styles.segmentLabel, { color: fg }]}>
                   {option.label}
                 </Text>
                 {option.count !== undefined ? (

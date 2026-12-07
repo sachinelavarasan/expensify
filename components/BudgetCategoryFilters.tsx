@@ -50,17 +50,18 @@ export default function BudgetCategoryFilters({
         style={[
           styles.search,
           {
-            backgroundColor: colors.inputColor,
-            borderColor: focused ? colors.borderSelected : colors.borderColor,
+            backgroundColor: colors.barBackground,
+            // Filled, borderless field (matches Categories); outline only while typing.
+            borderColor: focused ? colors.borderSelected : 'transparent',
           },
         ]}>
-        <Feather name="search" size={15} color={focused ? colors.primary : colors.lighterTitle} />
+        <Feather name="search" size={18} color={focused ? colors.primary : colors.title} />
         <TextInput
           style={[styles.searchInput, { color: colors.title }]}
           value={search}
           onChangeText={onSearchChange}
           placeholder="Search categories"
-          placeholderTextColor={colors.inputPlaceholder}
+          placeholderTextColor={colors.lighterTitle}
           selectionColor={colors.primary + '40'}
           cursorColor={colors.secondary}
           autoCapitalize="none"
@@ -76,7 +77,7 @@ export default function BudgetCategoryFilters({
             accessibilityLabel="Clear search"
             onPress={() => onSearchChange('')}
             hitSlop={10}>
-            <Ionicons name="close-circle" size={16} color={colors.lighterTitle} />
+            <Ionicons name="close-circle" size={18} color={colors.lighterTitle} />
           </TouchableOpacity>
         ) : null}
       </View>
@@ -152,15 +153,15 @@ const styles = StyleSheet.create({
   search: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: 10,
     borderWidth: 1,
-    borderRadius: 999,
-    paddingHorizontal: 14,
-    height: 40,
+    borderRadius: 16,
+    paddingHorizontal: 16,
+    height: 46,
   },
   searchInput: {
     flex: 1,
-    fontSize: 13,
+    fontSize: FontSize.base,
     fontFamily: 'Inter-400',
     paddingVertical: 0,
   },

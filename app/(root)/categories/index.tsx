@@ -9,9 +9,9 @@ import DraggableFlatList, {
   ScaleDecorator,
 } from 'react-native-draggable-flatlist';
 import { Link, useRouter } from 'expo-router';
-import { Entypo, Ionicons, MaterialIcons } from '@expo/vector-icons';
-import Svg, { Circle } from 'react-native-svg';
+import { Feather, Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { ICategoryWithCount } from '@/types';
+import CategoryListCard from '@/components/CategoryListCard';
 import OverlayLoader from '@/components/Overlay';
 import Spacer from '@/components/Spacer';
 import Emptystate from '@/components/Emptystate';
@@ -23,135 +23,8 @@ import { FontSize } from '@/utils/Typography';
 import { formatToCurrency } from '@/utils/formatter';
 import { cardSurface } from '@/utils/cardSurface';
 
-const RING_SIZE = 44;
-const RING_STROKE = 3;
-const RING_RADIUS = (RING_SIZE - RING_STROKE) / 2;
-const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
-const RING_ICON_SIZE = 26;
-const RING_ICON_OFFSET = (RING_SIZE - RING_ICON_SIZE) / 2;
-
-function CategoryCard({
-  item,
-  colors,
-  totalSpend,
-  locked,
-  pressed,
-  onDrag,
-  reorderable = true,
-}: {
-  item: ICategoryWithCount;
-  colors: ReturnType<typeof useThemeContext>['colors'];
-  totalSpend: number;
-  locked: boolean;
-  pressed?: boolean;
-  onDrag?: () => void;
-  reorderable?: boolean;
-}) {
-  const { categoryColor } = useThemeContext();
-  const spend = Number(item.total_spend) || 0;
-  const hasTxns = Number(item.transaction_count) > 0;
-  const sharePct = hasTxns ? Math.round(Math.min(100, (spend / totalSpend) * 100)) : 0;
-  const ringDash = RING_CIRCUMFERENCE * (sharePct / 100);
-  const ringColor = locked ? colors.lighterTitle : categoryColor(item.exp_tc_icon_bg_color);
-
-  return (
-    <View
-      style={[
-        styles.card,
-        {
-          backgroundColor: pressed ? colors.barBackground : colors.cardBg,
-          borderColor: colors.borderColor,
-        },
-      ]}>
-      <View style={styles.left}>
-        <View style={styles.ringWrap}>
-          <Svg
-            width={RING_SIZE}
-            height={RING_SIZE}
-            style={{ transform: [{ rotate: '-90deg' }] }}>
-            <Circle
-              cx={RING_SIZE / 2}
-              cy={RING_SIZE / 2}
-              r={RING_RADIUS}
-              stroke={colors.barBackground}
-              strokeWidth={RING_STROKE}
-              fill="none"
-            />
-            <Circle
-              cx={RING_SIZE / 2}
-              cy={RING_SIZE / 2}
-              r={RING_RADIUS}
-              stroke={ringColor}
-              strokeWidth={RING_STROKE}
-              fill="none"
-              strokeDasharray={`${ringDash}, ${RING_CIRCUMFERENCE}`}
-              strokeLinecap="round"
-            />
-          </Svg>
-          <View style={[styles.iconBox, { backgroundColor: `${ringColor}2E` }]}>
-            {item.exp_tc_icon && (
-              <MaterialIcons
-                name={item.exp_tc_icon as React.ComponentProps<typeof MaterialIcons>['name']}
-                size={15}
-                color={ringColor}
-              />
-            )}
-          </View>
-          {hasTxns && (
-            <View
-              style={[
-                styles.ringPct,
-                cardSurface(colors),
-              ]}>
-              <Text style={[styles.ringPctText, { color: colors.title }]}>{sharePct}%</Text>
-            </View>
-          )}
-        </View>
-        <View style={{ flexShrink: 1, flex: 1 }}>
-          <View style={styles.rowTop}>
-            <Text
-              style={[styles.name, { color: colors.title }]}
-              numberOfLines={1}>
-              {item.exp_tc_label}
-            </Text>
-            {hasTxns && (
-              <Text style={[styles.amount, { color: colors.title }]}>
-                {formatToCurrency(item.total_spend)}
-              </Text>
-            )}
-          </View>
-          <Text
-            style={[styles.stat, { color: hasTxns ? colors.description : colors.lighterTitle }]}
-            numberOfLines={1}>
-            {hasTxns ? `${item.transaction_count} txns` : 'No transactions yet'}
-          </Text>
-        </View>
-      </View>
-
-      {locked ? (
-        <Ionicons name="lock-closed" size={14} color={colors.lighterTitle} />
-      ) : (
-        item.exp_tc_user_id &&
-        reorderable && (
-          <Pressable accessibilityRole="button" accessibilityLabel="Reorder category" accessibilityHint="Long press and drag to reorder"
-            onLongPress={onDrag}
-            style={{
-              alignItems: 'center',
-              justifyContent: 'center',
-              height: 35,
-              width: 35,
-              flexShrink: 0,
-            }}>
-            <MaterialIcons name="drag-indicator" size={24} color={colors.description} />
-          </Pressable>
-        )
-      )}
-    </View>
-  );
-}
-
 export default function Category() {
-  const { colors } = useThemeContext();
+  const { colors, theme } = useThemeContext();
   const {
     categories,
     loading,
@@ -216,13 +89,13 @@ export default function Category() {
     }
   }, [activeTab, categories, expenseCategories, incomeCategories]);
 
-  const totalSpend = useMemo(() => {
-    const total = [...systemList, ...dataList].reduce(
-      (sum, item) => sum + (Number(item.total_spend) || 0),
-      0,
-    );
-    return total > 0 ? total : 1;
-  }, [systemList, dataList]);
+  // Real total (can be 0) - the old version floored it at 1 for a ring
+  // percentage, which made an empty tab show "₹1".
+  const periodTotal = useMemo(
+    () =>
+      [...systemList, ...dataList].reduce((sum, item) => sum + (Number(item.total_spend) || 0), 0),
+    [systemList, dataList],
+  );
 
   const topCategory = useMemo(() => {
     return [...systemList, ...dataList].reduce<ICategoryWithCount | null>((top, item) => {
@@ -272,49 +145,70 @@ export default function Category() {
     router.push('/(root)/categories/add');
   };
 
+  const isIncome = activeTab === 'income';
+
   return (
     <SafeAreaViewComponent>
-      <ThemedView
-        style={{
-          flex: 1,
-          paddingHorizontal: 10,
-        }}>
+      <ThemedView style={{ flex: 1 }}>
         {(loading || isLoading) && <OverlayLoader />}
-        <TouchableOpacity
-          style={[styles.fab, { backgroundColor: colors.primary, shadowColor: colors.shadow }]}
-          onPress={handlePress}>
-          <Entypo name="plus" size={16} color={colors.onPrimary} />
-          <Text style={[styles.fabText, { color: colors.onPrimary }]}>Add Category</Text>
-        </TouchableOpacity>
-        <ProfileHeader title="Categories" />
-        {totalSpend > 0 && (
-          <View style={[styles.summary, { backgroundColor: colors.heroBg }]}>
-            <View>
-              <Text style={[styles.summaryLabel, { color: colors.onHero }]}>
-                {activeTab === 'expense' ? 'Spent this period' : 'Received this period'}
-              </Text>
-              <Text style={[styles.summaryAmt, { color: colors.onHero }]}>
-                {formatToCurrency(totalSpend)}
-              </Text>
-            </View>
-            {!!topCategory && (
-              <View style={{ alignItems: 'flex-end' }}>
-                <Text style={[styles.summaryTopLabel, { color: colors.onHero }]}>
-                  Top category
-                </Text>
-                <Text style={[styles.summaryTopName, { color: colors.onHero }]} numberOfLines={1}>
-                  {topCategory.exp_tc_label}
-                </Text>
-              </View>
-            )}
+
+        <View style={styles.headerWrap}>
+          <ProfileHeader title="Categories">
+            <TouchableOpacity
+              accessibilityRole="button"
+              accessibilityLabel="Settings"
+              onPress={() => router.push('/(root)/settings')}
+              style={[styles.headerButton, { backgroundColor: colors.barBackground }]}>
+              <Ionicons name="settings-outline" size={20} color={colors.title} />
+            </TouchableOpacity>
+          </ProfileHeader>
+        </View>
+
+        <View style={[styles.summary, { backgroundColor: colors.heroBg }]}>
+          {/* Soft decorative waves in the bottom-right corner. */}
+          <View
+            pointerEvents="none"
+            style={[styles.wave, styles.waveOne, { backgroundColor: colors.onHeroSubtle }]}
+          />
+          <View
+            pointerEvents="none"
+            style={[styles.wave, styles.waveTwo, { backgroundColor: colors.onHeroSubtle }]}
+          />
+
+          <View style={[styles.summaryIcon, { backgroundColor: colors.onHeroSubtle }]}>
+            <Ionicons name="wallet-outline" size={24} color={colors.onHero} />
           </View>
-        )}
+          <View style={styles.summaryMain}>
+            <Text style={[styles.summaryLabel, { color: colors.onHero }]} numberOfLines={1}>
+              {isIncome ? 'Received this period' : 'Spent this period'}
+            </Text>
+            <Text
+              style={[styles.summaryAmt, { color: colors.onHero }]}
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.6}>
+              {formatToCurrency(periodTotal)}
+            </Text>
+          </View>
+          <View style={[styles.summaryDivider, { backgroundColor: colors.onHeroBorder }]} />
+          <View style={styles.summaryTop}>
+            <MaterialCommunityIcons name="crown-outline" size={20} color={colors.onHero} />
+            <Text style={[styles.summaryTopLabel, { color: colors.onHero }]} numberOfLines={1}>
+              Top category
+            </Text>
+            <Text style={[styles.summaryTopName, { color: colors.onHero }]} numberOfLines={1}>
+              {topCategory ? topCategory.exp_tc_label : '—'}
+            </Text>
+          </View>
+        </View>
+
         <View style={styles.segmentWrapper}>
           <SegmentedControl
             value={activeTab}
+            accentSelected
             options={[
-              { id: 'income', label: 'Income', count: incomeCategories.length },
-              { id: 'expense', label: 'Expense', count: expenseCategories.length },
+              { id: 'income', label: 'Income', count: incomeCategories.length, icon: 'arrow-down' },
+              { id: 'expense', label: 'Expense', count: expenseCategories.length, icon: 'arrow-up' },
             ]}
             onChange={(id) => {
               const type = id as 'income' | 'expense';
@@ -325,38 +219,52 @@ export default function Category() {
         </View>
 
         <View style={styles.toolbar}>
-          <View
-            style={[
-              styles.searchBox,
-              { backgroundColor: colors.barBackground, borderColor: colors.borderColor },
-            ]}>
-            <Ionicons name="search" size={14} color={colors.lighterTitle} />
+          <View style={[styles.searchBox, { backgroundColor: colors.barBackground }]}>
+            <Ionicons name="search" size={20} color={colors.title} />
             <TextInput
               value={searchQuery}
               onChangeText={setSearchQuery}
               placeholder="Search categories"
               placeholderTextColor={colors.lighterTitle}
               style={[styles.searchInput, { color: colors.title }]}
+              autoCorrect={false}
+              autoCapitalize="none"
+              returnKeyType="search"
             />
+            {searchQuery.length > 0 && (
+              <TouchableOpacity
+                accessibilityRole="button"
+                accessibilityLabel="Clear search"
+                onPress={() => setSearchQuery('')}
+                hitSlop={10}>
+                <Ionicons name="close-circle" size={18} color={colors.lighterTitle} />
+              </TouchableOpacity>
+            )}
           </View>
           <TouchableOpacity
+            accessibilityRole="button"
+            accessibilityLabel={
+              sortMode === 'spend'
+                ? 'Sorted by top amount. Switch to custom order'
+                : 'Custom order. Switch to sort by top amount'
+            }
             style={[
-              styles.sortChip,
-              { backgroundColor: colors.barBackground, borderColor: colors.borderColor },
+              styles.filterButton,
+              cardSurface(colors),
+              sortMode === 'spend' && { backgroundColor: `${colors.primary}1A` },
             ]}
             onPress={() => setSortMode((prev) => (prev === 'custom' ? 'spend' : 'custom'))}>
-            <Text style={[styles.sortChipText, { color: colors.title }]}>
-              {sortMode === 'spend' ? 'Top spend' : 'Custom order'}
-            </Text>
-            <MaterialIcons name="swap-vert" size={16} color={colors.lighterTitle} />
+            <Ionicons
+              name="options-outline"
+              size={22}
+              color={sortMode === 'spend' ? colors.primary : colors.title}
+            />
           </TouchableOpacity>
         </View>
 
         <View style={{ flex: 1 }}>
           <DraggableFlatList
-            contentContainerStyle={{
-              paddingHorizontal: 10,
-            }}
+            contentContainerStyle={styles.listContent}
             data={filteredDataList}
             onDragEnd={({ data }) => {
               if (isReorderable) {
@@ -367,28 +275,26 @@ export default function Category() {
               <>
                 {filteredSystemList.length > 0 && (
                   <>
-                    <Text style={[styles.sectionLabel, { color: colors.lighterTitle }]}>
-                      Default
+                    <Text style={[styles.sectionLabel, { color: colors.description }]}>
+                      Default categories
                     </Text>
                     {filteredSystemList.map((item) => (
-                      <View key={item.exp_tc_id}>
-                        <CategoryCard item={item} colors={colors} totalSpend={totalSpend} locked />
-                      </View>
+                      <CategoryListCard key={item.exp_tc_id} item={item} locked />
                     ))}
                   </>
                 )}
                 {filteredDataList.length > 0 && (
-                  <Text style={[styles.sectionLabel, { color: colors.lighterTitle }]}>
+                  <Text style={[styles.sectionLabel, { color: colors.description }]}>
                     {normalizedQuery
                       ? `${filteredDataList.length} match${filteredDataList.length === 1 ? '' : 'es'}`
                       : sortMode === 'spend'
-                        ? 'Your Categories · sorted by top spend'
-                        : 'Your Categories · long press to reorder'}
+                        ? 'Your categories · top amount first'
+                        : 'Your categories · hold to reorder'}
                   </Text>
                 )}
               </>
             )}
-            ListFooterComponent={<Spacer height={100} />}
+            ListFooterComponent={<Spacer height={90} />}
             ListEmptyComponent={
               !loading ? (
                 categoriesError && categories.length === 0 ? (
@@ -401,17 +307,18 @@ export default function Category() {
                 ) : (
                   <Emptystate
                     title="No custom categories yet"
-                    description={`Tap the + button to add your first ${activeTab} category.`}
+                    description={`Tap Add Category to create your first ${activeTab} category.`}
                   />
                 )
               ) : null
             }
             showsVerticalScrollIndicator={false}
+            keyboardShouldPersistTaps="handled"
             scrollEnabled={true}
             bounces={false}
             keyExtractor={(item) => String(item.exp_tc_id)}
             renderItem={({ item, drag, isActive }: RenderItemParams<ICategoryWithCount>) => (
-              <ScaleDecorator activeScale={1.05}>
+              <ScaleDecorator activeScale={1.03}>
                 <Link
                   disabled={isActive}
                   href={{
@@ -419,12 +326,10 @@ export default function Category() {
                     params: { id: item.exp_tc_id, data: JSON.stringify(item) },
                   }}
                   asChild>
-                  <Pressable>
+                  <Pressable accessibilityRole="button" accessibilityHint="Opens the category to edit">
                     {({ pressed }) => (
-                      <CategoryCard
+                      <CategoryListCard
                         item={item}
-                        colors={colors}
-                        totalSpend={totalSpend}
                         locked={false}
                         pressed={pressed}
                         onDrag={drag}
@@ -437,182 +342,174 @@ export default function Category() {
             )}
           />
         </View>
+
+        <View style={styles.ctaWrap} pointerEvents="box-none">
+          <TouchableOpacity
+            accessibilityRole="button"
+            accessibilityLabel="Add category"
+            activeOpacity={0.85}
+            style={[
+              styles.cta,
+              {
+                backgroundColor: colors.primary,
+                shadowColor: colors.primary,
+                shadowOpacity: theme === 'dark' ? 0 : 0.3,
+              },
+            ]}
+            onPress={handlePress}>
+            <Feather name="plus" size={18} color={colors.onPrimary} />
+            <Text style={[styles.ctaText, { color: colors.onPrimary }]}>Add Category</Text>
+          </TouchableOpacity>
+        </View>
       </ThemedView>
     </SafeAreaViewComponent>
   );
 }
 
 const styles = StyleSheet.create({
+  headerWrap: {
+    paddingHorizontal: 8,
+  },
+  headerButton: {
+    width: 44,
+    height: 44,
+    borderRadius: 14,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  summary: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 14,
+    marginHorizontal: 18,
+    marginTop: 8,
+    marginBottom: 18,
+    borderRadius: 24,
+    paddingVertical: 22,
+    paddingHorizontal: 16,
+    overflow: 'hidden',
+  },
+  wave: {
+    position: 'absolute',
+    borderRadius: 999,
+    opacity: 0.5,
+  },
+  waveOne: {
+    width: 260,
+    height: 120,
+    right: -90,
+    bottom: -80,
+  },
+  waveTwo: {
+    width: 200,
+    height: 90,
+    right: -40,
+    bottom: -66,
+  },
+  summaryIcon: {
+    width: 48,
+    height: 48,
+    borderRadius: 14,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  summaryMain: {
+    flex: 1,
+    minWidth: 0,
+  },
+  summaryLabel: {
+    fontSize: FontSize.sm,
+    fontFamily: 'Inter-500',
+    opacity: 0.85,
+  },
+  summaryAmt: {
+    fontSize: 28,
+    fontFamily: 'Inter-700',
+    letterSpacing: -0.4,
+    marginTop: 4,
+  },
+  summaryDivider: {
+    width: StyleSheet.hairlineWidth,
+    alignSelf: 'stretch',
+    marginVertical: 2,
+  },
+  summaryTop: {
+    alignItems: 'center',
+    maxWidth: '32%',
+    gap: 2,
+  },
+  summaryTopLabel: {
+    fontSize: FontSize.sm,
+    fontFamily: 'Inter-400',
+    opacity: 0.85,
+    marginTop: 2,
+  },
+  summaryTopName: {
+    fontSize: FontSize.md,
+    fontFamily: 'Inter-600',
+  },
   segmentWrapper: {
+    marginHorizontal: 18,
     marginBottom: 16,
-    marginHorizontal: 10,
   },
   toolbar: {
     flexDirection: 'row',
-    gap: 8,
-    marginHorizontal: 10,
-    marginBottom: 12,
+    alignItems: 'center',
+    gap: 10,
+    marginHorizontal: 18,
+    marginBottom: 6,
   },
   searchBox: {
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
-    height: 36,
-    borderWidth: 1,
-    borderRadius: 8,
-    paddingHorizontal: 10,
+    gap: 10,
+    height: 48,
+    borderRadius: 16,
+    paddingHorizontal: 16,
   },
   searchInput: {
     flex: 1,
-    fontSize: FontSize.sm,
-    fontFamily: 'Inter-500',
+    fontSize: FontSize.base,
+    fontFamily: 'Inter-400',
     padding: 0,
   },
-  sortChip: {
-    flexDirection: 'row',
+  filterButton: {
+    width: 48,
+    height: 48,
+    borderRadius: 16,
     alignItems: 'center',
-    gap: 4,
-    height: 36,
-    borderWidth: 1,
-    borderRadius: 8,
-    paddingHorizontal: 10,
+    justifyContent: 'center',
   },
-  sortChipText: {
-    fontSize: FontSize.xs,
-    fontFamily: 'Inter-500',
+  listContent: {
+    paddingHorizontal: 18,
   },
   sectionLabel: {
-    fontSize: FontSize.xs,
-    fontFamily: 'Inter-500',
-    textTransform: 'uppercase',
-    letterSpacing: 0.4,
-    marginBottom: 8,
-    marginTop: 4,
-  },
-  card: {
-    paddingVertical: 9,
-    paddingHorizontal: 11,
-    marginBottom: 8,
-    borderRadius: 14,
-    borderWidth: 1,
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    gap: 11,
-  },
-  left: {
-    display: 'flex',
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 11,
-    flex: 1,
-  },
-  ringWrap: {
-    position: 'relative',
-    width: RING_SIZE,
-    height: RING_SIZE,
-    flexShrink: 0,
-  },
-  iconBox: {
-    position: 'absolute',
-    top: RING_ICON_OFFSET,
-    left: RING_ICON_OFFSET,
-    height: RING_ICON_SIZE,
-    width: RING_ICON_SIZE,
-    borderRadius: 8,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  ringPct: {
-    position: 'absolute',
-    bottom: -4,
-    right: -6,
-    zIndex: 1,
-    minWidth: 20,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 1,
-    borderRadius: 8,
-    paddingHorizontal: 3,
-    paddingVertical: 2,
-  },
-  ringPctText: {
-    fontSize: 8,
+    fontSize: FontSize.base,
     fontFamily: 'Inter-600',
+    marginTop: 14,
+    marginBottom: 10,
+    marginLeft: 2,
   },
-  rowTop: {
+  ctaWrap: {
+    position: 'absolute',
+    left: 18,
+    right: 18,
+    bottom: 12,
+  },
+  cta: {
+    height: 52,
+    borderRadius: 16,
     flexDirection: 'row',
-    justifyContent: 'space-between',
     alignItems: 'center',
+    justifyContent: 'center',
     gap: 8,
-  },
-  name: {
-    fontSize: 13.5,
-    fontFamily: 'Inter-600',
-    flexShrink: 1,
-  },
-  amount: {
-    fontSize: 13.5,
-    fontFamily: 'Inter-600',
-    flexShrink: 0,
-  },
-  stat: {
-    fontSize: 11,
-    fontFamily: 'Inter-400',
-    marginTop: 2,
-  },
-  summary: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 12,
-    borderRadius: 14,
-    paddingVertical: 14,
-    paddingHorizontal: 16,
-    marginHorizontal: 10,
-    marginBottom: 16,
-  },
-  summaryLabel: {
-    fontSize: FontSize.xs,
-    fontFamily: 'Inter-500',
-    textTransform: 'uppercase',
-    letterSpacing: 0.4,
-    opacity: 0.78,
-    marginBottom: 4,
-  },
-  summaryAmt: {
-    fontSize: FontSize.display,
-    fontFamily: 'Inter-600',
-  },
-  summaryTopLabel: {
-    fontSize: FontSize.xs,
-    opacity: 0.78,
-    marginBottom: 3,
-  },
-  summaryTopName: {
-    fontSize: FontSize.sm,
-    fontFamily: 'Inter-600',
-  },
-  fab: {
-    position: 'absolute',
-    left: 15,
-    right: 15,
-    bottom: 16,
-    height: 46,
-    borderRadius: 14,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 6,
-    elevation: 5,
+    elevation: 4,
     shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.25,
-    shadowRadius: 10,
-    zIndex: 2,
+    shadowRadius: 12,
   },
-  fabText: {
-    fontSize: 13.5,
+  ctaText: {
+    fontSize: FontSize.base,
     fontFamily: 'Inter-600',
   },
 });

@@ -10,7 +10,7 @@ import React, { useMemo, useState } from 'react';
 import { ThemedView } from '@/components/ThemedView';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import SafeAreaViewComponent from '@/components/SafeAreaView';
-import { MaterialIcons } from '@expo/vector-icons';
+import { Feather, MaterialIcons } from '@expo/vector-icons';
 import RowInput from '@/components/RowInput';
 import IconPickerSheet from '@/components/IconPickerSheet';
 import ColorPickerSheet from '@/components/ColorPickerSheet';
@@ -38,9 +38,10 @@ import { cardSurface } from '@/utils/cardSurface';
 
 const Category = () => {
   const router = useRouter();
-  const { colors, categoryColor } = useThemeContext();
+  const { colors, categoryColor, theme } = useThemeContext();
 
   const { id, data } = useLocalSearchParams<{ id: string; data?: string }>();
+  const isAdd = id === 'add';
   const { mutateAsync: addCategory, isPending: isAdding } = useAddCategory();
   const { mutateAsync: editCategory, isPending: isEditing } = useEditCategory();
   const { mutateAsync: deleteCategory, isPending: isDeleting } = useDeleteCategory();
@@ -185,44 +186,64 @@ const Category = () => {
       <ThemedView style={styles.container}>
         {(isAdding || isEditing || isDeleting) && <OverlayLoader />}
 
-        <View style={{ paddingHorizontal: 10, paddingBottom: 10 }}>
+        <View style={{ paddingHorizontal: 8, paddingBottom: 4 }}>
           <ProfileHeader
-            title={id === 'add' ? 'Add New Category' : 'Update Category'}
-            deleteAction={id === 'add' ? undefined : openDeleteConfirm}
+            title={isAdd ? 'Add Category' : 'Update Category'}
+            deleteAction={isAdd ? undefined : openDeleteConfirm}
           />
         </View>
 
         <FlatList
           data={[1]}
           contentContainerStyle={{
-            paddingHorizontal: 20,
-            paddingBottom: 100,
+            paddingHorizontal: 18,
+            paddingBottom: 24,
           }}
           bounces={false}
+          keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
           renderItem={() => (
             <View>
-              <View style={styles.hero}>
-                <View style={[styles.heroAvatar, { backgroundColor: `${heroIconColor}2E` }]}>
+              <View style={[styles.hero, cardSurface(colors)]}>
+                <View style={[styles.heroAvatar, { backgroundColor: `${heroIconColor}24` }]}>
                   <MaterialIcons
                     name={getCategoryIconName(categoryDetail.exp_tc_icon)}
-                    size={34}
+                    size={40}
                     color={heroIconColor}
                   />
                 </View>
-                <Text style={[styles.heroCaption, { color: colors.description }]}>
-                  Live preview
+                <Text
+                  style={[
+                    styles.heroName,
+                    {
+                      color: categoryDetail.exp_tc_label.trim()
+                        ? colors.title
+                        : colors.lighterTitle,
+                    },
+                  ]}
+                  numberOfLines={1}>
+                  {categoryDetail.exp_tc_label.trim() || 'Category name'}
                 </Text>
+                <View style={[styles.heroPill, { backgroundColor: colors.barBackground }]}>
+                  <Feather name="eye" size={12} color={colors.description} />
+                  <Text style={[styles.heroCaption, { color: colors.description }]}>
+                    Live preview
+                  </Text>
+                </View>
               </View>
 
               <SegmentedControl
                 value={categoryDetail.exp_tc_transaction_type}
-                options={CoreTransactionType}
+                accentSelected
+                options={CoreTransactionType.map((option) => ({
+                  ...option,
+                  icon: option.id === 2 ? ('arrow-down' as const) : ('arrow-up' as const),
+                }))}
                 onChange={(data) => onSelect('exp_tc_transaction_type', data)}
               />
               <Spacer height={Spacing.lg} />
 
-              <Text style={[styles.cardLabel, { color: colors.lighterTitle }]}>Details</Text>
+              <Text style={[styles.cardLabel, { color: colors.description }]}>Details</Text>
               <View
                 style={[
                   styles.card,
@@ -252,11 +273,18 @@ const Category = () => {
           )}
         />
 
-        <View style={[styles.footer, { backgroundColor: colors.bottomBarBackground }]}>
+        <View style={styles.footer}>
           <TouchableOpacity
+            accessibilityRole="button"
+            accessibilityLabel={isAdd ? 'Add category' : 'Update category'}
+            activeOpacity={0.85}
             style={[
               styles.button,
-              { backgroundColor: colors.primary },
+              {
+                backgroundColor: colors.primary,
+                shadowColor: colors.primary,
+                shadowOpacity: theme === 'dark' ? 0 : 0.3,
+              },
               isSaving ? styles.disable : {},
             ]}
             disabled={isSaving}
@@ -264,14 +292,12 @@ const Category = () => {
             {isSaving ? (
               <ActivityIndicator animating color={colors.onPrimary} style={styles.loader} />
             ) : null}
-            <Text
-              style={[
-                styles.buttonTitle,
-                { color: colors.onPrimary },
-                isSaving ? styles.textDisable : {},
-              ]}>
-              {id === 'add' ? 'Save category' : 'Update category'}
-            </Text>
+            <View style={[styles.buttonContent, isSaving ? styles.textDisable : {}]}>
+              <Feather name={isAdd ? 'plus' : 'check'} size={18} color={colors.onPrimary} />
+              <Text style={[styles.buttonTitle, { color: colors.onPrimary }]}>
+                {isAdd ? 'Add Category' : 'Update Category'}
+              </Text>
+            </View>
           </TouchableOpacity>
         </View>
 
@@ -355,48 +381,71 @@ const styles = StyleSheet.create({
   },
   hero: {
     alignItems: 'center',
-    paddingVertical: Spacing.lg,
-    gap: Spacing.sm,
+    borderRadius: 24,
+    paddingVertical: 22,
+    paddingHorizontal: 16,
+    marginTop: 6,
+    marginBottom: 18,
+    gap: 10,
   },
   heroAvatar: {
-    width: 76,
-    height: 76,
+    width: 84,
+    height: 84,
     borderRadius: 24,
     alignItems: 'center',
     justifyContent: 'center',
   },
+  heroName: {
+    fontSize: 17,
+    fontFamily: 'Inter-600',
+    maxWidth: '90%',
+  },
+  heroPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    borderRadius: 999,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+  },
   heroCaption: {
-    fontSize: FontSize.xs,
+    fontSize: FontSize.sm,
     fontFamily: 'Inter-500',
   },
   cardLabel: {
-    fontSize: FontSize.sm,
-    fontFamily: 'Inter-500',
-    letterSpacing: 0.4,
-    textTransform: 'uppercase',
-    marginBottom: Spacing.sm,
-    marginLeft: 4,
+    fontSize: FontSize.base,
+    fontFamily: 'Inter-600',
+    marginBottom: 10,
+    marginLeft: 2,
   },
   card: {
-    borderWidth: 1,
-    borderRadius: 14,
-    padding: Spacing.lg,
+    borderRadius: 20,
+    paddingHorizontal: Spacing.lg,
+    paddingVertical: 6,
   },
   rowGlyph: {
     fontSize: FontSize.base,
     fontFamily: 'Inter-600',
   },
   footer: {
-    elevation: 10,
-    paddingHorizontal: Spacing.xl,
-    paddingVertical: 10,
+    paddingHorizontal: 18,
+    paddingTop: 8,
+    paddingBottom: 12,
   },
   button: {
     alignItems: 'center',
     flexDirection: 'row',
     justifyContent: 'center',
-    borderRadius: 14,
-    paddingVertical: 12,
+    borderRadius: 16,
+    height: 52,
+    elevation: 4,
+    shadowOffset: { width: 0, height: 6 },
+    shadowRadius: 12,
+  },
+  buttonContent: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
   },
   loader: {
     position: 'absolute',
@@ -404,7 +453,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   buttonTitle: {
-    fontSize: FontSize.md,
+    fontSize: FontSize.base,
     fontFamily: 'Inter-600',
   },
   disable: {

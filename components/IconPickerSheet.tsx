@@ -80,7 +80,7 @@ export default function IconPickerSheet({
         onPress={open}
         trailing={<MaterialIcons name="chevron-right" size={20} color={colors.arrowColor} />}>
         <Text style={[styles.value, { color: colors.text }]} numberOfLines={1}>
-          {value || 'Choose an icon'}
+          {value ? humanizeIconName(value) : 'Choose an icon'}
         </Text>
       </RowField>
 
@@ -204,3 +204,9 @@ const styles = StyleSheet.create({
     shadowRadius: 2,
   },
 });
+
+// "shopping_cart" / "local-cafe" -> "Shopping cart" / "Local cafe"
+function humanizeIconName(name: string) {
+  const words = name.replace(/[_-]+/g, ' ').trim();
+  return words.charAt(0).toUpperCase() + words.slice(1);
+}
