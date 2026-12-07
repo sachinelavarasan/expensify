@@ -272,7 +272,7 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   amount: {
-    fontSize: 15,
+    fontSize: 13,
     fontFamily: 'Inter-600',
   },
 });

@@ -87,19 +87,19 @@ export const TransactionDayHeader = memo(function TransactionDayHeader({
 
   return (
     <Animated.View entering={entering(index)} style={styles.header}>
-      <Text style={[styles.dateHeader, { color: colors.lighterTitle }]}>
+      <Text style={[styles.dateHeader, { color: colors.primary }]}>
         {formatDayLabel(new Date(date))}
       </Text>
 
       <View style={{ flexDirection: 'row', gap: 10 }}>
         {!!debit && (
-          <Text style={[styles.totalAmount, { color: colors.description }]}>
+          <Text style={[styles.totalAmount, { color: colors.title }]}>
             <Feather name="arrow-up-right" size={11} color={colors.expense} />
             {formatToCurrency(debit)}
           </Text>
         )}
         {!!credit && (
-          <Text style={[styles.totalAmount, { color: colors.description }]}>
+          <Text style={[styles.totalAmount, { color: colors.title }]}>
             <Feather name="arrow-down-left" size={11} color={colors.income} />
             {formatToCurrency(credit)}
           </Text>
@@ -178,8 +178,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingTop: 18,
-    paddingBottom: 6,
+    paddingTop: 10,
+    paddingBottom: 4,
     paddingHorizontal: 20,
   },
   row: {
@@ -187,7 +187,7 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
   },
   lastRow: {
-    paddingBottom: 8,
+    paddingBottom: 4,
   },
   divider: {
     position: 'absolute',
@@ -197,7 +197,7 @@ const styles = StyleSheet.create({
   },
   dateHeader: {
     fontSize: 11,
-    fontFamily: 'Inter-600',
+    fontFamily: 'Inter-700',
     letterSpacing: 0.8,
   },
   totalAmount: {

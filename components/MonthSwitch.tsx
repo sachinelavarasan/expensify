@@ -23,6 +23,7 @@ const MonthSwitcher = ({
   monthFontSize = 14,
   labelFontSize = 13,
   rowSpacing = 5,
+  rangeAlign = 'flex-start',
 }: {
   nextMonth: () => void;
   prevMonth: () => void;
@@ -40,6 +41,8 @@ const MonthSwitcher = ({
   monthFontSize?: number;
   labelFontSize?: number;
   rowSpacing?: number;
+  // Where the arrows + period text sit when there's no label (default: start).
+  rangeAlign?: 'flex-start' | 'flex-end' | 'center';
 }) => {
   const { colors } = useThemeContext();
   const arrowColor = contentColor ?? colors.arrowColor;
@@ -143,7 +146,12 @@ const MonthSwitcher = ({
             {label}
           </Text>
         )}
-        <View style={[styles.rangeGroup, !label && styles.rangeGroupFill]}>
+        <View
+          style={[
+            styles.rangeGroup,
+            !label && styles.rangeGroupFill,
+            !label && { justifyContent: rangeAlign },
+          ]}>
           <TouchableOpacity accessibilityRole="button" accessibilityLabel="Previous period" onPress={prevMonth} style={styles.arrowButton} hitSlop={8}>
             <MaterialIcons name="keyboard-arrow-left" size={iconSize} color={arrowColor} />
           </TouchableOpacity>

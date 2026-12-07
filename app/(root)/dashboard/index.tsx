@@ -57,6 +57,7 @@ import {
 import { getApiErrorMessage } from '@/lib/apiClient';
 import { FontSize } from '@/utils/Typography';
 import { useConfirm } from '@/hooks/useConfirm';
+import { transactionExportType } from '@/utils/common-data';
 import { useUndoDelete } from '@/hooks/useUndoDelete';
 
 export default function Index() {
@@ -353,6 +354,17 @@ export default function Index() {
     !!maxAmount ||
     categoryIds.length > 0 ||
     tags.length > 0;
+  // Transaction type has its own chip row in the Transactions card, so it
+  // doesn't also need a removable filter chip.
+  const hasActiveChipFilters =
+    !!search ||
+    bankAccount.length > 0 ||
+    !!customDateRange ||
+    !!minAmount ||
+    !!maxAmount ||
+    categoryIds.length > 0 ||
+    tags.length > 0;
+  const activeType = transactionType || 'all';
 
   // Memoized on the query data so day-group objects keep their identity
   // between renders - TransactionListRow's memo depends on that.
@@ -455,8 +467,14 @@ export default function Index() {
           onSelectAccount={updateBankAccount}
           grouping={dateRangeType}
           updateGrouping={updateDateRangeType}
+          nextPeriod={goToNext}
+          prevPeriod={goToPrevious}
+          currentPeriod={formattedTitle}
+          currentDate={currentDate}
+          onSelectDate={refetch}
+          switcherDisabled={!!customDateRange}
         />
-        <Animated.View style={[{ paddingHorizontal: 15, marginTop: 8 }, headerAnimatedStyle]}>
+        <Animated.View style={[{ paddingHorizontal: 15, marginTop: 10 }, headerAnimatedStyle]}>
           <HomeSummaryCard
             income={income}
             expense={expense}
@@ -466,17 +484,9 @@ export default function Index() {
             transactions={transactions}
             netWorth={netWorth}
             showNetWorth={showNetWorth}
-            nextMonth={goToNext}
-            prevMonth={goToPrevious}
-            currentMonth={formattedTitle}
-            currentDate={currentDate}
-            dateRangeType={dateRangeType}
-            onSelectDate={refetch}
-            switcherDisabled={!!customDateRange}
           />
-          <HomeNudges transactions={transactions} showUpcoming={!selectionMode} />
         </Animated.View>
-        {(hasActiveFilters || !!selectedDay) && (
+        {(hasActiveChipFilters || !!selectedDay) && (
           <ScrollView
             horizontal
             showsHorizontalScrollIndicator={false}
@@ -505,14 +515,6 @@ export default function Index() {
                 value={search}
                 variant="solid"
                 onRemove={() => removeFilter('search')}
-              />
-            )}
-            {!!transactionType && (
-              <FilterChip
-                label="Transaction type"
-                value={transactionType}
-                variant="solid"
-                onRemove={() => removeFilter('t_type')}
               />
             )}
             {bankAccount.length > 0 && (
@@ -576,84 +578,126 @@ export default function Index() {
           selectedDate={selectedDay ?? undefined}
         />
       </ModalCard>
-      {!selectionMode && (
-        <View
-          style={{
-            paddingHorizontal: 15,
-            paddingBottom: 8,
-            flexDirection: 'row',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-          }}>
-          <Text style={[styles.sectionLabel, { color: colors.description }]}>Transactions</Text>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-            {!customDateRange && (
-              <TouchableOpacity accessibilityRole="button" accessibilityLabel="Calendar view"
-                onPress={() => setViewMode('calendar')}
-                style={[styles.iconTrigger, { backgroundColor: `${colors.primary}1A` }]}>
-                <Ionicons name="calendar-outline" size={16} color={colors.primary} />
-              </TouchableOpacity>
-            )}
-            <TransactionFilters
-              applyFilters={applyFilters}
-              searchText={search}
-              selectedTransaction={transactionType}
-              selectedAccount={bankAccount}
-              accounts={accounts}
-              categories={categories}
-              selectedTags={tags}
-              selectedDateRange={customDateRange}
-              selectedMinAmount={minAmount}
-              selectedMaxAmount={maxAmount}
-              selectedCategoryIds={categoryIds}
-              hasActiveFilters={hasActiveFilters}
-            />
+      <View style={styles.listSection}>
+        {!selectionMode && (
+          <View style={styles.listCardHeader}>
+            <View style={styles.titleRow}>
+              <Text style={[styles.cardTitle, { color: colors.title }]}>Transactions</Text>
+              {transactions.length > 0 && (
+                <View
+                  accessibilityLabel={`${transactions.length} transactions`}
+                  style={[styles.countBadge, { backgroundColor: `${colors.primary}1A` }]}>
+                  <Text style={[styles.countBadgeText, { color: colors.primary }]}>
+                    {transactions.length}
+                  </Text>
+                </View>
+              )}
+            </View>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+              <HomeNudges transactions={transactions} />
+              {!customDateRange && (
+                <TouchableOpacity accessibilityRole="button" accessibilityLabel="Calendar view"
+                  onPress={() => setViewMode('calendar')}
+                  style={[styles.iconTrigger, { backgroundColor: `${colors.primary}1A` }]}>
+                  <Ionicons name="calendar-outline" size={16} color={colors.primary} />
+                </TouchableOpacity>
+              )}
+              <TransactionFilters
+                applyFilters={applyFilters}
+                searchText={search}
+                selectedTransaction={transactionType}
+                selectedAccount={bankAccount}
+                accounts={accounts}
+                categories={categories}
+                selectedTags={tags}
+                selectedDateRange={customDateRange}
+                selectedMinAmount={minAmount}
+                selectedMaxAmount={maxAmount}
+                selectedCategoryIds={categoryIds}
+                hasActiveFilters={hasActiveFilters}
+              />
+            </View>
           </View>
-        </View>
-      )}
-      <FlatList<TransactionListItem>
-        bounces
-        showsVerticalScrollIndicator={false}
-        data={listItems}
-        extraData={listExtraData}
-        style={{ flex: 1 }}
-        contentContainerStyle={{ paddingBottom: 250, flexGrow: 1 }}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
-        ListEmptyComponent={
-          isError ? (
-            <LoadErrorState what="your transactions" onRetry={refetchManual} />
-          ) : (
-            <Emptystate
-              title="No transactions yet"
-              description="Start by adding your income or expenses to see them here."
-            />
-          )
-        }
-        renderItem={({ item, index }) =>
-          item.type === 'header' ? (
-            <TransactionDayHeader
-              date={item.date}
-              credit={item.credit}
-              debit={item.debit}
-              index={index}
-            />
-          ) : (
-            <TransactionListRow
-              transaction={item.transaction}
-              isLastInDay={item.isLastInDay}
-              index={index}
-              selectionMode={selectionMode}
-              isSelected={selectedIds.has(item.transaction.exp_ts_id)}
-              showTsTime={!!value}
-              actions={rowActions}
-            />
-          )
-        }
-        initialNumToRender={15}
-        maxToRenderPerBatch={15}
-        windowSize={11}
-        keyExtractor={(item) => item.key}
-      />
+        )}
+        {!selectionMode && (
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            style={{ flexGrow: 0 }}
+            contentContainerStyle={styles.typeChipRow}>
+            {transactionExportType.map((option) => {
+              const active = activeType === option.id;
+              return (
+                <TouchableOpacity
+                  key={option.id}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: active }}
+                  onPress={() => updateTransactionType(option.id === 'all' ? '' : option.id)}
+                  style={[
+                    styles.typeChip,
+                    active
+                      ? { backgroundColor: `${colors.primary}26`, borderColor: colors.primary }
+                      : { backgroundColor: colors.inputColor, borderColor: colors.borderColor },
+                  ]}>
+                  <Text
+                    style={[
+                      styles.typeChipText,
+                      {
+                        color: active ? colors.primary : colors.title,
+                        fontFamily: active ? 'Inter-600' : 'Inter-500',
+                      },
+                    ]}>
+                    {option.label}
+                  </Text>
+                </TouchableOpacity>
+              );
+            })}
+          </ScrollView>
+        )}
+        <FlatList<TransactionListItem>
+          bounces
+          showsVerticalScrollIndicator={false}
+          data={listItems}
+          extraData={listExtraData}
+          style={{ flex: 1 }}
+          contentContainerStyle={{ paddingBottom: 250, flexGrow: 1 }}
+          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
+          ListEmptyComponent={
+            isError ? (
+              <LoadErrorState what="your transactions" onRetry={refetchManual} />
+            ) : (
+              <Emptystate
+                title="No transactions yet"
+                description="Start by adding your income or expenses to see them here."
+              />
+            )
+          }
+          renderItem={({ item, index }) =>
+            item.type === 'header' ? (
+              <TransactionDayHeader
+                date={item.date}
+                credit={item.credit}
+                debit={item.debit}
+                index={index}
+              />
+            ) : (
+              <TransactionListRow
+                transaction={item.transaction}
+                isLastInDay={item.isLastInDay}
+                index={index}
+                selectionMode={selectionMode}
+                isSelected={selectedIds.has(item.transaction.exp_ts_id)}
+                showTsTime={!!value}
+                actions={rowActions}
+              />
+            )
+          }
+          initialNumToRender={15}
+          maxToRenderPerBatch={15}
+          windowSize={11}
+          keyExtractor={(item) => item.key}
+        />
+      </View>
 
       {selectionMode && (
         <View
@@ -770,11 +814,51 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  sectionLabel: {
+  cardTitle: {
+    fontSize: FontSize.base,
+    fontFamily: 'Inter-700',
+  },
+  titleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  countBadge: {
+    minWidth: 22,
+    paddingHorizontal: 7,
+    paddingVertical: 2,
+    borderRadius: 999,
+    alignItems: 'center',
+  },
+  countBadgeText: {
     fontSize: FontSize.sm,
-    fontFamily: 'Inter-500',
-    textTransform: 'uppercase',
-    letterSpacing: 0.4,
+    fontFamily: 'Inter-600',
+  },
+  typeChipRow: {
+    gap: 8,
+    paddingHorizontal: 15,
+    paddingTop: 4,
+    paddingBottom: 2,
+  },
+  typeChip: {
+    borderWidth: 1,
+    borderRadius: 999,
+    paddingHorizontal: 11,
+    paddingVertical: 3,
+  },
+  typeChipText: {
+    fontSize: FontSize.sm,
+  },
+  listSection: {
+    flex: 1,
+    marginTop: 14,
+  },
+  listCardHeader: {
+    paddingHorizontal: 15,
+    paddingBottom: 8,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
   },
   bulkActionBar: {
     position: 'absolute',

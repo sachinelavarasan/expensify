@@ -18,8 +18,11 @@ import { FontSize } from '@/utils/Typography';
 import { cardSurface } from '@/utils/cardSurface';
 
 /**
- * Plain-language recap of one month. Generating is always an explicit tap
- * (Gemini is paid); opening the screen only reads the cached text.
+ * Plain-language recap of one month. Nothing loads when the screen opens:
+ * the summary only appears after an explicit tap on Generate. The server
+ * returns its cached text without calling Gemini (paid) when the month's
+ * numbers haven't changed. Summaries generated this session stay in the
+ * query cache, so flipping back to a month shows them again.
  */
 export default function AiMonthlySummaryCard() {
   const { colors } = useThemeContext();
@@ -28,7 +31,7 @@ export default function AiMonthlySummaryCard() {
   const monthKey = format(month, 'yyyy-MM');
   const isCurrentMonth = isSameMonth(month, new Date());
 
-  const { data, isLoading } = useAiMonthlySummary(monthKey);
+  const { data, isLoading } = useAiMonthlySummary(monthKey, { enabled: false });
   const { mutate: generate, isPending, error, reset } = useGenerateAiMonthlySummary();
   const {
     mutate: shareStatement,

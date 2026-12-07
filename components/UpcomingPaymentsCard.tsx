@@ -21,10 +21,33 @@ import {
 } from '@/utils/upcomingPayments';
 import { cardSurface } from '@/utils/cardSurface';
 
-function dayLabel(date: Date) {
+export function dayLabel(date: Date) {
   if (isToday(date)) return 'Today';
   if (isTomorrow(date)) return 'Tomorrow';
   return format(date, 'EEE d MMM');
+}
+
+/**
+ * Payments due in the next UPCOMING_WINDOW_DAYS days. Reuses the
+ * ['recurringTransactions'] query and every cached transactions list (to skip
+ * ones already logged) - no extra request.
+ */
+export function useUpcomingPayments(transactions: Itransaction[]) {
+  const queryClient = useQueryClient();
+  const { recurringTransactions } = useRecurringTransactions();
+  return useMemo(() => {
+    const seen = new Map<string, Itransaction>();
+    for (const [, data] of queryClient.getQueriesData<Itransaction[]>({ queryKey: ['transactions'] })) {
+      data?.forEach((t) => seen.set(t.exp_ts_id, t));
+    }
+    transactions.forEach((t) => seen.set(t.exp_ts_id, t));
+    return getUpcomingPayments(
+      recurringTransactions,
+      new Date(),
+      undefined,
+      makeLoggedMatcher(Array.from(seen.values())),
+    );
+  }, [recurringTransactions, transactions, queryClient]);
 }
 
 /**
@@ -45,25 +68,9 @@ export default function UpcomingPaymentsCard({
 }) {
   const { colors } = useThemeContext();
   const router = useRouter();
-  const queryClient = useQueryClient();
-  const { recurringTransactions } = useRecurringTransactions();
   const [open, setOpen] = useState(false);
 
-  const { payments, outTotal, inTotal } = useMemo(() => {
-    // Every transactions list already in the cache (other months/filters the
-    // user looked at), plus the current one. No extra request.
-    const seen = new Map<string, Itransaction>();
-    for (const [, data] of queryClient.getQueriesData<Itransaction[]>({ queryKey: ['transactions'] })) {
-      data?.forEach((t) => seen.set(t.exp_ts_id, t));
-    }
-    transactions.forEach((t) => seen.set(t.exp_ts_id, t));
-    return getUpcomingPayments(
-      recurringTransactions,
-      new Date(),
-      undefined,
-      makeLoggedMatcher(Array.from(seen.values())),
-    );
-  }, [recurringTransactions, transactions, queryClient]);
+  const { payments, outTotal, inTotal } = useUpcomingPayments(transactions);
 
   if (payments.length === 0) return null;
 
@@ -155,7 +162,7 @@ export default function UpcomingPaymentsCard({
   );
 }
 
-function PaymentRow({ payment, onLog }: { payment: UpcomingPayment; onLog: () => void }) {
+export function PaymentRow({ payment, onLog }: { payment: UpcomingPayment; onLog: () => void }) {
   const { colors, categoryColor } = useThemeContext();
   const { item, date, occurrences } = payment;
   const iconColor = categoryColor(item.exp_tc_icon_bg_color);

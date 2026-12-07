@@ -7,6 +7,7 @@ import { useGetUserData } from '@/hooks/useUserStore';
 import ModalCard from '@/components/ModalCard';
 import ChipSelect from '@/components/ChipSelect';
 import GroupingModal from '@/components/GroupingModal';
+import MonthSwitcher from '@/components/MonthSwitch';
 import UserAvatar from '@/components/UserAvatar';
 import ProfileQuickSheet from '@/components/ProfileQuickSheet';
 import { BankAccount } from '@/types';
@@ -21,6 +22,13 @@ interface Props {
   onSelectAccount: (ids: (string | number)[]) => void;
   grouping: DateRangeType;
   updateGrouping: (value: DateRangeType) => void;
+  // Period switcher, shown beside the account chip.
+  nextPeriod: () => void;
+  prevPeriod: () => void;
+  currentPeriod: string;
+  currentDate?: Date;
+  onSelectDate?: (date: Date) => void;
+  switcherDisabled?: boolean;
 }
 
 const getGreeting = () => {
@@ -38,12 +46,17 @@ export default function HomeHeader({
   onSelectAccount,
   grouping,
   updateGrouping,
+  nextPeriod,
+  prevPeriod,
+  currentPeriod,
+  currentDate,
+  onSelectDate,
+  switcherDisabled,
 }: Props) {
   const { colors } = useThemeContext();
   const { user } = useGetUserData();
   const [pickerVisible, setPickerVisible] = useState(false);
   const [quickVisible, setQuickVisible] = useState(false);
-  const [accountPillWidth, setAccountPillWidth] = useState<number>();
 
   const greeting = useMemo(() => getGreeting(), []);
   const firstName = user?.exp_us_name?.trim().split(' ')[0] || 'there';
@@ -52,12 +65,7 @@ export default function HomeHeader({
     selectedAccountIds.length === 1
       ? accounts.find((acc) => acc.exp_ba_id === selectedAccountIds[0])
       : undefined;
-  const accountName = selectedAccount?.exp_ba_name?.trim();
-  const pillLetters = accountName
-    ? accountName.length > 4
-      ? `${accountName.slice(0, 4)}…`
-      : accountName
-    : 'AL';
+  const accountLabel = selectedAccount?.exp_ba_name?.trim() || 'All Accounts';
 
   const accountOptions = useMemo(
     () => [
@@ -73,44 +81,66 @@ export default function HomeHeader({
   };
 
   return (
-    <View style={styles.container}>
-      <View style={styles.left}>
-        <TouchableOpacity
-          accessibilityRole="button"
-          accessibilityLabel="Profile and quick options"
-          onPress={() => setQuickVisible(true)}
-          hitSlop={4}>
-          <UserAvatar size={AVATAR_SIZE} />
-        </TouchableOpacity>
-        <View style={styles.textBlock}>
-          <View style={styles.nameRow}>
-            <Text style={[styles.name, { color: colors.title }]} numberOfLines={1}>
-              {firstName}
+    <View style={styles.wrapper}>
+      <View style={styles.container}>
+        <View style={styles.left}>
+          <TouchableOpacity
+            accessibilityRole="button"
+            accessibilityLabel="Profile and quick options"
+            onPress={() => setQuickVisible(true)}
+            hitSlop={4}>
+            <UserAvatar size={AVATAR_SIZE} />
+          </TouchableOpacity>
+          <View style={styles.textBlock}>
+            <View style={styles.nameRow}>
+              <Text style={[styles.name, { color: colors.title }]} numberOfLines={1}>
+                {firstName}
+              </Text>
+              <Text style={styles.wave}>👋</Text>
+            </View>
+            <Text style={[styles.greeting, { color: colors.description }]} numberOfLines={1}>
+              {greeting}
             </Text>
-            <Text style={styles.wave}>👋</Text>
           </View>
-          <Text style={[styles.greeting, { color: colors.description }]} numberOfLines={1}>
-            {greeting}
-          </Text>
+        </View>
+
+        <View style={styles.right}>
+          {/* Fixed width: the trigger's inner chip is width '100%', so without one
+              it stretches across the header instead of hugging the right edge. */}
+          <GroupingModal grouping={grouping} update={updateGrouping} triggerWidth={96} />
         </View>
       </View>
 
-      <View style={styles.right}>
+      <View style={styles.metaRow}>
         <TouchableOpacity
+          accessibilityRole="button"
+          accessibilityLabel={`Account: ${accountLabel}. Change account`}
           onPress={() => setPickerVisible(true)}
-          onLayout={(e) => setAccountPillWidth(e.nativeEvent.layout.width)}
-          style={[styles.accountPill, { borderColor: colors.borderColor }]}
+          style={[styles.accountChip, { backgroundColor: `${colors.primary}1A` }]}
           hitSlop={4}>
-          <MaterialIcons name="account-balance-wallet" size={16} color={colors.arrowColor} />
-          <Text style={[styles.accountPillText, { color: colors.title }]}>{pillLetters}</Text>
-          <MaterialIcons name="keyboard-arrow-down" size={16} color={colors.arrowColor} />
+          <MaterialIcons name="account-balance-wallet" size={14} color={colors.primary} />
+          <Text style={[styles.accountChipText, { color: colors.primary }]} numberOfLines={1}>
+            {accountLabel}
+          </Text>
+          <MaterialIcons name="keyboard-arrow-down" size={16} color={colors.primary} />
         </TouchableOpacity>
 
-        <GroupingModal
-          grouping={grouping}
-          update={updateGrouping}
-          triggerWidth={accountPillWidth}
-        />
+        <View
+          style={[styles.periodWrap, switcherDisabled && { opacity: 0.4 }]}
+          pointerEvents={switcherDisabled ? 'none' : 'auto'}>
+          <MonthSwitcher
+            nextMonth={nextPeriod}
+            prevMonth={prevPeriod}
+            currentMonth={currentPeriod}
+            currentDate={currentDate}
+            dateRangeType={grouping}
+            onSelectDate={onSelectDate}
+            iconSize={20}
+            monthFontSize={12}
+            rowSpacing={0}
+            rangeAlign="flex-end"
+          />
+        </View>
       </View>
 
       <ProfileQuickSheet visible={quickVisible} onClose={() => setQuickVisible(false)} />
@@ -132,6 +162,36 @@ export default function HomeHeader({
 }
 
 const styles = StyleSheet.create({
+  wrapper: {
+    gap: 10,
+  },
+  metaRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 10,
+    paddingHorizontal: 15,
+  },
+  accountChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    borderRadius: 999,
+    paddingVertical: 6,
+    paddingLeft: 10,
+    paddingRight: 6,
+    maxWidth: '50%',
+  },
+  accountChipText: {
+    fontSize: 13,
+    fontFamily: 'Inter-600',
+    flexShrink: 1,
+  },
+  periodWrap: {
+    flex: 1,
+    minWidth: 0,
+    flexDirection: 'row',
+  },
   container: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -173,18 +233,5 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 8,
     flexShrink: 0,
-  },
-  accountPill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    borderWidth: 1,
-    borderRadius: 8,
-    paddingVertical: 7,
-    paddingHorizontal: 8,
-    gap: 2,
-  },
-  accountPillText: {
-    fontSize: 12,
-    fontFamily: 'Inter-600',
   },
 });

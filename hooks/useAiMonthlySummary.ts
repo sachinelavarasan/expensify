@@ -12,10 +12,15 @@ export interface AiMonthlySummary {
 
 const key = (month: string) => ['aiMonthlySummary', month] as const;
 
-/** Cached summary for a month. Reads the server cache only - no Gemini call. */
-export function useAiMonthlySummary(month: string) {
+/**
+ * Cached summary for a month. Reads the server cache only - no Gemini call.
+ * Pass enabled: false to skip the request and only show what the Generate
+ * mutation below has written into the query cache this session.
+ */
+export function useAiMonthlySummary(month: string, { enabled = true }: { enabled?: boolean } = {}) {
   return useQuery<AiMonthlySummary>({
     queryKey: key(month),
+    enabled,
     queryFn: async () => {
       const res = await apiClient.get('/expensify/ai/monthly-summary', { params: { month } });
       return res.data;
