@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo, useRef, useState } from 'react';
+import React, { memo, useCallback, useMemo, useRef, useState } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, LayoutChangeEvent } from 'react-native';
 import Animated, { useSharedValue, useAnimatedStyle, withTiming } from 'react-native-reanimated';
 import { Feather, Ionicons, MaterialIcons } from '@expo/vector-icons';
@@ -10,15 +10,14 @@ import {
 import type { BottomSheetBackdropProps } from '@gorhom/bottom-sheet';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { IBudget, Itransaction } from '@/types';
-import { ThemeColors } from '@/utils/Colors';
 import { useThemeContext } from '@/contexts/ThemedContext';
 import { format } from 'date-fns';
+import { formatToCurrency } from '@/utils/formatter';
 import TransactionCard from './TransactionCard';
 import CategoryTrendSparkline from './CategoryTrendSparkline';
 import Emptystate from './Emptystate';
 import { FontSize } from '@/utils/Typography';
 import { BUDGET_ALERT_THRESHOLD } from '@/utils/budgetAlerts';
-import { cardSurface } from '@/utils/cardSurface';
 import useDismissOnBlur from '@/hooks/useDismissOnBlur';
 
 // Row geometry: the hairline divider and the progress bar both start under
@@ -28,47 +27,20 @@ const ICON_SIZE = 36;
 const ICON_GAP = 10;
 const TEXT_INSET = ICON_SIZE + ICON_GAP;
 
-export function BudgetedCategoriesList({
-  budgetedCategories,
-  colors,
-  formatToCurrency,
-  openModal,
-  currentMonth,
-}: {
-  budgetedCategories: IBudget[];
-  colors: ThemeColors;
-  formatToCurrency: (amount: number | string | bigint) => string;
-  openModal: (item: IBudget) => void;
-  currentMonth: string;
-}) {
-  return (
-    <View style={[styles.listCard, cardSurface(colors)]}>
-      {budgetedCategories.map((category, index) => (
-        <CollapsibleCategoryCard
-          key={category.categoryId}
-          category={category}
-          colors={colors}
-          formatToCurrency={formatToCurrency}
-          openModal={openModal}
-          currentMonth={currentMonth}
-          showDivider={index < budgetedCategories.length - 1}
-        />
-      ))}
-    </View>
-  );
-}
-
-function CollapsibleCategoryCard({
+/**
+ * One budgeted category in the Budget screen's grouped list: name + % used,
+ * spent / limit + what's left, and a progress bar. Tap expands a 6-month
+ * trend with Edit / View transactions; long-press edits directly.
+ * Memoized: the screen re-renders on every search keystroke.
+ */
+export const BudgetCategoryRow = memo(function BudgetCategoryRow({
   category,
-  colors,
-  formatToCurrency,
   openModal,
   currentMonth,
   showDivider,
 }: {
   category: IBudget;
-  colors: ThemeColors;
-  formatToCurrency: (amount: number | string | bigint) => string;
+  // Must be referentially stable or memo is defeated.
   openModal: (item: IBudget) => void;
   currentMonth: string;
   showDivider: boolean;
@@ -79,7 +51,7 @@ function CollapsibleCategoryCard({
   const validSheetRef = useRef<BottomSheetModal>(null);
   useDismissOnBlur();
   const insets = useSafeAreaInsets();
-  const { categoryColor } = useThemeContext();
+  const { colors, categoryColor } = useThemeContext();
 
   const limit = Number(category.budgetAmount);
   const spent = category.totalAmount;
@@ -90,11 +62,11 @@ function CollapsibleCategoryCard({
   const iconColor = categoryColor(category.iconBg);
 
   const statusText = isExceeded
-    ? `Over by ${formatToCurrency(spent - limit)}`
-    : isNear
-      ? `${Math.round(usedPct)}% used · ${formatToCurrency(limit - spent)} left`
-      : `${formatToCurrency(limit - spent)} left`;
+    ? `Over ${formatToCurrency(spent - limit)}`
+    : `${formatToCurrency(limit - spent)} left`;
   const statusColor = isExceeded ? colors.danger : isNear ? colors.warningText : colors.description;
+  const pctColor = isExceeded ? colors.danger : isNear ? colors.warningText : colors.title;
+  const pctLabel = usedPct > 999 ? '999+%' : `${Math.round(usedPct)}%`;
 
   const animatedStyle = useAnimatedStyle(() => ({
     height: withTiming(animatedHeight.value, { duration: 300 }),
@@ -173,7 +145,7 @@ function CollapsibleCategoryCard({
         </Text>
       </View>
     ),
-    [colors, formatToCurrency],
+    [colors],
   );
 
   return (
@@ -196,25 +168,24 @@ function CollapsibleCategoryCard({
             />
           </View>
           <View style={styles.textCol}>
-            <Text style={[styles.cardTitle, { color: colors.title }]} numberOfLines={1}>
-              {category.category}
-            </Text>
-            <Text style={[styles.statusText, { color: statusColor }]} numberOfLines={1}>
-              {statusText}
-            </Text>
-            {!!category.carryOver && category.carryOver > 0 && (
-              <Text style={[styles.statusText, { color: colors.income }]} numberOfLines={1}>
-                incl. +{formatToCurrency(category.carryOver)} rolled over
+            <View style={styles.lineRow}>
+              <Text style={[styles.cardTitle, { color: colors.title }]} numberOfLines={1}>
+                {category.category}
               </Text>
-            )}
-          </View>
-          <View style={styles.rightCol}>
-            <Text style={[styles.spent, { color: colors.title }]} numberOfLines={1}>
-              {formatToCurrency(spent)}
-            </Text>
-            <Text style={[styles.ofLimit, { color: colors.description }]} numberOfLines={1}>
-              of {formatToCurrency(limit)}
-            </Text>
+              <Text style={[styles.pct, { color: pctColor }]}>{pctLabel}</Text>
+            </View>
+            <View style={styles.lineRow}>
+              <Text style={[styles.amounts, { color: colors.description }]} numberOfLines={1}>
+                <Text style={{ color: colors.title, fontFamily: 'Inter-600' }}>
+                  {formatToCurrency(spent)}
+                </Text>
+                {' / '}
+                {formatToCurrency(limit)}
+              </Text>
+              <Text style={[styles.statusText, { color: statusColor }]} numberOfLines={1}>
+                {statusText}
+              </Text>
+            </View>
           </View>
         </View>
         <View style={[styles.track, { backgroundColor: colors.barBackground }]}>
@@ -225,6 +196,11 @@ function CollapsibleCategoryCard({
             ]}
           />
         </View>
+        {!!category.carryOver && category.carryOver > 0 && (
+          <Text style={[styles.carryText, { color: colors.income }]} numberOfLines={1}>
+            incl. +{formatToCurrency(category.carryOver)} rolled over
+          </Text>
+        )}
       </TouchableOpacity>
 
       <Animated.View style={[animatedStyle, { overflow: 'hidden' }]}>
@@ -349,14 +325,11 @@ function CollapsibleCategoryCard({
       </BottomSheetModal>
     </View>
   );
-}
+});
 
 const styles = StyleSheet.create({
-  listCard: {
-    borderRadius: 24,
-  },
   row: {
-    paddingVertical: 14,
+    paddingVertical: 12,
     paddingHorizontal: ROW_PADDING_H,
   },
   rowTop: {
@@ -375,37 +348,47 @@ const styles = StyleSheet.create({
     flex: 1,
     minWidth: 0,
   },
+  lineRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 8,
+  },
   cardTitle: {
     fontSize: 13,
     fontFamily: 'Inter-600',
+    flexShrink: 1,
+  },
+  pct: {
+    fontSize: 13,
+    fontFamily: 'Inter-700',
+  },
+  amounts: {
+    fontSize: FontSize.sm,
+    fontFamily: 'Inter-400',
+    marginTop: 3,
+    flexShrink: 1,
   },
   statusText: {
     fontSize: 11,
     fontFamily: 'Inter-500',
     marginTop: 3,
   },
-  rightCol: {
-    alignItems: 'flex-end',
-    maxWidth: '45%',
-  },
-  spent: {
-    fontSize: FontSize.base,
-    fontFamily: 'Inter-600',
-  },
-  ofLimit: {
+  carryText: {
     fontSize: 11,
-    fontFamily: 'Inter-400',
-    marginTop: 3,
+    fontFamily: 'Inter-500',
+    marginTop: 4,
+    marginLeft: TEXT_INSET,
   },
   track: {
-    height: 6,
+    height: 5,
     borderRadius: 999,
     overflow: 'hidden',
-    marginTop: 10,
+    marginTop: 8,
     marginLeft: TEXT_INSET,
   },
   fill: {
-    height: 6,
+    height: 5,
     borderRadius: 999,
   },
   expandedContent: {

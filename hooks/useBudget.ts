@@ -69,5 +69,29 @@ const useBudgetsForMonth = (initialDate?: Date) => {
   };
 };
 
+/**
+ * How many budgets the month before `month` had. Only fetched when `enabled`
+ * (the Budget screen enables it when the shown month has none) so the
+ * "Copy from last month" banner appears only when there's something to copy.
+ * Lives under the ['budgets'] key so budget invalidations refresh it too.
+ */
+export const usePreviousMonthBudgetCount = (month: Date, enabled: boolean) => {
+  const prev = startOfMonth(addMonths(month, -1));
+  const { data, isLoading } = useQuery({
+    queryKey: [...queryKeys.budget, 'previous-count', format(prev, 'yyyy-MM')],
+    enabled,
+    staleTime: 60_000,
+    queryFn: async (): Promise<number> => {
+      const response = await apiClient.get<IBudget[]>('/expensify/budgets', {
+        params: {
+          startDate: format(prev, 'yyyy-MM-dd'),
+          endDate: format(addMonths(prev, 1), 'yyyy-MM-dd'),
+        },
+      });
+      return response.data.filter((item) => item.exp_bg_id).length;
+    },
+  });
+  return { previousCount: data ?? 0, checking: enabled && isLoading };
+};
 
 export default useBudgetsForMonth;

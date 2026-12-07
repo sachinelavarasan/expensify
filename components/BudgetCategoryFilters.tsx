@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
-import { StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { Feather, Ionicons } from '@expo/vector-icons';
 
 import { useThemeContext } from '@/contexts/ThemedContext';
 import { FontSize } from '@/utils/Typography';
 
 export type BudgetCategoryFilter = 'all' | 'over' | 'unbudgeted';
+export type BudgetCategorySort = 'usage' | 'spent' | 'name';
 
 const FILTERS: { key: BudgetCategoryFilter; label: string }[] = [
   { key: 'all', label: 'All' },
@@ -13,19 +14,35 @@ const FILTERS: { key: BudgetCategoryFilter; label: string }[] = [
   { key: 'unbudgeted', label: 'Not Budgeted' },
 ];
 
+const SORTS: { key: BudgetCategorySort; label: string }[] = [
+  { key: 'usage', label: '% used' },
+  { key: 'spent', label: 'Spent' },
+  { key: 'name', label: 'Name' },
+];
+
 export default function BudgetCategoryFilters({
   search,
   onSearchChange,
   filter,
   onFilterChange,
+  counts,
+  sort,
+  onSortChange,
 }: {
   search: string;
   onSearchChange: (value: string) => void;
   filter: BudgetCategoryFilter;
   onFilterChange: (value: BudgetCategoryFilter) => void;
+  counts: Record<BudgetCategoryFilter, number>;
+  sort: BudgetCategorySort;
+  onSortChange: (value: BudgetCategorySort) => void;
 }) {
   const { colors } = useThemeContext();
   const [focused, setFocused] = useState(false);
+
+  const sortIndex = SORTS.findIndex((s) => s.key === sort);
+  const sortLabel = SORTS[sortIndex]?.label ?? SORTS[0].label;
+  const cycleSort = () => onSortChange(SORTS[(sortIndex + 1) % SORTS.length].key);
 
   return (
     <View style={styles.container}>
@@ -34,14 +51,10 @@ export default function BudgetCategoryFilters({
           styles.search,
           {
             backgroundColor: colors.inputColor,
-            borderColor: focused ? colors.borderSelected : colors.inputBorder,
+            borderColor: focused ? colors.borderSelected : colors.borderColor,
           },
         ]}>
-        <Feather
-          name="search"
-          size={16}
-          color={focused ? colors.primary : colors.lighterTitle}
-        />
+        <Feather name="search" size={15} color={focused ? colors.primary : colors.lighterTitle} />
         <TextInput
           style={[styles.searchInput, { color: colors.title }]}
           value={search}
@@ -58,42 +71,82 @@ export default function BudgetCategoryFilters({
           onBlur={() => setFocused(false)}
         />
         {search.length > 0 ? (
-          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Clear search" onPress={() => onSearchChange('')} hitSlop={10}>
-            <Ionicons name="close-circle" size={17} color={colors.lighterTitle} />
+          <TouchableOpacity
+            accessibilityRole="button"
+            accessibilityLabel="Clear search"
+            onPress={() => onSearchChange('')}
+            hitSlop={10}>
+            <Ionicons name="close-circle" size={16} color={colors.lighterTitle} />
           </TouchableOpacity>
         ) : null}
       </View>
 
-      <View style={styles.chipRow}>
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={styles.chipRow}>
         {FILTERS.map((item) => {
           const active = filter === item.key;
+          const count = counts[item.key];
           return (
             <TouchableOpacity
               key={item.key}
               activeOpacity={0.8}
+              accessibilityRole="button"
+              accessibilityState={{ selected: active }}
+              accessibilityLabel={`${item.label}, ${count}`}
               onPress={() => onFilterChange(active ? 'all' : item.key)}
+              hitSlop={{ top: 6, bottom: 6 }}
               style={[
                 styles.chip,
                 {
-                  backgroundColor: active ? colors.primary : colors.inputColor,
-                  borderColor: active ? colors.primary : colors.inputBorder,
+                  backgroundColor: active ? colors.primary : colors.cardBg,
+                  borderColor: active ? colors.primary : colors.borderColor,
                 },
               ]}>
               <Text
-                style={[styles.chipText, { color: active ? colors.onPrimary : colors.description }]}>
+                style={[
+                  styles.chipText,
+                  { color: active ? colors.onPrimary : colors.title },
+                ]}>
                 {item.label}
+              </Text>
+              <Text
+                style={[
+                  styles.chipCount,
+                  {
+                    color: active
+                      ? colors.onPrimary
+                      : item.key === 'over' && count > 0
+                        ? colors.danger
+                        : colors.description,
+                  },
+                ]}>
+                {count}
               </Text>
             </TouchableOpacity>
           );
         })}
-      </View>
+
+        <TouchableOpacity
+          activeOpacity={0.8}
+          accessibilityRole="button"
+          accessibilityLabel={`Sort by ${sortLabel}. Tap to change`}
+          onPress={cycleSort}
+          hitSlop={{ top: 6, bottom: 6 }}
+          style={[styles.chip, { backgroundColor: 'transparent', borderColor: 'transparent' }]}>
+          <Feather name="bar-chart-2" size={13} color={colors.description} />
+          <Text style={[styles.chipText, { color: colors.description }]}>{sortLabel}</Text>
+        </TouchableOpacity>
+      </ScrollView>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
-    marginTop: 10,
+    marginTop: 12,
     gap: 10,
   },
   search: {
@@ -101,13 +154,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 8,
     borderWidth: 1,
-    borderRadius: 50,
+    borderRadius: 999,
     paddingHorizontal: 14,
-    height: 44,
+    height: 40,
   },
   searchInput: {
     flex: 1,
-    fontSize: FontSize.base,
+    fontSize: 13,
     fontFamily: 'Inter-400',
     paddingVertical: 0,
   },
@@ -116,13 +169,20 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   chip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
     borderWidth: 1,
-    borderRadius: 50,
-    paddingHorizontal: 14,
-    paddingVertical: 8,
+    borderRadius: 999,
+    paddingHorizontal: 12,
+    paddingVertical: 5,
   },
   chipText: {
-    fontSize: FontSize.base,
+    fontSize: FontSize.sm,
     fontFamily: 'Inter-500',
+  },
+  chipCount: {
+    fontSize: 11,
+    fontFamily: 'Inter-600',
   },
 });

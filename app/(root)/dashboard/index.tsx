@@ -838,7 +838,8 @@ const styles = StyleSheet.create({
     gap: 8,
     paddingHorizontal: 15,
     paddingTop: 4,
-    paddingBottom: 2,
+    // Gap above the list's top edge, so scrolled rows don't butt against the chips.
+    paddingBottom: 10,
   },
   typeChip: {
     borderWidth: 1,
