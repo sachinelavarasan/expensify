@@ -12,6 +12,7 @@ import { useRouter } from 'expo-router';
 
 import { useThemeContext } from '@/contexts/ThemedContext';
 import { ParsedQuickAdd, useParseQuickAdd } from '@/hooks/useParseQuickAdd';
+import { useVoiceInput } from '@/hooks/useVoiceInput';
 import { getApiErrorMessage } from '@/lib/apiClient';
 import type { PrefillTransaction } from '@/utils/upcomingPayments';
 import { FontSize } from '@/utils/Typography';
@@ -35,6 +36,12 @@ export default function QuickAddCard() {
   // Same text submitted again (e.g. after backing out of the form) reuses the
   // last answer instead of paying for another call.
   const lastRef = useRef<{ text: string; result: ParsedQuickAdd } | null>(null);
+  // Speech only fills the box (partial results stream in); the user still
+  // taps the arrow, so a misheard sentence doesn't cost a parse call.
+  const voice = useVoiceInput((spoken) => {
+    setText(spoken.slice(0, 200));
+    if (error) reset();
+  });
 
   const trimmed = text.trim();
   const canSubmit = trimmed.length >= 3 && !isPending;
@@ -70,7 +77,7 @@ export default function QuickAddCard() {
     <View style={[styles.card, cardSurface(colors)]}>
       <Text style={[styles.title, { color: colors.title }]}>Quick add</Text>
       <Text style={[styles.hint, { color: colors.description }]}>
-        Type it the way you’d say it
+        {voice.available ? 'Type or say it the way you’d say it' : 'Type it the way you’d say it'}
       </Text>
 
       <View style={styles.inputRow}>
@@ -79,8 +86,9 @@ export default function QuickAddCard() {
           onChangeText={(value) => {
             setText(value);
             if (error) reset();
+            if (voice.error) voice.clearError();
           }}
-          placeholder="e.g. Spent 450 on Swiggy yesterday"
+          placeholder={voice.isListening ? 'Listening…' : 'e.g. Spent 450 on Swiggy yesterday'}
           placeholderTextColor={colors.lighterTitle}
           style={[
             styles.input,
@@ -89,12 +97,40 @@ export default function QuickAddCard() {
           maxLength={200}
           returnKeyType="go"
           onSubmitEditing={submit}
-          editable={!isPending}
+          editable={!isPending && !voice.isListening}
           accessibilityLabel="Describe a transaction"
         />
+        {voice.available && (
+          <TouchableOpacity
+            style={[
+              styles.send,
+              voice.isListening
+                ? { backgroundColor: colors.expense }
+                : { borderWidth: 1, borderColor: colors.inputBorder, backgroundColor: colors.inputColor },
+              isPending && { opacity: 0.5 },
+            ]}
+            disabled={isPending}
+            onPress={() => {
+              if (voice.isListening) {
+                voice.stop();
+              } else {
+                reset();
+                voice.start();
+              }
+            }}
+            accessibilityRole="button"
+            accessibilityLabel={voice.isListening ? 'Stop listening' : 'Say the transaction'}
+            accessibilityState={{ disabled: isPending, busy: voice.isListening }}>
+            <Ionicons
+              name={voice.isListening ? 'stop' : 'mic'}
+              size={20}
+              color={voice.isListening ? colors.onPrimary : colors.primary}
+            />
+          </TouchableOpacity>
+        )}
         <TouchableOpacity
           style={[styles.send, { backgroundColor: colors.primary }, !canSubmit && { opacity: 0.5 }]}
-          disabled={!canSubmit}
+          disabled={!canSubmit || voice.isListening}
           onPress={submit}
           accessibilityRole="button"
           accessibilityLabel="Fill the form from this description"
@@ -122,6 +158,10 @@ export default function QuickAddCard() {
           </TouchableOpacity>
         ))}
       </View>
+
+      {!!voice.error && !error && (
+        <Text style={[styles.error, { color: colors.expense }]}>{voice.error}</Text>
+      )}
 
       {!!error && (
         <Text style={[styles.error, { color: colors.expense }]}>

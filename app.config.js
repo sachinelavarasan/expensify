@@ -21,7 +21,7 @@ export default {
   "expo": {
     "name": isDev ? "Expensify Dev" : "Expensify",
     "slug": "expensify",
-    "version": "2.1.0",
+    "version": "2.2.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon-transparent.png",
     "scheme": isDev ? "expensify-dev" : "expensify",
@@ -76,6 +76,13 @@ export default {
         {
           "defaultChannel": "default",
           "enableBackgroundRemoteNotifications": false
+        }
+      ],
+      [
+        "expo-speech-recognition",
+        {
+          "microphonePermission": "Expensify uses the microphone so you can add transactions by voice",
+          "speechRecognitionPermission": "Expensify uses speech recognition to turn what you say into a transaction"
         }
       ],
       [
